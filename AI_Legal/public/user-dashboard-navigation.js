@@ -98,6 +98,21 @@ async function loadApplicationView() {
   return applicationViewPromise;
 }
 
+// Hiệu ứng (tia vàng khi bấm, bìa hồ sơ khi tạo xong) chỉ tải lúc trình duyệt rảnh, sau khi form đã hiện.
+function enhanceApplicationWhenIdle() {
+  const run = () => {
+    if (!document.querySelector('link[href="/motion-kit.css"]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/motion-kit.css';
+      document.head.append(css);
+    }
+    import('/motion-kit.js').then(({ enhanceSubmission }) => enhanceSubmission(dashboardMain)).catch(() => {});
+  };
+  // Chờ 2 giây cho form dựng xong rồi mới tải, để không tranh CPU với lúc hiện form.
+  setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 3000 }) : run()), 2000);
+}
+
 async function showApplicationView() {
   if (!dashboardMain) return;
 
@@ -118,6 +133,7 @@ async function showApplicationView() {
       document.body.append(script);
       applicationInteractionsLoaded = true;
     }
+    enhanceApplicationWhenIdle();
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (error) {
@@ -149,6 +165,23 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// Tải sớm, song song với khung form: module form, danh mục thủ tục và mẫu đơn cần mở.
+// Script form gọi lại đúng các hàm này nên dùng chung request đang chạy / kết quả đã nhớ.
+function prefetchApplicationData() {
+  ['/field-rules.js', '/form-renderer.js', '/form-blocks.js'].forEach((url) => import(url).catch(() => {}));
+  const params = new URLSearchParams(window.location.search);
+  const templateId = params.get('template');
+  const requested = String(params.get('procedure') || params.get('templateId') || '').trim().toUpperCase();
+  const templates = import('/form-template-service.js').then((m) => m.formTemplates);
+  if (templateId) templates.then((api) => api.getPublished(templateId)).catch(() => {});
+  import('/auth-api.js').then(async ({ fetchProcedures }) => {
+    const lists = await Promise.all(['land', 'business'].map((domain) => fetchProcedures(domain).catch(() => [])));
+    const procedure = lists.flat().find((item) => String(item.code || '').toUpperCase() === requested);
+    if (procedure?.form_template_id) (await templates).getPublished(procedure.form_template_id).catch(() => {});
+  }).catch(() => {});
+}
+
 if (window.location.pathname === '/application-submission') {
+  prefetchApplicationData();
   showApplicationView();
 }

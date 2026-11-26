@@ -12,7 +12,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 
-  <!-- Material Symbols: chỉ tải các icon có trong icon_names (~26 KB thay vì ~4 MB). Dùng icon mới thì thêm tên vào icon_names (giữ thứ tự a→z) ở MỌI trang, nếu không icon sẽ hiện thành chữ. --><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&amp;icon_names=account_balance,account_balance_wallet,add_business,add_circle,add_location_alt,admin_panel_settings,apartment,arrow_back,arrow_forward,assignment_late,assured_workload,auto_awesome,auto_fix_high,backspace,badge,calendar_clock,calendar_month,calendar_today,call,chat,check,check_circle,chevron_left,chevron_right,child_friendly,close,cloud_done,cloud_off,content_cut,credit_card,delete,delete_forever,description,directions_car,diversity_3,document_scanner,domain,download,download_done,edit,edit_document,edit_note,error,event_available,event_busy,event_repeat,expand_more,face,fact_check,favorite,flag,folder_open,folder_shared,folder_special,grid_view,group,headset_mic,help,history_edu,home,home_pin,id_card,info,landscape,location_on,lock,login,logout,mail,manage_accounts,map,memory,notification_important,notifications,notifications_active,password,pause,payments,pending_actions,person,person_add,person_search,phone_iphone,photo_camera_front,print,priority_high,qr_code_2,real_estate_agent,receipt_long,restart_alt,save,schedule,search,security,send,shield_locked,shield_with_heart,star,stars,store,storefront,sync,task_alt,timelapse,track_changes,travel_explore,trending_up,upload_file,verified,verified_user,visibility,visibility_off,warning,hourglass_top&amp;display=block" rel="stylesheet">
+  <!-- Material Symbols: chỉ tải các icon có trong icon_names (~26 KB thay vì ~4 MB). Dùng icon mới thì thêm tên vào icon_names (giữ thứ tự a→z) ở MỌI trang, nếu không icon sẽ hiện thành chữ. --><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&amp;icon_names=account_balance,account_balance_wallet,add_business,add_circle,add_location_alt,admin_panel_settings,apartment,arrow_back,arrow_forward,assignment_late,assured_workload,auto_awesome,auto_fix_high,backspace,badge,calendar_clock,calendar_month,calendar_today,call,chat,check,check_circle,chevron_left,chevron_right,child_friendly,close,cloud_done,cloud_off,content_cut,credit_card,delete,delete_forever,description,directions_car,diversity_3,document_scanner,domain,download,download_done,edit,edit_document,edit_note,error,event_available,event_busy,event_repeat,expand_more,face,fact_check,favorite,flag,folder_open,folder_shared,folder_special,grid_view,group,headset_mic,help,history_edu,home,home_pin,hourglass_top,id_card,info,landscape,location_on,lock,login,logout,mail,manage_accounts,map,memory,notification_important,notifications,notifications_active,password,pause,payments,pending_actions,person,person_add,person_search,phone_iphone,photo_camera_front,print,priority_high,qr_code_2,real_estate_agent,receipt_long,restart_alt,save,schedule,search,security,send,shield_locked,shield_with_heart,star,stars,store,storefront,sync,task_alt,timelapse,track_changes,travel_explore,trending_up,upload_file,verified,verified_user,visibility,visibility_off,warning&amp;display=block" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -326,11 +326,12 @@
 
 
     <p id="template-load-error" role="alert" class="hidden mb-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700"></p>
+    <button type="button" class="rui-link mb-6 text-red-700" data-report="quick" data-report-follow data-report-feature="PROCEDURE_FORM" data-report-reason="QE_CANNOT_LOAD">Báo lỗi</button>
     <!-- HERO / AUTO-FILL TRIGGER BANNER -->
 
   <div id="application-form-help" class="hidden bg-white rounded-2xl p-5 mb-6 shadow-sm border border-slate-200/80 relative overflow-hidden">
 
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4"><div><p class="text-[11px] font-bold uppercase tracking-wide text-primary">Mẫu hồ sơ đang chọn</p><h2 id="application-template-name" class="mt-1 text-base font-bold text-on-surface">Chưa chọn mẫu</h2></div><div class="flex flex-wrap gap-2"><button id="back-to-template-list" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-on-surface hover:bg-slate-50"><span class="material-symbols-outlined text-base">arrow_back</span> Danh sách mẫu</button></div></div>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4"><div><p class="text-[11px] font-bold uppercase tracking-wide text-primary">Mẫu hồ sơ đang chọn</p><h2 id="application-template-name" class="mt-1 text-base font-bold text-on-surface">Chưa chọn mẫu</h2></div><div class="flex flex-wrap gap-2"><a id="view-selected-template-link" href="/document-storages" class="hidden inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-primary hover:bg-red-100"><span class="material-symbols-outlined text-base">visibility</span> Xem mẫu đơn</a><button id="back-to-template-list" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-on-surface hover:bg-slate-50"><span class="material-symbols-outlined text-base">arrow_back</span> Danh sách mẫu</button></div></div>
 
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 
@@ -359,14 +360,8 @@
     </div>
 
     <div class="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
-      <button id="btn-autofill-citizen-data" onclick="fillFromCitizenProfile()" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-on-surface border border-slate-200 text-xs font-semibold transition active:scale-95"><span class="material-symbols-outlined text-base filled text-secondary">auto_fix_high</span><span class="">Lấy lại từ hồ sơ CCCD</span></button>
-      <button id="btn-clear-personal-data" onclick="clearPersonalFields()" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-on-surface text-xs font-semibold border border-slate-200 transition">
-
-        <span class="material-symbols-outlined text-base text-secondary">backspace</span>
-
-        <span class="">Xóa thông tin đã nhập</span>
-
-      </button>
+      <button id="btn-autofill-citizen-data" onclick="fillFromCitizenProfile()" type="button" data-spark class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-on-surface border border-slate-200 text-xs font-semibold transition active:scale-95"><span class="material-symbols-outlined text-base filled text-secondary">auto_fix_high</span><span class="">Lấy lại từ hồ sơ CCCD</span></button>
+      
 
     </div>
 
@@ -542,52 +537,6 @@
 
 
 
-            <!-- Field: Cơ quan tiếp nhận -->
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-
-              <div>
-
-                <label class="block text-xs font-semibold text-on-surface mb-1.5">Tỉnh / Thành phố <span class="text-primary">*</span></label>
-
-                <select id="sel-city" class="w-full h-10 px-3 bg-surface-subtle border border-slate-200 rounded-xl text-xs text-on-surface focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none">
-
-                  <option selected="">Thành phố Hà Nội</option>
-
-                  <option>Thành phố Hồ Chí Minh</option>
-
-                  <option>Thành phố Đà Nẵng</option>
-
-                </select>
-
-              </div>
-
-              <div>
-
-                <label class="block text-xs font-semibold text-on-surface mb-1.5">Quận / Huyện <span class="text-primary">*</span></label>
-
-                <select id="sel-district" class="w-full h-10 px-3 bg-surface-subtle border border-slate-200 rounded-xl text-xs text-on-surface focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none">
-
-                  <option selected="">Quận Ba Đình</option>
-
-                  <option>Quận Hoàn Kiếm</option>
-
-                  <option>Quận Cầu Giấy</option>
-
-                </select>
-
-              </div>
-
-              <div>
-
-                <label class="block text-xs font-semibold text-on-surface mb-1.5">Nơi tiếp nhận hồ sơ <span class="text-primary">*</span></label>
-
-                <input type="text" readonly="" value="Trung tâm Hành chính công Quận" class="w-full h-10 px-3 bg-slate-100 border border-slate-200 rounded-xl text-xs text-secondary font-medium outline-none">
-
-              </div>
-
-            </div>
-
           </div>
 
 
@@ -595,8 +544,7 @@
           <!-- STEP 1: LÝ LỊCH CÔNG DÂN & CHỦ HỒ SƠ (CÓ AUTO-FILL) -->
 
           <div id="form-step-personal" class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4 scroll-mt-6">
-
-  <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
 
     <div class="flex items-center gap-2.5">
 
@@ -617,7 +565,11 @@
     <div class="flex items-center gap-2">
 
       <span data-cccd-badge="form-step-personal" class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full whitespace-nowrap"><span class="material-symbols-outlined text-xs filled">info</span> Từ hồ sơ CCCD</span>
-
+      <!-- Chỉ xóa các ô của bước 1; ô khóa theo hồ sơ CCCD giữ nguyên -->
+      <button id="btn-clear-personal-data" onclick="clearPersonalFields()" type="button" class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-on-surface hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">
+        <span class="material-symbols-outlined text-lg text-red-700" aria-hidden="true">backspace</span>
+        <span>Xóa thông tin đã nhập</span>
+      </button>
     </div>
 
   </div>
@@ -853,7 +805,7 @@
 
       </button>
 
-      <button type="button" onclick="exportPublishedForm(true)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+      <button type="button" onclick="exportPublishedForm(true)" data-spark class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-xs transition flex items-center justify-center gap-1.5">
 
         <span class="material-symbols-outlined text-base text-secondary">visibility</span>
 
@@ -861,29 +813,36 @@
 
       </button>
 
-      <button type="button" onclick="exportPublishedForm(false)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-on-surface font-semibold text-xs">Tải file Word</button>
+      <button type="button" onclick="exportPublishedForm(false)" data-spark class="px-4 py-2.5 rounded-xl border border-slate-300 text-on-surface font-semibold text-xs">Tải file Word</button>
 
     </div>
 
 
 
     <p id="submit-error" role="alert" class="hidden text-sm font-semibold text-red-700"></p>
+    <button type="button" class="rui-link text-red-700" data-report="quick" data-report-follow data-report-feature="PROCEDURE_SUBMIT" data-report-action="submit_application" data-report-reason="QE_SAVE_FAILED">Báo lỗi</button>
 
     <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
       <a href="/location-search" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-sm transition flex items-center justify-center gap-2">
         <span class="material-symbols-outlined text-lg text-secondary">location_on</span>
         <span class="">Tìm nơi nộp gần nhất</span>
       </a>
+      <button type="button" id="btn-ai-check" onclick="handleAiCheck()" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-lg text-secondary">auto_awesome</span>
+        <span id="btn-ai-check-label">Kiểm tra bằng AI</span>
+      </button>
       <button type="submit" id="btn-submit-form" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 active:scale-95">
         <span class="">Tạo hồ sơ</span>
         <span class="material-symbols-outlined text-lg">send</span>
       </button>
     </div>
   </div>
+  <p id="ai-check-status" role="status" aria-live="polite" class="hidden text-xs text-secondary"></p>
 
 </div>
 
         </form>
+        <p class="mt-3 text-sm text-secondary">Mẫu đơn sai, thiếu trường hoặc không nộp được hồ sơ? <button type="button" class="rui-link" data-report="ticket" data-report-category="PROCEDURE">Gửi báo cáo</button></p>
 
       </div>
 
@@ -905,7 +864,7 @@
 
     </div>
 
-    <div class="space-y-2 text-xs"><div class="flex justify-between items-center py-1 border-b border-slate-100"><span class="text-secondary">Biểu mẫu áp dụng:</span><span id="sum-form-template" class="font-bold text-primary bg-red-50 border border-red-200 px-2 py-0.5 rounded text-[11px]">Mẫu số 04/ĐK</span></div><div class="flex justify-between items-center py-1 border-b border-slate-100"><span class="text-secondary">Người làm hồ sơ:</span><span id="sum-name" class="font-bold text-on-surface">—</span></div><div class="flex justify-between items-center py-1 border-b border-slate-100"><span class="text-secondary">Số CCCD:</span><span id="sum-id" class="font-mono font-semibold text-on-surface">—</span></div><div class="flex justify-between items-center py-1 border-b border-slate-100"><span class="text-secondary">Thửa đất / Tờ bản đồ:</span><span id="sum-land-reference" class="font-mono font-bold text-on-surface">Thửa 128 / Bản đồ 14</span></div><div class="flex justify-between items-center py-1 border-b border-slate-100"><span class="text-secondary">Thủ tục đã chọn:</span><span id="sum-procedure" class="font-semibold text-right text-on-surface">Cấp giấy chứng nhận &amp; đăng ký biến động</span></div><div class="flex justify-between items-center py-1 border-b border-slate-100"><span class="text-secondary">Trạng thái hồ sơ:</span><span class="text-secondary font-semibold">Bản xem trước</span></div><div class="flex justify-between items-center py-1"><span class="text-secondary">Lệ phí giải quyết:</span><span class="font-semibold text-secondary">Xem theo thủ tục đã chọn</span></div></div>
+    <div class="text-xs"><div class="flex flex-col gap-0.5 py-2 border-b border-slate-100"><span class="text-[11px] text-secondary">Biểu mẫu áp dụng</span><span id="sum-form-template" class="self-start font-bold text-primary bg-red-50 border border-red-200 px-2 py-0.5 rounded text-[11px] break-words">Mẫu số 04/ĐK</span></div><div class="flex flex-col gap-0.5 py-2 border-b border-slate-100"><span class="text-[11px] text-secondary">Người làm hồ sơ</span><span id="sum-name" class="font-bold text-on-surface break-words">—</span></div><div class="flex flex-col gap-0.5 py-2 border-b border-slate-100"><span class="text-[11px] text-secondary">Số CCCD</span><span id="sum-id" class="font-mono font-semibold text-on-surface tabular-nums">—</span></div><div class="flex flex-col gap-0.5 py-2 border-b border-slate-100"><span class="text-[11px] text-secondary">Thửa đất / Tờ bản đồ</span><span id="sum-land-reference" class="font-bold text-on-surface break-words">Thửa 128 / Bản đồ 14</span></div><div class="flex flex-col gap-0.5 py-2 border-b border-slate-100"><span class="text-[11px] text-secondary">Thủ tục đã chọn</span><span id="sum-procedure" class="font-semibold text-on-surface break-words">Cấp giấy chứng nhận &amp; đăng ký biến động</span></div><div class="flex flex-col gap-0.5 py-2 border-b border-slate-100"><span class="text-[11px] text-secondary">Trạng thái hồ sơ</span><span class="text-secondary font-semibold">Bản xem trước</span></div><div class="flex flex-col gap-0.5 pt-2"><span class="text-[11px] text-secondary">Lệ phí giải quyết</span><span class="font-semibold text-secondary">Xem theo thủ tục đã chọn</span></div></div>
   </div>
 
 
@@ -926,6 +885,21 @@
 
     </div>
 
+      <!-- AI PENDING MODAL: nằm trong <main> để còn nguyên khi mở trong dashboard -->
+      <div id="ai-pending-modal" role="dialog" aria-modal="true" aria-labelledby="ai-pending-title" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) reviewAiSuggestions()">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-4">
+          <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+            <span class="material-symbols-outlined text-4xl filled" aria-hidden="true">lightbulb</span>
+          </div>
+          <h3 id="ai-pending-title" class="text-xl font-bold text-on-surface">Còn đề xuất AI chưa xem</h3>
+          <p class="text-sm text-secondary leading-relaxed">Còn <strong id="ai-pending-count">0</strong> ô có đề xuất chưa Áp dụng hoặc Bỏ qua. Đây chỉ là gợi ý, bạn vẫn có thể tạo hồ sơ.</p>
+          <div class="pt-2 flex gap-3">
+            <button type="button" id="btn-ai-review" onclick="reviewAiSuggestions()" class="flex-1 inline-flex items-center justify-center rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800">Xem lại đề xuất</button>
+            <button type="button" id="btn-ai-submit-anyway" onclick="submitIgnoringAi()" class="flex-1 inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-on-surface border border-slate-200 text-sm font-semibold transition">Vẫn tạo hồ sơ</button>
+          </div>
+        </div>
+      </div>
+
 
 
   </main>
@@ -938,20 +912,24 @@
 
     <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center space-y-4">
 
-      <div class="w-16 h-16 rounded-full bg-emerald-100 text-state-success flex items-center justify-center mx-auto">
-
-        <span class="material-symbols-outlined text-4xl filled">task_alt</span>
-
+      <!-- Bìa hồ sơ (Folder Float, motion-kit.js): bìa tự mở, ba việc tiếp theo bay lên -->
+      <div class="mk-folder">
+        <div class="mk-folder-back" aria-hidden="true"></div>
+        <div class="mk-folder-sheet" id="mk-folder-sheet">
+          <button type="button" class="mk-folder-card" data-folder-download><b>1</b>Tải đơn</button>
+          <a class="mk-folder-card" href="/form-library"><b>2</b>Chuẩn bị giấy tờ</a>
+          <a class="mk-folder-card" href="/location-search" data-spark><b>3</b>Tìm nơi nộp</a>
+        </div>
+        <button type="button" class="mk-folder-cover" aria-expanded="true" aria-controls="mk-folder-sheet"><strong>Hồ sơ của bạn</strong><span data-folder-name>Đơn vừa tạo</span></button>
       </div>
-
-      <h3 class="text-xl font-bold text-on-surface">Đã tạo hồ sơ</h3>
+      <h3 class="text-xl font-bold text-on-surface mk-blur"><span style="--mk-i:0">Đã</span> <span style="--mk-i:1">tạo</span> <span style="--mk-i:2">hồ</span> <span style="--mk-i:3">sơ</span></h3>
 
       <p class="text-xs text-secondary leading-relaxed">
         Hãy tải đơn PDF ngay và mang đến nơi tiếp nhận để nộp trực tiếp. Sau khi rời trang này, bạn sẽ không mở lại được đơn.
       </p>
       <p id="modal-download-error" role="alert" class="hidden text-xs font-semibold text-red-700"></p>
       <div class="pt-2 flex gap-3">
-        <button type="button" id="btn-download-application" class="flex-1 inline-flex items-center justify-center rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60">Tải đơn PDF</button>
+        <button type="button" id="btn-download-application" data-spark class="flex-1 inline-flex items-center justify-center rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60">Tải đơn PDF</button>
         <a href="/user-dashboard" class="flex-1 inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-on-surface border border-slate-200 text-sm font-semibold transition">Về tổng quan</a>
       </div>
 
@@ -999,6 +977,7 @@
 
 
     let currentFormSchema = null; // form schema của thủ tục đang mở (GET /api/procedures/form-schema/{code})
+    let aiRun = 0;
 
     let activePublishedTemplate = null;
 
@@ -1006,46 +985,55 @@
 
     const publishedRenderer = import('/form-renderer.js');
 
+    const aiCheckApi = import('/ai-field-check.js'); // nút "Kiểm tra bằng AI": lọc PII + dòng đề xuất dưới ô
+
+    aiCheckApi.catch(() => {}); // lỗi nạp module chỉ làm mất tính năng AI, không được chặn việc tạo hồ sơ
 
 
-    async function publishedPayload() {
 
-      const form = document.getElementById('submission-form');
+    function syncPublishedForm(form) {
+      if (!activePublishedTemplate) return null;
 
-      if (!form.reportValidity()) return null;
+      const controls = currentFormSchema.fields.map((field) => [
+        field, document.getElementById(`field-${field.name}`)
+      ]).filter(([, input]) => input);
+      const raw = Object.fromEntries(controls.map(([field, input]) => [
+        field.name, input.type === 'checkbox' ? String(input.checked) : input.value
+      ]));
+      const state = activePublishedTemplate.checkCitizenValues(activePublishedTemplate.content, raw);
 
-      const { checkValues } = await import('/form-blocks.js');
-
-      const raw = {};
-
-      activePublishedTemplate.content.sections.forEach((section) => section.blocks.forEach((block) => {
-
-        if (block.block_key === 'repeat_group') return;
-
-        block.fields.forEach((field) => {
-
-          const path = `${block.instance_id}.${field.key}`;
-
-          const input = document.getElementById(`field-${path}`);
-
-          raw[path] = input?.type === 'checkbox' ? String(input.checked) : input?.value || '';
-
-        });
-
-      }));
-
-      const result = checkValues(activePublishedTemplate.content, raw);
-
-      for (const [path, message] of Object.entries(result.errors)) {
-
-        const input = document.getElementById(`field-${path}`);
-
-        if (input) { markFieldInvalid(input, message); input.reportValidity(); return null; }
-
+      for (const [field, input] of controls) {
+        if (!field.condition) continue;
+        const hidden = !state.visibleFields.has(field.name);
+        input.closest('[data-conditional-field]').hidden = hidden;
+        input.disabled = hidden || (input.tagName === 'SELECT' && input.dataset.profileLocked === 'true');
+        if (hidden) input.setCustomValidity('');
       }
 
-      return { values: result.values, groups: (await publishedRenderer).readGroups(form) };
+      for (const group of form.querySelectorAll('[data-repeat]')) {
+        group.hidden = !state.visibleGroups.has(group.dataset.repeat);
+        group.querySelectorAll('input, select, textarea, button').forEach((control) => {
+          control.disabled = group.hidden;
+        });
+      }
+      return state;
+    }
 
+    async function publishedPayload() {
+      const form = document.getElementById('submission-form');
+      const state = syncPublishedForm(form);
+      if (!form.reportValidity()) return null;
+
+      for (const [path, message] of Object.entries(state.errors)) {
+        const input = document.getElementById(`field-${path}`);
+        if (input) { markFieldInvalid(input, message); input.reportValidity(); return null; }
+      }
+
+      const groups = (await publishedRenderer).readGroups(form);
+      return {
+        values: state.values,
+        groups: Object.fromEntries(Object.entries(groups).filter(([key]) => state.visibleGroups.has(key)))
+      };
     }
 
 
@@ -1475,6 +1463,7 @@
       const kind = field.field_type;
 
       const wrapper = document.createElement('div');
+      if (field.condition) wrapper.dataset.conditionalField = '';
 
       if (kind === 'textarea' || kind === 'checkbox') wrapper.className = 'sm:col-span-2';
 
@@ -1668,9 +1657,9 @@ div:has(> [data-form-step]){display:none}
 
 @media (prefers-reduced-motion:reduce){.step-progress-fill{transition:none}}
 
-/* Điện thoại: bỏ nhãn phụ trên đầu thẻ (đã có trong thân thẻ) để tiêu đề gọn một khối */
+/* Điện thoại: bỏ nhãn phụ "Từ hồ sơ CCCD" trên đầu thẻ (đã có trong thân thẻ); nút Xóa thông tin vẫn giữ */
 
-@media (max-width:640px){#form-step-personal>.form-collapse-head>div:nth-child(2):not(.form-collapse-side){display:none}}
+@media (max-width:640px){#form-step-personal>.form-collapse-head>div:nth-child(2):not(.form-collapse-side) [data-cccd-badge]{display:none}}
 
 /* Nhóm trường trong cùng một thẻ: không khung riêng, chỉ tiêu đề nhỏ và đường kẻ mỏng */
 
@@ -1704,6 +1693,19 @@ div:has(> [data-form-step]){display:none}
 
 
 
+    // Dòng đề xuất của AI do JS tạo sau khi recolorApplicationMarkup đã chạy, nên dùng mã màu cố định thay vì token theme.
+    const AI_CHECK_CSS = `
+.ai-suggest{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:6px;padding:4px 8px;border-radius:8px;background:#fffbeb;color:#92400e;font-size:11px;line-height:1.4}
+.ai-suggest__icon{font-size:14px;line-height:1}
+.ai-suggest__text{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+.ai-suggest__btn{min-height:24px;padding:0 4px;border:0;background:none;color:#92400e;font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer}
+.ai-suggest__btn:focus-visible{outline:2px solid #92400e;outline-offset:2px;border-radius:4px}`;
+    if (!document.getElementById('ai-check-style')) {
+      const style = document.createElement('style');
+      style.id = 'ai-check-style';
+      style.textContent = AI_CHECK_CSS;
+      document.head.append(style);
+    }
     const stepCards = () => STEP_CARD_IDS.map((id) => document.getElementById(id)).filter((card) => card?.classList.contains('form-collapse'));
 
 
@@ -1772,7 +1774,8 @@ div:has(> [data-form-step]){display:none}
 
         const body = card.querySelector(':scope > .form-collapse-body');
 
-        const controls = [...body.querySelectorAll('input, select, textarea')].filter((control) => control.type !== 'hidden');
+        const controls = [...body.querySelectorAll('input, select, textarea')]
+          .filter((control) => control.type !== 'hidden' && !control.closest('[hidden]'));
 
         const required = controls.filter((control) => control.required);
 
@@ -2029,20 +2032,25 @@ div:has(> [data-form-step]){display:none}
     function renderSchemaForm(schema) {
 
       currentFormSchema = schema;
+      aiRun += 1;
+      setAiCheckBusy(document.getElementById('btn-ai-check'), false);
+      setAiStatus(''); // đề xuất cũ nằm trong DOM bị thay bên dưới nên tự mất theo
 
       document.getElementById('btn-submit-form').disabled = false;
+      const aiModal = document.getElementById('ai-pending-modal');
+      if (aiModal && !aiModal.classList.contains('hidden')) closeAiPendingModal();
 
       document.getElementById('terms-agree').checked = false;
 
       document.getElementById('submit-error').classList.add('hidden');
 
-      const [first, ...rest] = schema.sections;
+      const [first = { key: 'general', title: 'Thông tin hồ sơ' }, ...rest] = schema.sections;
 
       const fieldsOf = (section) => schema.fields.filter((field) => field.section === section.key);
 
       document.getElementById('citizen-fields-container').replaceChildren(...fieldsOf(first).map(createSchemaField));
       // Giữ số bước như thẻ 2 và 3; bỏ số La Mã sẵn có trong tiêu đề khối ("I. ...")
-      document.getElementById('personal-step-title').textContent = `1. ${first.title.replace(/^[IVX]+\.\s*/, '')}`;
+      document.getElementById('personal-step-title').textContent = `1. ${first.title.replace(/^(?:[IVX]+|\d+)\.\s*/, '')}`;
       const isApplicant = first.key === 'applicant';
 
       document.getElementById('verified-id-card')?.classList.toggle('hidden', !isApplicant);
@@ -2201,7 +2209,141 @@ div:has(> [data-form-step]){display:none}
 
     // Nộp hồ sơ thật: POST /api/procedures/applications (chủ hồ sơ lấy từ token).
 
-    async function handleSubmitProcedure() {
+    // ---------- Kiểm tra bằng AI ----------
+    // Hàm khai báo ở cấp cao nhất của script thường nên tự thành global (nút dùng onclick); script này chỉ chạy MỘT lần trong dashboard
+    // còn markup được vẽ lại mỗi lần mở, vì vậy không giữ tham chiếu DOM ở cấp module.
+    const AI_SOFT_ERROR = 'Chưa kiểm tra được bằng AI lúc này. Bạn vẫn có thể tạo hồ sơ.';
+
+    function setAiStatus(message, tone = 'neutral') {
+      const status = document.getElementById('ai-check-status');
+      if (!status) return;
+      status.textContent = message;
+      status.classList.toggle('hidden', !message);
+      status.classList.toggle('text-emerald-700', tone === 'ok');
+      status.classList.toggle('text-amber-800', tone === 'warn');
+      status.classList.toggle('text-secondary', tone === 'neutral');
+    }
+
+    function setAiCheckBusy(button, busy) {
+      if (!button) return;
+      button.disabled = busy;
+      if (busy) button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+      button.querySelector('#btn-ai-check-label').textContent = busy ? 'Đang kiểm tra…' : 'Kiểm tra bằng AI';
+    }
+
+    function revealAiControl(control) {
+      const card = control.closest('.form-collapse');
+      if (card) setSectionOpen(card, true);
+      control.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      control.focus({ preventScroll: true });
+    }
+
+    async function handleAiCheck() {
+      const button = document.getElementById('btn-ai-check');
+      if (!button || button.disabled) return;
+      if (!currentFormSchema) { setAiStatus('Hãy chọn thủ tục để mở mẫu đơn trước khi kiểm tra.', 'warn'); return; }
+      const run = ++aiRun;
+      const isCurrentRun = () => run === aiRun && button.isConnected;
+      setAiCheckBusy(button, true);
+      setAiStatus('');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+      try {
+        const [api, rules, { authRequest }] = await Promise.all([aiCheckApi, fieldRulesApi, applicationApi]);
+        if (!isCurrentRun()) return;
+        const form = document.getElementById('submission-form');
+        api.clearSuggestions(form);
+        const { fields, controls, snapshot, partial } = api.collectCheckFields(currentFormSchema, form, rules.ruleFor);
+        if (!fields.length) { setAiStatus('Không có ô nào cần AI kiểm tra (thông tin cá nhân không được gửi đi).'); return; }
+        const content = activePublishedTemplate?.content;
+        const response = await authRequest('/api/agent/form-check', {
+          method: 'POST', quiet: true, signal: controller.signal,
+          body: {
+            procedure_code: String((activePublishedTemplate ? content?.procedure_code : currentFormSchema.procedure_code) || '').slice(0, 40),
+            form_name: String((activePublishedTemplate ? activePublishedTemplate.name : currentFormSchema.procedure_name) || '').slice(0, 300),
+            fields
+          }
+        });
+        if (!isCurrentRun()) return;
+        const result = await response.json().catch(() => null);
+        if (!isCurrentRun()) return;
+        if (response.status === 429 && result?.error?.code === 'FORM_CHECK_LIMIT_EXCEEDED') {
+          setAiStatus('Bạn đã dùng hết lượt kiểm tra AI hôm nay. Bạn vẫn có thể tạo hồ sơ.', 'warn');
+          return;
+        }
+        if (!response.ok || !Array.isArray(result?.data?.results)) { setAiStatus(AI_SOFT_ERROR, 'warn'); return; }
+        const suggestions = result.data.results;
+        const shown = api.showSuggestions(suggestions, controls, undefined, snapshot, partial);
+        const { message, tone } = api.summarizeCheckStatus({
+          fields, controls, snapshot, suggestions, shown,
+          uncheckedKeys: result.data.unchecked_keys,
+          checkedKeys: result.data.checked_keys
+        });
+        setAiStatus(message, tone);
+        if (!shown) return;
+        const first = api.pendingSuggestions(form)[0];
+        if (first) revealAiControl(first.aiControl);
+      } catch {
+        if (isCurrentRun()) setAiStatus(AI_SOFT_ERROR, 'warn');
+      } finally {
+        clearTimeout(timer);
+        if (isCurrentRun()) setAiCheckBusy(button, false);
+      }
+    }
+
+    function openAiPendingModal(count) {
+      document.getElementById('ai-pending-count').textContent = String(count);
+      document.getElementById('ai-pending-modal').classList.remove('hidden');
+      document.getElementById('btn-ai-review').focus();
+    }
+
+    function closeAiPendingModal() {
+      document.getElementById('ai-pending-modal').classList.add('hidden');
+      document.getElementById('btn-submit-form')?.focus();
+    }
+
+    async function reviewAiSuggestions() {
+      closeAiPendingModal();
+      const api = await aiCheckApi.catch(() => null);
+      const form = document.getElementById('submission-form');
+      const first = form && api?.pendingSuggestions(form)[0];
+      if (first) revealAiControl(first.aiControl);
+    }
+
+    function submitIgnoringAi() {
+      closeAiPendingModal();
+      return handleSubmitProcedure({ skipAiConfirm: true });
+    }
+
+    // Một listener cho cả trang: script này không chạy lại khi mở "Tạo hồ sơ" nhiều lần trong dashboard; kiểm tra modal lúc chạy.
+    document.addEventListener('keydown', (event) => {
+      const modal = document.getElementById('ai-pending-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        reviewAiSuggestions();
+      }
+      if (event.key === 'Tab') {
+        const first = document.getElementById('btn-ai-review');
+        const last = document.getElementById('btn-ai-submit-anyway');
+        const active = document.activeElement;
+        if (event.shiftKey && (active === first || !modal.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !modal.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    async function handleSubmitProcedure({ skipAiConfirm = false } = {}) {
+      if (!skipAiConfirm) {
+        const api = await aiCheckApi.catch(() => null);
+        const pending = api ? api.pendingSuggestions(document.getElementById('submission-form')) : [];
+        if (pending.length) { openAiPendingModal(pending.length); return; }
+      }
 
       if (activePublishedTemplate) {
 
@@ -2227,8 +2369,11 @@ div:has(> [data-form-step]){display:none}
 
           if (!response.ok) throw new Error(result.error?.message || result.detail || 'Không tạo được hồ sơ.');
 
-          document.getElementById('modal-application-code').textContent = result.data.id;
+          const modalCodeEl = document.getElementById('modal-application-code');
+          if (modalCodeEl) modalCodeEl.textContent = result.data.id;
 
+          const downloadButton = document.getElementById('btn-download-application');
+          if (downloadButton) downloadButton.onclick = () => exportPublishedForm(true);
           document.getElementById('success-modal').classList.remove('hidden');
 
           errorBox.classList.add('hidden');
@@ -2408,31 +2553,51 @@ div:has(> [data-form-step]){display:none}
 
 
 
-      const personalSection = document.getElementById('form-step-personal');
 
-      const locationFields = document.getElementById('sel-city')?.closest('div.grid');
 
-      if (personalSection && locationFields && !document.getElementById('recipient-location-fields')) {
 
-        const locationPanel = document.createElement('section');
 
-        locationPanel.id = 'recipient-location-fields';
+      const SLUG_TO_PROCEDURE_CODE = {
+        'coop-branch-registration': 'HTX-001',
+        'vat-declaration': 'DN-012',
+        'household-certificate-reissue': 'HKD-003',
+        'social-insurance-authorization': 'BHXH-001',
+        'land-allocation-rental': 'DD-013',
+        'land-dispute-mediation': 'DD-014',
+        'land-survey': 'DD-015',
+        'agricultural-land-term-confirmation': 'DD-016',
+        'land-allocation-method-change': 'DD-017',
+        'topsoil-plan': 'DD-022',
+      };
 
-        // Gộp chung vào thân thẻ bước 1 (nhóm phẳng, ngăn bằng đường kẻ mỏng như các nhóm trường khác)
-
-        locationPanel.className = 'schema-group';
-
-        locationPanel.innerHTML = '<h4 class="schema-group-title">Nơi tiếp nhận hồ sơ</h4><p class="mb-2 text-xs text-secondary">Chọn địa phương dự kiến nộp hồ sơ.</p>';
-
-        locationFields.parentElement.insertBefore(locationPanel, locationFields);
-
-        locationPanel.append(locationFields);
-
-        (document.getElementById('personal-step-body') || personalSection).append(locationPanel);
-
+      async function syncReferenceTemplateLink(procedureCodeVal) {
+        const viewLink = document.getElementById('view-selected-template-link');
+        if (!viewLink) return;
+        const urlParams = new URLSearchParams(window.location.search);
+        const explicitTemplateId = urlParams.get('templateId') || urlParams.get('template');
+        if (explicitTemplateId) {
+          viewLink.href = `/document-viewer?template=${encodeURIComponent(explicitTemplateId)}`;
+          viewLink.classList.remove('hidden');
+          return;
+        }
+        try {
+          const { loadReferenceCatalog } = await import('/reference-catalog.mjs');
+          const cat = await loadReferenceCatalog();
+          const matchedItem = (cat?.items || []).find((it) =>
+            it.procedure_code === procedureCodeVal ||
+            it.procedure === procedureCodeVal ||
+            (it.procedures || []).some((p) => p.code === procedureCodeVal || p.key === procedureCodeVal)
+          );
+          if (matchedItem?.id) {
+            viewLink.href = `/document-viewer?template=${encodeURIComponent(matchedItem.id)}`;
+            viewLink.classList.remove('hidden');
+          } else {
+            viewLink.classList.add('hidden');
+          }
+        } catch {
+          viewLink.classList.add('hidden');
+        }
       }
-
-
 
       async function openTemplateForm(procedure) {
 
@@ -2444,43 +2609,54 @@ div:has(> [data-form-step]){display:none}
 
             const template = await formTemplates.getPublished(procedure.template.id);
 
-            const sections = template.content.sections.map((section, index) => ({ key: section.id || `section_${index}`, title: section.title }));
+            const { citizenFormContent } = await import('/submission-recipient.mjs');
+            const content = citizenFormContent(template?.content || {});
+            const rawSections = content.sections;
+            const isDummyTestTemplate = rawSections.length
+              ? rawSections.every((s) => /^test$/i.test(String(s.title || '').trim()))
+              : !content.repeat_groups.length;
 
-            const fields = template.content.sections.flatMap((section, index) => section.blocks.filter((block) => block.block_key !== 'repeat_group').flatMap((block) => block.fields.map((field) => ({
+            if (isDummyTestTemplate && procedure.id) {
+              // Mẫu trống hoặc chỉ có mục Test dùng schema chuẩn của thủ tục.
+              procedure = { ...procedure, template: null };
+            } else {
+
+            const sections = rawSections.map((section, index) => ({ key: section.id || `section_${index}`, title: section.title }));
+
+            const fields = rawSections.flatMap((section, index) => section.blocks.filter((block) => block.block_key !== 'repeat_group').flatMap((block) => block.fields.map((field) => ({
 
               name: `${block.instance_id}.${field.key}`, label: field.label, required: field.required,
+              condition: field.condition,
 
               field_type: ['dob', 'past_date', 'issue_date'].includes(field.type) ? 'date' : field.type,
 
-              section: sections[index].key, options: (field.options || []).map((value) => ({ label: value, value }))
+              section: sections[index].key, options: (field.options || []).map((value) => ({ label: value, value })),
+              // createSchemaField không đọc 3 thuộc tính này; chỉ để AI biết ô nào là thông tin cá nhân và ô nói về gì
+              autofill: field.autofill, word_key: field.word_key, ai_hint: field.help_text
 
             }))));
 
+            const [renderer, { checkCitizenValues }, { fetchMyCitizenProfile }] = await Promise.all([
+              publishedRenderer, import('/form-blocks.js'), applicationApi
+            ]);
+            const profile = await fetchMyCitizenProfile().catch(() => null);
             renderSchemaForm({ sections, fields });
-
-            activePublishedTemplate = template;
-
-            const renderer = await publishedRenderer;
 
             if (!document.getElementById('published-form-css')) { const css = document.createElement('link'); css.id = 'published-form-css'; css.rel = 'stylesheet'; css.href = '/form-templates.css'; document.head.append(css); }
 
             const repeats = document.createElement('div');
 
-            repeats.innerHTML = renderer.renderForm({ name: '', sections: [], repeat_groups: template.content.repeat_groups || [] });
+            repeats.innerHTML = renderer.renderForm({ name: '', sections: [], repeat_groups: content.repeat_groups });
 
             repeats.querySelector('.ft-form__head')?.remove();
 
             document.getElementById('schema-details-fields').append(repeats);
 
-            const { fetchMyCitizenProfile } = await applicationApi;
-
-            const profile = await fetchMyCitizenProfile().catch(() => null);
-
             if (profile) {
 
               const values = renderer.profileValues(profile);
 
-              template.content.sections.forEach((section) => section.blocks.forEach((block) => block.fields.forEach((field) => {
+              rawSections.forEach((section) => section.blocks.forEach((block) => block.fields.forEach((field) => {
 
                 const control = document.getElementById(`field-${block.instance_id}.${field.key}`);
 
@@ -2500,8 +2676,12 @@ div:has(> [data-form-step]){display:none}
 
               })));
 
+              updateApplicationSummary(); updateApplicationProgress();
+
             }
 
+            activePublishedTemplate = { ...template, content, checkCitizenValues };
+            syncPublishedForm(document.getElementById('submission-form'));
             showLoadError(''); formHelp?.classList.remove('hidden'); workspace?.classList.remove('hidden');
             document.getElementById('proc-category').value = procedure.category || (template.domain === 'dat_dai' ? 'land' : 'business');
 
@@ -2514,13 +2694,20 @@ div:has(> [data-form-step]){display:none}
             document.getElementById('proc-search-input').value = template.name;
 
             document.getElementById('back-to-template-list').onclick = backToTemplates;
+            syncReferenceTemplateLink(procedure.id || template.content?.code || '');
             updateApplicationSummary();
 
             updateApplicationProgress(); window.scrollTo({ top: 0, behavior: 'smooth' });
 
-          } catch (error) { showLoadError(`Không mở được mẫu: ${error.message}`); }
+            return;
+            }
 
-          return;
+          } catch (error) {
+            if (!procedure.id) {
+              showLoadError(`Không mở được mẫu: ${error.message}`);
+              return;
+            }
+          }
 
         }
 
@@ -2557,7 +2744,11 @@ div:has(> [data-form-step]){display:none}
 
         selectProcedure(procedure.id);
 
-        renderSchemaForm(schema);
+        const { entrySectionTitle } = await import('/submission-recipient.mjs');
+        renderSchemaForm({
+          ...schema,
+          sections: schema.sections.map((section) => ({ ...section, title: entrySectionTitle(section.title) }))
+        });
 
         fillFromCitizenProfile();
 
@@ -2566,7 +2757,11 @@ div:has(> [data-form-step]){display:none}
 
         workspace?.classList.remove('hidden');
 
-        document.getElementById('application-template-name')?.replaceChildren(document.createTextNode(procedure.name));
+        const urlTemplateName = new URLSearchParams(window.location.search).get('templateName');
+        const displayTitle = procedure.templateName || urlTemplateName || procedure.name;
+        document.getElementById('application-template-name')?.replaceChildren(document.createTextNode(displayTitle));
+
+        syncReferenceTemplateLink(procedure.id);
 
         updateApplicationSummary();
 
@@ -2582,17 +2777,24 @@ div:has(> [data-form-step]){display:none}
 
 
 
-      window.openApplicationTemplateById = (procedureId) => {
+      window.openApplicationTemplateById = (procedureId, extraMeta = {}) => {
 
-        const targetId = String(procedureId || '').trim().toUpperCase();
+        const rawTarget = String(procedureId || '').trim();
+        const mappedSlug = SLUG_TO_PROCEDURE_CODE[rawTarget.toLowerCase()];
+        const targetId = (mappedSlug || rawTarget).toUpperCase();
 
-        const procedure = procedureCatalog.find((item) => String(item.id || '').toUpperCase() === targetId);
+        const procedure = procedureCatalog.find((item) =>
+          String(item.id || '').toUpperCase() === targetId ||
+          String(item.code || '').toUpperCase() === targetId ||
+          String(item.procedureId || '').toUpperCase() === targetId ||
+          String(item.form_template_id || '').toUpperCase() === targetId
+        );
 
         if (!procedure) return false;
 
+        const merged = { ...procedure, ...extraMeta };
         // Thủ tục gắn mẫu đơn đã xuất bản (form_template_id) thì mở đúng mẫu đó; chỉ thủ tục chưa có mẫu mới dùng form tĩnh theo mã
-
-        openTemplateForm(procedure.form_template_id && !procedure.template ? { ...procedure, template: { id: procedure.form_template_id } } : procedure);
+        openTemplateForm(merged.form_template_id && !merged.template ? { ...merged, template: { id: merged.form_template_id } } : merged);
 
         return true;
 
@@ -2626,7 +2828,8 @@ div:has(> [data-form-step]){display:none}
 
     function requiredProgress(containerId) {
 
-      const required = [...(document.getElementById(containerId)?.querySelectorAll('[required]') || [])];
+      const required = [...(document.getElementById(containerId)?.querySelectorAll('[required]') || [])]
+        .filter((control) => !control.closest('[hidden]'));
 
       const done = required.filter((field) => (field.type === 'checkbox' ? field.checked : String(field.value).trim())).length;
 
@@ -2819,9 +3022,7 @@ div:has(> [data-form-step]){display:none}
 
       const category = document.getElementById('proc-category')?.value;
 
-      const city = document.getElementById('sel-city')?.selectedOptions[0]?.textContent;
 
-      const district = document.getElementById('sel-district')?.selectedOptions[0]?.textContent;
 
 
 
@@ -2843,12 +3044,13 @@ div:has(> [data-form-step]){display:none}
 
       const referenceLabel = document.getElementById('sum-land-reference')?.previousElementSibling;
 
-      if (referenceLabel) referenceLabel.textContent = isBusiness ? 'Tên doanh nghiệp/hộ KD:' : 'Thửa đất / Tờ bản đồ:';
+      if (referenceLabel) referenceLabel.textContent = isBusiness ? 'Tên doanh nghiệp/hộ kinh doanh' : 'Thửa đất / Tờ bản đồ';
 
       setText('sum-procedure', procedure || 'Bạn chưa chọn thủ tục');
 
-      setText('sum-form-template', activePublishedTemplate?.name || currentFormSchema?.template_filename || 'Theo thủ tục đã chọn');
-      setText('sum-office', [district, city].filter(Boolean).join(', '));
+      const urlTemplateName = new URLSearchParams(window.location.search).get('templateName');
+      setText('sum-form-template', activePublishedTemplate?.name || urlTemplateName || currentFormSchema?.template_filename || 'Theo thủ tục đã chọn');
+
       const formatDate = (value) => (value ? new Date(`${value}T00:00:00`).toLocaleDateString('vi-VN') : 'Chưa nhập');
 
       setText('card-name', fieldValue('applicant_name'));
@@ -2879,7 +3081,8 @@ div:has(> [data-form-step]){display:none}
 
       // Ô của form schema được vẽ lại mỗi lần chọn mẫu nên nghe sự kiện ở cấp form.
 
-      ['input', 'change'].forEach((eventName) => document.getElementById('submission-form')?.addEventListener(eventName, () => {
+      ['input', 'change'].forEach((eventName) => document.getElementById('submission-form')?.addEventListener(eventName, (event) => {
+        syncPublishedForm(event.currentTarget);
 
         updateApplicationSummary();
 
@@ -2957,7 +3160,9 @@ div:has(> [data-form-step]){display:none}
 
           code: procedure.code,
 
-          category: procedure.domain,
+          domain: procedure.domain,
+
+          category: procedure.domain === 'land' ? 'land' : 'business',
 
           name: procedure.name,
 
@@ -2984,10 +3189,65 @@ div:has(> [data-form-step]){display:none}
 
       const params = new URLSearchParams(window.location.search);
 
-      const requested = params.get('procedure') || params.get('templateId');
-      // Trang chỉ mở form theo mẫu đã chọn ở Mẫu đơn; không có hoặc sai mã thủ tục thì quay về danh sách mẫu
-      if (params.get('template')) return;
-      if (!requested || !window.openApplicationTemplateById?.(requested)) window.location.replace('/document-storages');
+      const requestedProc = params.get('procedure');
+      const requestedTemplateId = params.get('templateId') || params.get('template');
+      const requestedTemplateName = params.get('templateName') || '';
+
+      if (requestedProc && window.openApplicationTemplateById?.(requestedProc, { templateName: requestedTemplateName })) {
+        return;
+      }
+
+      if (requestedTemplateId) {
+        if (window.openApplicationTemplateById?.(requestedTemplateId, { templateName: requestedTemplateName })) {
+          return;
+        }
+        // Thử tra trong reference catalog hoặc custom templates theo templateId
+        try {
+          const { loadReferenceCatalog, procedureCode, proceduresOf } = await import('/reference-catalog.mjs');
+          const cat = await loadReferenceCatalog();
+          const matchedRef = (cat?.items || []).find((it) => it.id === requestedTemplateId);
+          if (matchedRef) {
+            const refCode = procedureCode(proceduresOf(matchedRef)[0]) || matchedRef.procedure_code || matchedRef.procedure;
+            if (refCode && window.openApplicationTemplateById?.(refCode, { templateName: requestedTemplateName || matchedRef.name })) {
+              return;
+            }
+          }
+        } catch {}
+
+        try {
+          const { formTemplates } = await publishedFormApi;
+          const t = await formTemplates.getPublished(requestedTemplateId);
+          if (t) {
+            const tCode = (t.content?.code || t.code || '').replace(/^mẫu\s*(số)?\s*/i, '').trim();
+            if (tCode && window.openApplicationTemplateById?.(tCode, { templateName: requestedTemplateName || t.name })) {
+              return;
+            }
+            if (t.procedure_id && window.openApplicationTemplateById?.(t.procedure_id, { templateName: requestedTemplateName || t.name })) {
+              return;
+            }
+          }
+        } catch {}
+      }
+
+      const requested = requestedProc || requestedTemplateId;
+      if (requested) {
+        console.warn('Không tìm thấy thủ tục cho mã yêu cầu:', requested);
+        const errBox = document.getElementById('template-load-error');
+        if (errBox) {
+          errBox.textContent = `Chưa tìm thấy mẫu hồ sơ cho mã "${requested}". Quý khách có thể chọn một thủ tục khác từ danh mục bên dưới.`;
+          errBox.classList.remove('hidden');
+        }
+      }
+
+      // Khi vào thẳng /application-submission (hoặc mã không khớp), mở sẵn thủ tục đầu tiên và hiện bộ chọn thủ tục
+      const procSelectorCard = document.getElementById('form-step-procedure');
+      if (procSelectorCard) {
+        procSelectorCard.classList.remove('hidden');
+        procSelectorCard.removeAttribute('aria-hidden');
+      }
+      if (procedureCatalog.length > 0) {
+        window.openApplicationTemplateById?.(procedureCatalog[0].id);
+      }
     }
 
     loadApplicationData();

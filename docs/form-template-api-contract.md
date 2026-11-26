@@ -213,7 +213,7 @@ Nhãn cố định, admin không đổi nhãn và không cấu hình kiểm tra.
 | `organization` | Thông tin tổ chức/doanh nghiệp | org_name · text · ✓; org_name_en · text; org_code · text; headquarters_address · textarea · ✓; headquarters_phone · phone · ✓; headquarters_email · email |
 | `business_lines` | Ngành nghề và vốn kinh doanh | main_business_lines · textarea · ✓; capital · number · ✓; total_employees · number |
 | `land_parcel` | Thông tin thửa đất | plot_number · text · ✓; map_sheet_number · text · ✓; land_address · textarea · ✓; land_area · number · ✓; land_use_purpose · select · ✓ (7 lựa chọn như BE); certificate_number · text; certificate_issue_date · past_date |
-| `receiving_agency` | Cơ quan tiếp nhận | receiving_agency · text · ✓ |
+| `receiving_agency` | Cơ quan tiếp nhận trong cấu hình cũ | `receiving_agency` · text · tùy chọn khi nộp hoặc xuất · ẩn trong form điền |
 | `free_field` | Trường tự do | value · text/textarea/date/number · không bắt buộc; label = tiêu đề admin nhập |
 
 ## 5. Kiểu trường và quy tắc kiểm tra

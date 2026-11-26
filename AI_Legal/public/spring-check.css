@@ -1,0 +1,114 @@
+/* Spring Check style for native, form-compatible consent inputs. */
+.spring-check-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-height: 20px;
+}
+
+.spring-check-control {
+  position: relative;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.spring-check-input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.spring-check__box {
+  position: relative;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(242, 181, 68, .62);
+  border-radius: 4px;
+  background: rgba(255, 248, 232, .035);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .035), 0 1px 5px rgba(0, 0, 0, .18);
+  transform-origin: center;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.spring-check__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #d13232, #971018 76%);
+  transform: scale(0);
+  transform-origin: center;
+}
+
+.spring-check__tick {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  overflow: visible;
+  fill: none;
+  stroke: #fff1d0;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spring-check__tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.spring-check-input:checked + .spring-check__box .spring-check__fill {
+  transform: scale(1);
+}
+
+.spring-check-input:checked + .spring-check__box .spring-check__tick path {
+  stroke-dashoffset: 0;
+}
+
+.spring-check-input:focus-visible + .spring-check__box {
+  outline: 2px solid rgba(242, 181, 68, .9);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(242, 181, 68, .13);
+}
+
+.spring-check-row:hover .spring-check__box {
+  border-color: #f2b544;
+  box-shadow: 0 0 0 3px rgba(242, 181, 68, .1);
+}
+
+.spring-check-label {
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spring-check__fill {
+    transition: transform 260ms cubic-bezier(.2, .8, .25, 1.28);
+  }
+
+  .spring-check__tick path {
+    transition: stroke-dashoffset 170ms cubic-bezier(.23, 1, .32, 1) 55ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spring-check__box,
+  .spring-check__fill,
+  .spring-check__tick path {
+    transition: none !important;
+  }
+}

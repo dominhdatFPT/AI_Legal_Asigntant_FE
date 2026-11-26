@@ -1,13 +1,39 @@
 
+import { createSessionCoordinator } from '/session-coordinator.mjs';
+import { withQuery } from '/api-query.mjs';
+
 const LEGACY_SESSION_KEY = 'ai_legal_session'; // bản cũ lưu token trong localStorage
 let configPromise;
 
+const normalizeApiBase = (value) => {
+  const base = (value || 'http://localhost:8080').replace(/\/+$/, '');
+  // Older local app-config responses used port 80; the local gateway listens on 8080.
+  // Keep explicitly configured ports and deployed/reverse-proxy URLs unchanged.
+  return /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])$/i.test(base) ? `${base}:8080` : base;
+};
+
+const API_BASE_CACHE_KEY = 'ai_legal_api_base';
 export const getApiBaseUrl = () => {
   if (!configPromise) {
-    configPromise = fetch('/api/app-config')
-      .then((response) => (response.ok ? response.json() : {}))
-      .then((config) => (config.apiBaseUrl || 'http://localhost:8080').replace(/\/+$/, ''))
-      .catch(() => 'http://localhost:8080');
+    // Trang qua sendUserPage/sendAdminPage có sẵn địa chỉ trong <head> → khỏi 1 lượt gọi /api/app-config.
+    // Trang sendFile cũng nhớ tạm kết quả trong tab (sessionStorage) để không gọi lại khi chuyển trang.
+    const inlined = globalThis.__API_BASE_URL__;
+    let cachedBase = null;
+    if (!inlined) {
+      try { cachedBase = sessionStorage.getItem(API_BASE_CACHE_KEY); } catch {}
+    }
+    configPromise = typeof inlined === 'string' && inlined
+      ? Promise.resolve(normalizeApiBase(inlined))
+      : cachedBase
+        ? Promise.resolve(normalizeApiBase(cachedBase))
+        : fetch('/api/app-config', { cache: 'no-store' })
+          .then((response) => (response.ok ? response.json() : {}))
+          .then((config) => {
+            const resolved = normalizeApiBase(config.apiBaseUrl);
+            try { sessionStorage.setItem(API_BASE_CACHE_KEY, resolved); } catch {}
+            return resolved;
+          })
+          .catch(() => 'http://localhost:8080');
   }
   return configPromise;
 };
@@ -25,9 +51,31 @@ const sleep = (ms, signal) => new Promise((resolve, reject) => {
   }, { once: true });
 });
 
+// Lỗi API → phát sự kiện 'ai-legal:api-error' để toast "Báo lỗi" (report-ui.js, thiết kế mục G3) gắn sẵn ngữ cảnh.
+// Bỏ qua 401/403 (đăng nhập xử lý riêng) và 404 (nhiều luồng dùng 404 nghĩa là "chưa có", không phải lỗi).
+const SILENT_STATUSES = new Set([401, 403, 404]);
+const notifyApiError = (path, method, response, error) => {
+  if (typeof window === 'undefined' || path.startsWith('/api/users/auth/')) return;
+  if (response && (response.ok || SILENT_STATUSES.has(response.status))) return;
+  const detail = {
+    path, method, http_status: response?.status || 0,
+    request_id: response?.headers?.get?.('X-Request-ID') || null,
+    error_code: response ? `backend/http-${response.status}` : (error?.name === 'TimeoutError' ? 'backend/timeout' : 'backend/unreachable'),
+    error_message: null
+  };
+  const emit = () => window.dispatchEvent(new CustomEvent('ai-legal:api-error', { detail }));
+  if (!response) return emit();
+  response.clone().json().then((payload) => {
+    detail.error_code = payload?.error?.code || detail.error_code;
+    detail.error_message = payload?.error?.message || null;
+    detail.request_id ||= payload?.request_id || null;
+  }).catch(() => {}).finally(emit);
+};
+
 // body: object → gửi JSON; FormData → gửi multipart (trình duyệt tự đặt Content-Type).
 // Tự động retry có backoff + jitter cho các request GET khi gặp lỗi tạm thời (429, 502, 503, 504 hoặc lỗi mạng lúc cold-start).
-const request = async (path, { method = 'GET', body, headers = {}, signal } = {}) => {
+// quiet: true → không bật toast "Báo lỗi" (lỗi đã được nơi gọi xử lý).
+const request = async (path, { method = 'GET', body, headers = {}, signal, quiet = false, cache = 'no-store' } = {}) => {
   const baseUrl = await getApiBaseUrl();
   const upperMethod = String(method || 'GET').toUpperCase();
   const isIdempotent = upperMethod === 'GET' || upperMethod === 'HEAD';
@@ -41,7 +89,8 @@ const request = async (path, { method = 'GET', body, headers = {}, signal } = {}
         credentials: 'include',
         headers: isJson ? { 'Content-Type': 'application/json', ...headers } : headers,
         body: isJson ? JSON.stringify(body) : body,
-        signal
+        signal,
+        cache
       });
       if (attempt < maxAttempts && RETRYABLE_STATUSES.has(response.status)) {
         const retryAfter = Number(response.headers?.get?.('Retry-After'));
@@ -52,6 +101,7 @@ const request = async (path, { method = 'GET', body, headers = {}, signal } = {}
         await sleep(baseDelay + jitter, signal);
         continue;
       }
+      if (!quiet) notifyApiError(path, upperMethod, response);
       return response;
     } catch (error) {
       if (error?.name === 'AbortError') throw error; // người dùng chủ động huỷ, không phải lỗi mạng
@@ -60,6 +110,7 @@ const request = async (path, { method = 'GET', body, headers = {}, signal } = {}
         await sleep(delay, signal);
         continue;
       }
+      if (!quiet) notifyApiError(path, upperMethod, null, error);
       throw Object.assign(new Error('backend-unreachable'), { code: 'backend/unreachable', baseUrl });
     }
   }
@@ -83,38 +134,107 @@ const readData = async (response) => {
 
 const postJson = async (path, body) => readData(await request(path, { method: 'POST', body }));
 
-// Mutex chống race-condition khi nhiều request song song cùng gặp 401 token hết hạn
-let refreshPromise = null;
-
-const doRefresh = () => {
-  if (!refreshPromise) {
-    refreshPromise = request('/api/users/auth/refresh', { method: 'POST' }).finally(() => {
-      refreshPromise = null;
-    });
+const sessionCoordinator = createSessionCoordinator({
+  send: async (rejectedJti) => {
+    const path = withQuery('/api/users/auth/session', { rejected_jti: rejectedJti });
+    return readData(await request(path, {
+      method: 'POST', quiet: true, signal: AbortSignal.timeout(15000)
+    }));
+  },
+  onAnonymous: () => {
+    clearSession();
+    window.dispatchEvent(new CustomEvent('ai-legal:session-ended'));
+  },
+  onExternalChange: (reason) => {
+    if (reason === 'refresh') return;
+    clearSession();
+    window.dispatchEvent(new CustomEvent('ai-legal:session-ended'));
+    window.location.reload();
   }
-  return refreshPromise;
+});
+
+export const ensureSession = async (options) => {
+  const session = await sessionCoordinator.ensure(options);
+  const cached = readCachedUser();
+  if (session.state === 'ready' && cached && String(cached.id) !== session.user_id) {
+    clearSession();
+    window.dispatchEvent(new CustomEvent('ai-legal:session-ended'));
+  }
+  return session;
 };
 
-// Gọi API cần đăng nhập. Access token hết hạn (401) → refresh bằng cookie rồi gọi lại 1 lần.
-// Export để các module API khác (admin-api.js) dùng lại thay vì tự viết lại tầng này.
-export const authRequest = async (path, options) => {
+const sessionResponse = (status, code, message) => new Response(JSON.stringify({
+  data: null, error: { code, message }, request_id: null
+}), { status, headers: { 'Content-Type': 'application/json' } });
+
+export const authRequest = async (path, options = {}) => {
+  const staleResponse = () => sessionResponse(503, 'auth/session-changed', 'Phiên đã thay đổi. Vui lòng thử lại.');
+  const unavailableResponse = (error) => {
+    options.signal?.throwIfAborted();
+    return sessionResponse(503, error.code || 'auth/session-unavailable', error.message);
+  };
+  options.signal?.throwIfAborted();
+  let session;
+  try { session = await ensureSession(); }
+  catch (error) { return unavailableResponse(error); }
+  options.signal?.throwIfAborted();
+  if (session.state !== 'ready') {
+    return sessionResponse(401, session.code || 'UNAUTHORIZED', session.message || 'Bạn cần đăng nhập để tiếp tục.');
+  }
   let response = await request(path, options);
+  if (response.status !== 401) return response;
+  try {
+    const previousUserId = session.user_id;
+    session = await ensureSession({ force: true, rejectedJti: session.jti, expected: session });
+    if (session.state === 'ready' && session.user_id !== previousUserId) return staleResponse();
+  } catch (error) { return unavailableResponse(error); }
+  options.signal?.throwIfAborted();
+  if (session.state !== 'ready') {
+    return sessionResponse(401, session.code || 'UNAUTHORIZED', session.message || 'Bạn cần đăng nhập để tiếp tục.');
+  }
+  response = await request(path, options);
   if (response.status === 401) {
-    const refreshed = await doRefresh();
-    if (refreshed.ok) response = await request(path, options);
+    try {
+      const ended = await sessionCoordinator.end(session, {
+        code: 'UNAUTHORIZED', message: 'Bạn cần đăng nhập để tiếp tục.'
+      });
+      if (!ended) return staleResponse();
+    } catch (error) { return unavailableResponse(error); }
   }
   return response;
 };
 
 export const loginWithPassword = (username, password) =>
-  postJson('/api/users/auth/login', { username, password });
+  sessionCoordinator.mutate(() => postJson('/api/users/auth/login', { username, password }), 'login');
 
 export const loginWithFirebaseToken = (idToken) =>
-  postJson('/api/users/auth/firebase', { id_token: idToken });
+  sessionCoordinator.mutate(() => postJson('/api/users/auth/firebase', { id_token: idToken }), 'login');
 
-// Nhớ tạm thông tin hiển thị của user trong tab (không có token) để chuyển trang không phải chờ /api/users/me.
-// Tên khoá trùng với script chèn trong <head> ở index.js (USER_HEADER_HEAD).
+// Nhớ tạm thông tin hiển thị tối thiểu của user trong tab (KHÔNG lưu token, PII hay CCCD)
+// để tránh nháy trắng giao diện khi chuyển trang; mọi kiểm tra quyền thực tế vẫn luôn xác thực với Backend (/api/users/me).
 const USER_CACHE_KEY = 'ai_legal_user';
+const LEGACY_LOCAL_KEYS = [LEGACY_SESSION_KEY, 'ai_legal_support_db'];
+const LEGACY_SESSION_KEYS = [
+  'ai-legal:session:v2:lease',
+  'ai_legal_user_meta',
+  'ai_legal_notif_cache_v1',
+  'custom_templates_cache_v2',
+  'custom_templates_cache',
+  'reference_catalog_cache_v2',
+  'reference_catalog_cache'
+];
+
+// Dọn ngay các khóa tồn dư / dữ liệu cũ không còn dùng trong Web Storage để giữ chuẩn bảo mật tối đa.
+const purgeLegacyStorage = () => {
+  try {
+    for (const key of LEGACY_LOCAL_KEYS) localStorage.removeItem(key);
+  } catch {}
+  try {
+    for (const key of LEGACY_SESSION_KEYS) sessionStorage.removeItem(key);
+  } catch {}
+};
+purgeLegacyStorage();
+
 let currentUserMemory = null;
 let currentUserMemoryAt = 0;
 let currentUserInFlight = null;
@@ -132,6 +252,8 @@ const readCachedUser = () => {
     return null;
   }
 };
+
+export const getCachedUserId = () => currentUserMemory?.id || readCachedUser()?.id || null;
 const cacheUser = (user) => {
   if (!user) return;
   currentUserMemory = user;
@@ -141,10 +263,11 @@ const cacheUser = (user) => {
     citizenProfileCacheAt = Date.now();
   }
   try {
-    const { id, role, full_name, username, email, phone, has_citizen_profile } = user;
+    const { id, role } = user;
+    const full_name = user.full_name || user.username || undefined;
     sessionStorage.setItem(
       USER_CACHE_KEY,
-      JSON.stringify({ id, role, full_name, username, email, phone, has_citizen_profile })
+      JSON.stringify({ id, role, ...(full_name ? { full_name } : {}) })
     );
   } catch {
     // Trình duyệt chặn sessionStorage: vẫn chạy, chỉ là không nhanh hơn
@@ -166,17 +289,34 @@ export const clearSession = () => {
   citizenProfileCache = undefined;
   citizenProfileCacheAt = 0;
   citizenProfileInFlight = null;
-  localStorage.removeItem(LEGACY_SESSION_KEY);
+  purgeLegacyStorage();
   try {
     sessionStorage.removeItem(USER_CACHE_KEY);
+    sessionStorage.removeItem('ai_legal_breadcrumbs');
+    if (typeof sessionStorage.length === 'number' && typeof sessionStorage.key === 'function') {
+      const chatKeys = [];
+      for (let i = 0; i < sessionStorage.length; i += 1) {
+        const key = sessionStorage.key(i);
+        if (typeof key === 'string' && key.startsWith('ai_legal_active_conv_')) chatKeys.push(key);
+      }
+      for (const key of chatKeys) sessionStorage.removeItem(key);
+    }
   } catch {
     // như trên
   }
 };
 
-// Lấy user đang đăng nhập từ Backend. Chưa đăng nhập / phiên hết hạn (401/403) → null.
+// Lấy user đang đăng nhập từ Backend (không bỏ qua kiểm tra quyền server bằng sessionStorage).
 // Khử trùng lặp (in-flight deduplication) và giữ nguyên phiên nhớ tạm nếu gặp lỗi tạm thời (429 / 5xx / cold-start).
 export const fetchCurrentUser = async ({ forceRefresh = false } = {}) => {
+  let session;
+  try { session = await ensureSession(); }
+  catch (error) {
+    const cached = readCachedUser();
+    if (cached) return cached;
+    throw error;
+  }
+  if (session.state !== 'ready') return null;
   const now = Date.now();
   if (!forceRefresh && currentUserMemory && (now - currentUserMemoryAt) < CURRENT_USER_TTL_MS) {
     return currentUserMemory;
@@ -360,7 +500,7 @@ const requireCitizenProfile = async () => {
 
 // Chặn trang cần đăng nhập. Chưa đăng nhập → /login (kèm redirect). Sai vai trò → trang chủ đúng vai trò.
 // Trả về user khi được phép ở lại trang.
-export const requireLogin = async (allowedRoles) => {
+const requireLogin = async (allowedRoles) => {
   let user = null;
   try {
     user = await fetchCurrentUser();
@@ -384,35 +524,26 @@ export const requireLogin = async (allowedRoles) => {
   return user;
 };
 
-// Đăng xuất: Xoá session ngay lập tức, gửi lệnh thu hồi token lên Backend (keepalive), về /login?loggedOut=1.
 export const logout = async () => {
-  // 1. Dọn dẹp session phía Client ngay lập tức
-  clearSession();
-
-  // 2. Bắn request hủy phiên lên Backend (sử dụng keepalive để trình duyệt đảm bảo hoàn tất kể cả khi chuyển trang)
-  getApiBaseUrl()
-    .then((baseUrl) => {
-      fetch(`${baseUrl}/api/users/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-        keepalive: true
-      }).catch(() => {});
-    })
-    .catch(() => {});
-
-  // 3. Đăng xuất Firebase nếu trang có khởi tạo phiên Firebase
-  try {
-    if (window.firebase?.apps?.length) {
-      import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')
-        .then(({ getAuth, signOut }) => signOut(getAuth(window.firebase.apps[0])))
-        .catch(() => {});
+  const completed = await sessionCoordinator.logout(async (session) => {
+    if (session.state === 'ready') {
+      await readData(await request('/api/users/auth/logout', { method: 'POST' }));
     }
-  } catch {
-    // Không làm gián đoạn điều hướng người dùng
+    clearSession();
+    window.dispatchEvent(new CustomEvent('ai-legal:session-ended'));
+    try {
+      if (window.firebase?.apps?.length) {
+        const { getAuth, signOut } = await import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js');
+        await signOut(getAuth(window.firebase.apps[0]));
+      }
+    } catch {}
+    window.location.replace('/login?loggedOut=1');
+  }, readCachedUser()?.id);
+  if (!completed) {
+    throw Object.assign(new Error('Phiên đã thay đổi. Vui lòng kiểm tra tài khoản rồi thử lại.'), {
+      code: 'auth/session-changed'
+    });
   }
-
-  // 4. Chuyển hướng ngay lập tức về trang đăng nhập bên ngoài (không để người dùng chờ)
-  window.location.replace('/login?loggedOut=1');
 };
 
 // Hộp thoại xác nhận đăng xuất (thay cho confirm() của trình duyệt).
@@ -522,7 +653,14 @@ export const confirmLogout = (user) => {
     confirmButton.disabled = true;
     cancelButton.disabled = true;
     confirmButton.innerHTML = '<span class="logout-dialog__spinner" aria-hidden="true"></span><span>Đang đăng xuất...</span>';
-    logout();
+    logout().catch((error) => {
+      busy = false;
+      confirmButton.disabled = false;
+      cancelButton.disabled = false;
+      confirmButton.textContent = 'Thử đăng xuất lại';
+      dialog.querySelector('.logout-dialog__list').textContent =
+        error?.backendMessage || 'Chưa thể đóng phiên trên máy chủ. Vui lòng thử lại.';
+    });
   });
   document.addEventListener('keydown', onKeydown);
   document.body.append(dialog);
@@ -549,8 +687,7 @@ export const protectPage = async (allowedRoles, { requireProfile = false } = {})
     });
   });
   const verified = requireLogin(allowedRoles);
-  const useCache = cached && !requireProfile && (!allowedRoles || allowedRoles.includes(cached.role));
-  const user = useCache ? cached : await verified;
+  const user = await verified;
   if (requireProfile) await requireCitizenProfile();
   const fillUserFields = (current) => {
     const values = { name: displayName(current), email: current.email || '', role: roleLabel(current.role) };
@@ -561,7 +698,7 @@ export const protectPage = async (allowedRoles, { requireProfile = false } = {})
   };
   fillUserFields(user);
   currentUser = user;
-  if (useCache) verified.then((fresh) => { if (fresh) { currentUser = fresh; fillUserFields(fresh); } });
+  try { window.dispatchEvent(new CustomEvent('ai-legal:user-ready', { detail: user })); } catch {}
   // Đăng xuất rồi bấm Back: trang cũ trong bộ nhớ trình duyệt không được hiện lại dữ liệu.
   window.addEventListener('pageshow', (event) => {
     if (event.persisted && !readCachedUser()) window.location.replace('/login');
@@ -593,13 +730,6 @@ export const describeLoginError = (error) => {
 
 // ===== Hồ sơ, thủ tục, tài liệu (dữ liệu thật từ Backend) =====
 // Không bao giờ gửi user_id: Backend lấy chủ hồ sơ từ token.
-
-const withQuery = (path, params = {}) => {
-  const query = new URLSearchParams(
-    Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== '')
-  ).toString();
-  return query ? `${path}?${query}` : path;
-};
 
 const getData = async (path) => readData(await authRequest(path));
 
@@ -754,8 +884,23 @@ export const submitApplication = async ({ procedureCode, status = 'submitted', f
 
 
 // Agent chat
-export const createAgentConversation = async () =>
-  readData(await authRequest('/api/agent/conversations', { method: 'POST' }));
+export const createAgentConversation = async ({ signal, quiet } = {}) =>
+  readData(await authRequest('/api/agent/conversations', { method: 'POST', signal, quiet }));
+
+export const listAgentConversations = async ({ page = 1, pageSize = 20, signal, quiet } = {}) =>
+  readData(await authRequest(withQuery('/api/agent/conversations', { page, page_size: pageSize }), { signal, quiet }));
+
+export const getAgentConversation = async (conversationId, { signal, quiet } = {}) =>
+  readData(await authRequest(`/api/agent/conversations/${encodeURIComponent(conversationId)}`, { signal, quiet }));
+
+export const deleteAgentConversation = async (conversationId) => {
+  const response = await authRequest(`/api/agent/conversations/${encodeURIComponent(conversationId)}`, {
+    method: 'DELETE',
+  });
+  if (response.status === 204 || response.ok) return true;
+  const payload = await response.json().catch(() => null);
+  throw apiError(response, payload);
+};
 
 // documentIds: tối đa 3 id tài liệu đã xử lý xong (uploadAgentDocument). Backend không nhớ tài liệu giữa các lượt.
 export const sendAgentMessage = async (conversationId, content, documentIds) =>
@@ -763,6 +908,114 @@ export const sendAgentMessage = async (conversationId, content, documentIds) =>
     method: 'POST',
     body: documentIds?.length ? { content, document_ids: documentIds } : { content },
   }));
+
+export const parseSseFrames = (chunkText, state = { buffer: '' }, flush = false) => {
+  if (chunkText) state.buffer += String(chunkText);
+  let normalized = state.buffer.replace(/\r\n/g, '\n');
+  if (flush && normalized.endsWith('\r')) normalized = `${normalized.slice(0, -1)}\n`;
+  const trailingCr = !flush && normalized.endsWith('\r');
+  const workable = trailingCr ? normalized.slice(0, -1) : normalized;
+  const parts = workable.split('\n\n');
+  const remainder = flush ? '' : (parts.pop() ?? '');
+  state.buffer = trailingCr ? `${remainder}\r` : remainder;
+
+  const events = [];
+  for (const block of parts) {
+    if (!block.trim()) continue;
+    let eventName = 'message';
+    const dataLines = [];
+    for (const rawLine of block.split('\n')) {
+      if (!rawLine || rawLine.startsWith(':')) continue;
+      const colon = rawLine.indexOf(':');
+      const field = colon === -1 ? rawLine : rawLine.slice(0, colon);
+      let value = colon === -1 ? '' : rawLine.slice(colon + 1);
+      if (value.startsWith(' ')) value = value.slice(1);
+      if (field === 'event') eventName = value;
+      else if (field === 'data') dataLines.push(value);
+    }
+    if (!dataLines.length && eventName === 'message') continue;
+    const rawData = dataLines.join('\n');
+    let data = rawData;
+    if (rawData) {
+      try { data = JSON.parse(rawData); } catch {}
+    }
+    events.push({ event: eventName, data });
+  }
+  return events;
+};
+
+export const sendAgentMessageStream = async (
+  conversationId,
+  content,
+  documentIds,
+  { onDelta, onDone, onStatus, signal } = {},
+) => {
+  const response = await authRequest(`/api/agent/conversations/${encodeURIComponent(conversationId)}/messages/stream`, {
+    method: 'POST',
+    body: documentIds?.length ? { content, document_ids: documentIds } : { content },
+    headers: { Accept: 'text/event-stream' },
+    signal,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw apiError(response, payload);
+  }
+  const contentType = response.headers?.get?.('Content-Type') || '';
+  if (!response.body || contentType.includes('application/json')) {
+    const data = await readData(response);
+    if (data?.assistant_message?.content) onDelta?.(data.assistant_message.content);
+    onDone?.(data);
+    return data;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  const sseState = { buffer: '' };
+  let donePayload = null;
+  let streamFinished = false;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      const textChunk = done
+        ? (value ? decoder.decode(value, { stream: false }) : decoder.decode())
+        : decoder.decode(value, { stream: true });
+      const frames = parseSseFrames(textChunk, sseState, done);
+      for (const frame of frames) {
+        if (frame.event === 'delta') {
+          if (frame.data?.text) onDelta?.(frame.data.text);
+        } else if (frame.event === 'status') {
+          onStatus?.(frame.data);
+        } else if (frame.event === 'done') {
+          donePayload = frame.data;
+          onDone?.(donePayload);
+        } else if (frame.event === 'error') {
+          const err = frame.data || {};
+          throw Object.assign(new Error(err.message || 'Dịch vụ AI đang gặp sự cố.'), {
+            code: err.code || 'AI_SERVICE_ERROR',
+            backendMessage: err.message || 'Dịch vụ AI đang gặp sự cố.',
+          });
+        }
+      }
+      if (done) {
+        streamFinished = true;
+        break;
+      }
+    }
+  } finally {
+    if (!streamFinished) {
+      try { await reader.cancel(); } catch {}
+    }
+    try { reader.releaseLock(); } catch {}
+  }
+
+  if (!donePayload) {
+    throw Object.assign(new Error('stream-incomplete'), {
+      code: 'AI_STREAM_INCOMPLETE',
+      backendMessage: 'Phản hồi bị gián đoạn giữa chừng, vui lòng thử lại.',
+    });
+  }
+  return donePayload;
+};
 
 const DOCUMENT_POLL_INTERVAL_MS = 2500;
 const DOCUMENT_POLL_TIMEOUT_MS = 3 * 60 * 1000;
@@ -822,11 +1075,6 @@ export const STATUS_LABELS = {
   completed: 'Đã hoàn tất',
   cancelled: 'Đã hủy'
 };
-
-export const AGENCY_LABELS = { commune: 'UBND cấp xã', district: 'UBND cấp huyện', province: 'UBND cấp tỉnh' };
-
-export const COMING_SOON_HTML =
-  '<span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800"><span class="material-symbols-outlined text-sm" aria-hidden="true">schedule</span>Sắp ra mắt</span>';
 
 // Chèn chữ người dùng/DB vào HTML an toàn
 export const escapeHtml = (value) =>

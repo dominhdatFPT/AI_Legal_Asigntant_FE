@@ -1,4 +1,9 @@
 import { fetchAdministrativeUnits, searchNearbyOffices, enrichOfficeContacts } from '/auth-api.js';
+import { countUp } from '/count-up.js';
+import { createLatticeLoader } from '/lattice-loader.js';
+import { createCallChip } from '/call-chip.js';
+import { animateIn } from '/animated-content.js';
+import { mountGlideSelect } from '/glide-select.js';
 
 const byId = (id) => document.getElementById(id);
 const form = byId('location-form');
@@ -10,128 +15,26 @@ const resolved = byId('resolved-address');
 const results = byId('results');
 const submitLabel = byId('submit-label');
 const count = byId('result-count');
+const introIcon = document.querySelector('.page-intro__icon');
+// Lúc đang tìm: icon đầu trang đổi thành lưới ô vuông sáng lan từ ô giữa ra (từ địa chỉ của bạn tỏa ra các cơ quan quanh đó).
+const introLoader = createLatticeLoader({ pattern: 'ripple', shape: 'square', step: 90, className: 'page-intro__loader' });
+introIcon?.append(introLoader.el);
+let introTimer = 0;
+const startIntroLoader = () => { clearTimeout(introTimer); introLoader.setStatus('working'); introIcon?.classList.add('is-loading'); };
+const finishIntroLoader = (ok) => {
+  introLoader.setStatus(ok ? 'done' : 'error');
+  introTimer = setTimeout(() => introIcon?.classList.remove('is-loading'), ok ? 1100 : 1600);
+};
 const empty = byId('empty-state');
 const loading = byId('loading-state');
-const coverage = byId('coverage-note');
 let catalogueSequence = 0;
 let searchSequence = 0;
 let searching = false;
 
-const administrativeOptions = new Map();
-const administrativePickers = new Map();
-const searchKey = (value) => value.toLocaleLowerCase('vi').normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim().replace(/\s+/g, ' ');
-const matchingAdministrativeUnits = (items, query) => items.filter(item => searchKey(item.name).includes(searchKey(query)));
-
-const closePicker = (picker, restoreFocus = false) => {
-  picker.popup.hidden = true;
-  picker.trigger.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) picker.trigger.focus();
-};
-
-const filterOptions = (select) => {
-  const picker = administrativePickers.get(select);
-  const { items } = administrativeOptions.get(select);
-  const matches = matchingAdministrativeUnits(items, picker.filter.value);
-  picker.list.replaceChildren();
-  for (const item of matches) {
-    const option = element('button', 'administrative-option', item.name);
-    option.type = 'button';
-    option.setAttribute('role', 'option');
-    option.setAttribute('aria-selected', String(select.value === String(item.code)));
-    option.addEventListener('click', () => {
-      select.value = String(item.code);
-      picker.trigger.textContent = item.name;
-      closePicker(picker, true);
-      select.dispatchEvent(new Event('change'));
-    });
-    picker.list.append(option);
-  }
-  picker.empty.hidden = matches.length > 0;
-};
-
-const setupAdministrativePicker = (select) => {
-  const wrapper = element('div', 'administrative-picker');
-  const trigger = element('button', 'administrative-trigger');
-  trigger.type = 'button';
-  trigger.id = `${select.id}-trigger`;
-  document.querySelector(`label[for="${select.id}"]`).htmlFor = trigger.id;
-  trigger.disabled = true;
-  trigger.setAttribute('aria-haspopup', 'dialog');
-  trigger.setAttribute('aria-expanded', 'false');
-  const popup = element('div', 'administrative-popup');
-  popup.id = `${select.id}-popup`;
-  popup.hidden = true;
-  popup.setAttribute('role', 'dialog');
-  const label = select.id === 'province' ? 'Tỉnh / Thành phố' : 'Xã / Phường';
-  trigger.setAttribute('aria-label', label);
-  popup.setAttribute('aria-label', `Chọn ${label.toLocaleLowerCase('vi')}`);
-  trigger.setAttribute('aria-controls', popup.id);
-  const filter = element('input');
-  filter.id = `${select.id}-filter`;
-  filter.type = 'search';
-  filter.placeholder = 'Gõ để tìm trong danh sách…';
-  filter.autocomplete = 'off';
-  filter.setAttribute('aria-label', `Tìm trong danh sách ${label.toLocaleLowerCase('vi')}`);
-  const list = element('div', 'administrative-options');
-  list.id = `${select.id}-options`;
-  list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', label);
-  filter.setAttribute('aria-controls', list.id);
-  const empty = element('p', 'administrative-empty', 'Không tìm thấy kết quả');
-  empty.setAttribute('role', 'status');
-  popup.append(filter, list, empty);
-  wrapper.append(trigger, popup);
-  select.after(wrapper);
-  select.hidden = true;
-  const picker = { wrapper, trigger, popup, filter, list, empty };
-  administrativePickers.set(select, picker);
-  const open = () => {
-    for (const other of administrativePickers.values()) closePicker(other);
-    filter.value = '';
-    filterOptions(select);
-    popup.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
-    filter.focus();
-  };
-  trigger.addEventListener('click', () => popup.hidden ? open() : closePicker(picker));
-  trigger.addEventListener('keydown', event => {
-    if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); open(); }
-  });
-  filter.addEventListener('input', () => filterOptions(select));
-  popup.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { event.preventDefault(); closePicker(picker, true); }
-    const options = Array.from(list.children);
-    if (['ArrowDown', 'ArrowUp'].includes(event.key) && options.length) {
-      event.preventDefault();
-      const position = options.indexOf(document.activeElement);
-      const next = event.key === 'ArrowDown' ? (position + 1) % options.length
-        : (position <= 0 ? options.length - 1 : position - 1);
-      options[next].focus();
-    }
-  });
-  wrapper.addEventListener('focusout', event => {
-    if (!wrapper.contains(event.relatedTarget)) closePicker(picker);
-  });
-  document.addEventListener('pointerdown', event => {
-    if (!wrapper.contains(event.target)) closePicker(picker);
-  });
-  select.addEventListener('invalid', event => { event.preventDefault(); open(); });
-  select.addEventListener('change', () => {
-    trigger.textContent = select.selectedOptions[0]?.textContent || administrativeOptions.get(select).placeholder;
-  });
-};
-
 const setOptions = (select, items, placeholder) => {
-  administrativeOptions.set(select, { items, placeholder });
   select.replaceChildren(new Option(placeholder, ''));
   for (const item of items) select.add(new Option(item.name, String(item.code)));
   select.disabled = items.length === 0;
-  const picker = administrativePickers.get(select);
-  picker.trigger.textContent = placeholder;
-  picker.trigger.disabled = select.disabled;
-  picker.filter.value = '';
-  closePicker(picker);
 };
 
 const clearResults = () => {
@@ -140,11 +43,10 @@ const clearResults = () => {
   resolved.hidden = true;
   resolved.textContent = '';
   count.hidden = true;
-  coverage.hidden = true;
   loading.hidden = true;
   empty.hidden = false;
-  byId('empty-title').textContent = 'Sẵn sàng tìm địa điểm mới';
-  byId('empty-description').textContent = 'Bấm Tìm nơi nộp để cập nhật các gợi ý theo thông tin vừa chọn.';
+  byId('empty-title').textContent = 'Một địa chỉ, những gợi ý phù hợp';
+  byId('empty-description').textContent = 'Các cơ quan sẽ xuất hiện tại đây cùng vị trí, khoảng cách và thông tin cần biết trước khi đến.';
   byId('empty-hint').hidden = false;
   status.textContent = 'Thông tin tìm kiếm đã thay đổi. Bấm Tìm để xem gợi ý mới.';
   status.setAttribute('role', 'status');
@@ -303,12 +205,11 @@ const renderHours = (text) => {
 
 const renderOffice = (item, index) => {
   const card = element('article', `office-card${index === 0 ? ' office-card--first' : ''}`);
+  // Chỉ có cột ảnh khi cơ quan có ảnh; không có (hoặc ảnh lỗi) thì thông tin chiếm cả thẻ.
   const media = element('figure', 'office-media');
-  const fallback = element('div', 'office-photo-fallback');
-  fallback.append(symbol('account_balance'), element('span', '', 'Ảnh cơ quan chưa được cập nhật'));
-  media.append(fallback);
   const photoUrl = safePhoto(item.photo?.url);
-  if (photoUrl) {
+  if (!photoUrl) card.classList.add('office-card--no-photo');
+  else {
     const image = element('img');
     image.alt = item.photo.alt || `Hình ảnh ${item.name}`;
     image.width = 185;
@@ -316,9 +217,8 @@ const renderOffice = (item, index) => {
     image.loading = 'lazy';
     image.decoding = 'async';
     if (/^(?:100|\d{1,2})% (?:100|\d{1,2})%$/.test(item.photo.object_position || '')) image.style.objectPosition = item.photo.object_position;
-    image.addEventListener('error', () => { image.remove(); fallback.hidden = false; }, { once: true });
+    image.addEventListener('error', () => { media.remove(); card.classList.add('office-card--no-photo'); }, { once: true });
     image.src = photoUrl;
-    fallback.hidden = true;
     media.append(image);
   }
   const info = element('div', 'office-info');
@@ -380,30 +280,26 @@ const renderOffice = (item, index) => {
     mapLink.append(symbol('map'), document.createTextNode('Xem Google Maps'));
     actions.append(mapLink);
   }
+  // Báo sai địa chỉ / giờ làm việc (thiết kế report, bảng 5.2); report-ui.js mở hộp báo cáo, chỉ hiện khi đã đăng nhập.
+  const report = element('button', 'rui-link office-report', 'Báo sai thông tin');
+  report.type = 'button';
+  Object.assign(report.dataset, { report: 'ticket', reportCategory: 'LOCATION', reportReasons: 'LOC_WRONG_ADDRESS', reportTargetType: 'office', reportTargetId: String(item.place_id || item.name || '') });
+  actions.append(report);
   info.append(top, facts, actions);
-  card.append(media, info);
+  if (photoUrl) card.append(media);
+  card.append(info);
   return card;
 };
 
 const renderResults = (data) => {
   results.replaceChildren();
   const items = data.items.slice(0, 5);
-  count.textContent = String(items.length);
   count.hidden = false;
+  countUp(count, items.length, { duration: 0.6 });
   loading.hidden = true;
   empty.hidden = items.length > 0;
   resolved.replaceChildren(element('span', '', 'Vị trí tìm kiếm: '), element('strong', '', data.origin.resolved_address));
   resolved.hidden = false;
-  const visibleWarnings = data.warnings.filter((warning) => warning.code !== 'OFFICIAL_COORDINATES_INCOMPLETE');
-  coverage.hidden = !visibleWarnings.length && !(data.is_partial && data.coverage?.source !== 'official_directory');
-  if (!coverage.hidden) {
-    byId('coverage-title').textContent = visibleWarnings.some(w => w.code === 'LOCAL_RESULTS_UNAVAILABLE')
-      ? `Chưa có dữ liệu phù hợp tại ${data.coverage?.province || 'địa phương đã chọn'}`
-      : visibleWarnings.some(w => w.code === 'UNVERIFIED_LOCATIONS_EXCLUDED')
-        ? 'Một số địa điểm chưa khớp địa chỉ'
-        : 'Một phần thông tin chưa tải được';
-    byId('coverage-message').textContent = visibleWarnings.map((item) => item.message).join(' ') || 'Một số địa điểm chưa tải được.';
-  }
   if (!items.length) {
     byId('empty-title').textContent = 'Chưa có cơ quan phù hợp';
     byId('empty-description').textContent = 'Thử tên cơ quan hoặc kiểm tra lại địa chỉ. Thông tin tìm kiếm của bạn vẫn được giữ lại.';
@@ -417,13 +313,25 @@ const renderResults = (data) => {
   }
   status.textContent = `${items.length} địa điểm phù hợp, xếp từ gần đến xa trong dữ liệu hiện có.`;
   items.forEach((item, index) => results.append(renderOffice(item, index)));
+  // Thẻ trượt lên lần lượt theo thứ tự gần đến xa, cùng nhịp với số km đếm lên.
+  animateIn(results.children, { distance: 28, duration: 0.7, ease: 'power3.out', blur: 4, stagger: 0.08 });
+  playPrep(); // có kết quả rồi thì nhắc lại danh sách giấy tờ cần mang
+  // Khoảng cách trên từng thẻ đếm lên một lần, lệch nhịp theo thứ tự thẻ.
+  results.querySelectorAll('.office-distance strong').forEach((km, index) => {
+    const meters = items[index]?.distance_meters;
+    if (Number.isFinite(meters) && km.firstChild) countUp(km.firstChild, meters / 1000, { decimals: 1, duration: 0.9, delay: 0.15 + index * 0.08 });
+  });
 };
 
+// Viên trạng thái cho bước tra thêm liên hệ chạy nền, đặt ngay dưới địa chỉ đã xác định.
+const lookupChip = createCallChip({ icon: 'call', name: 'Đang tra liên hệ', arg: 'số điện thoại, giờ làm việc' });
+document.getElementById('resolved-address')?.after(lookupChip.el);
 // Keep enrichment inside the existing facts/actions; nothing is appended below them.
 const enrichContacts = async (data, sequence) => {
   if (!data.web_lookup_id || !data.items.length) return;
   const items = data.items.slice(0, 5);
   const cards = Array.from(results.children);
+  lookupChip.run();
   try {
     const response = await enrichOfficeContacts(data.web_lookup_id);
     if (sequence !== searchSequence) return;
@@ -444,8 +352,10 @@ const enrichContacts = async (data, sequence) => {
       cards[index].querySelector('.office-facts').replaceWith(updated.querySelector('.office-facts'));
       cards[index].querySelector('.office-actions').replaceWith(updated.querySelector('.office-actions'));
     }
+    lookupChip.done('Đã cập nhật số điện thoại và giờ làm việc');
   } catch {
     // Keep the previously verified details when a provider is unavailable.
+    if (sequence === searchSequence) lookupChip.error('Chưa tra thêm được liên hệ, đang giữ thông tin đã có');
   }
 };
 
@@ -453,6 +363,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (searching || !form.reportValidity()) return;
   const sequence = ++searchSequence;
+  lookupChip.hide();
   const address = {
     administrative_version: 'current',
     // shortcut: location-service vẫn bắt buộc address.detail nên gửi tên xã/phường; bỏ khi backend cho detail tùy chọn.
@@ -469,21 +380,26 @@ form.addEventListener('submit', async (event) => {
   searching = true;
   submit.disabled = true;
   submitLabel.textContent = 'Đang tìm...';
+  submitLabel.classList.add('shiny-text', 'shiny-text--on-primary');
+  status.classList.add('shiny-text');
+  startIntroLoader();
   loading.hidden = false;
   empty.hidden = true;
   count.hidden = true;
-  coverage.hidden = true;
   results.setAttribute('aria-busy', 'true');
   results.replaceChildren();
   resolved.hidden = true;
   status.textContent = 'Đang tìm nơi nộp trong khu vực đã chọn...';
   status.setAttribute('role', 'status');
+  byId('empty-report').hidden = true;
+  let searchOk = false;
   try {
     const data = await searchNearbyOffices({
       address, query: byId('query').value.trim()
     });
     if (sequence === searchSequence) {
       renderResults(data);
+      searchOk = true;
       void enrichContacts(data, sequence);
       if (window.matchMedia('(max-width: 999px)').matches) {
         byId('results-section').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
@@ -497,6 +413,7 @@ form.addEventListener('submit', async (event) => {
       byId('empty-title').textContent = 'Chưa thể tải gợi ý';
       byId('empty-description').textContent = 'Vui lòng thử lại sau ít phút. Thông tin tìm kiếm của bạn vẫn được giữ lại.';
       byId('empty-hint').hidden = true;
+      byId('empty-report').hidden = false;
     }
   } finally {
     searching = false;
@@ -504,8 +421,46 @@ form.addEventListener('submit', async (event) => {
     results.setAttribute('aria-busy', 'false');
     submit.disabled = false;
     submitLabel.textContent = 'Tìm nơi nộp';
+    submitLabel.classList.remove('shiny-text', 'shiny-text--on-primary');
+    status.classList.remove('shiny-text');
+    finishIntroLoader(searchOk);
   }
 });
 
-for (const select of [province, ward]) setupAdministrativePicker(select);
+// Tỉnh/Thành và Xã/Phường dùng Glide Select có ô tìm (gõ không dấu cũng được); select gốc vẫn giữ giá trị và phát change.
+for (const select of [province, ward]) mountGlideSelect(select, { search: true, emptyIsPlaceholder: true });
+// "Chuẩn bị trước khi đến": cột trái trên desktop không cuộn. Không đủ chỗ thì thu thành một dòng, bấm mở thì danh sách nổi lên trên form.
+const prep = document.querySelector('.prep-box');
+const sidebar = document.querySelector('.search-sidebar');
+const desktop = matchMedia('(min-width: 1000px)');
+const playPrep = () => {
+  if (!prep?.open) return;
+  prep.classList.remove('is-playing');
+  void prep.offsetWidth; // chạy lại animation từ đầu
+  prep.classList.add('is-playing');
+};
+const fitPrep = () => {
+  if (!prep || !sidebar) return;
+  prep.classList.remove('is-floating');
+  prep.open = true;
+  if (desktop.matches && sidebar.scrollHeight > sidebar.clientHeight + 1) {
+    prep.open = false;
+    prep.classList.add('is-floating');
+  }
+};
+if (prep) {
+  fitPrep();
+  playPrep();
+  document.fonts?.ready.then(fitPrep);
+  let resizeQueued = false;
+  addEventListener('resize', () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => { resizeQueued = false; fitPrep(); });
+  });
+  prep.addEventListener('toggle', playPrep);
+  document.addEventListener('click', (e) => { if (prep.classList.contains('is-floating') && prep.open && !prep.contains(e.target)) prep.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && prep.classList.contains('is-floating') && prep.open) { prep.open = false; prep.querySelector('summary').focus(); } });
+}
+introIcon?.classList.add('is-in'); // file này chỉ nạp sau khi đăng nhập xong, lúc trang đã hiện
 loadProvinces();

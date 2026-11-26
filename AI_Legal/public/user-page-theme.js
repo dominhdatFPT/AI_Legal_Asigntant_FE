@@ -8,8 +8,16 @@
     let activeIndex = 0;
     let timer;
 
+    const ensureSlideLoaded = (slide) => {
+      if (slide?.dataset?.src && !slide.getAttribute('src')) {
+        slide.src = slide.dataset.src;
+        delete slide.dataset.src;
+      }
+    };
+
     const showSlide = (index) => {
       activeIndex = (index + slides.length) % slides.length;
+      ensureSlideLoaded(slides[activeIndex]);
       slides.forEach((slide, slideIndex) => {
         const active = slideIndex === activeIndex;
         slide.classList.toggle('is-active', active);

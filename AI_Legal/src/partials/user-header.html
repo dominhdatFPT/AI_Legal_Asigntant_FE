@@ -27,12 +27,13 @@
       <a class="unav-link" data-path="location-search" href="/location-search">Tìm nơi nộp</a>
       <a class="unav-link" data-path="dang-ky-luat-su" href="/lawyer-registration">Đăng ký luật sư</a>
       <a class="unav-link" data-path="chatbox" href="/chatbox">Hỗ trợ trực tuyến</a>
-      <a class="unav-link" data-path="bao-cao" href="/report">Báo cáo</a>
+      <a class="unav-link" data-path="ho-tro" href="/support">Hỗ trợ</a>
       <a class="unav-link" data-path="account" href="/account">Tài khoản</a>
     </nav>
   </div>
-  <div class="unav-progress" aria-hidden="true"></div>
 </header>
+<!-- Tấm quét khi chuyển trang (CSS "wipe" trong user-header.css). -->
+<div class="page-wipe" aria-hidden="true"></div>
 <!-- Hiện khi trang chưa sẵn sàng (còn auth-pending) quá 0,2 giây, thay cho màn hình trắng. CSS trong user-header.css. -->
 <div class="unav-loader" role="status" aria-live="polite">
   <span class="unav-spin" aria-hidden="true"></span>
@@ -40,5 +41,5 @@
   <span class="unav-loader-slow">Trang tải lâu hơn bình thường. <a href="">Tải lại trang</a></span>
 </div>
 <script type="module" src="/user-header.js"></script>
-<link rel="stylesheet" href="/notification-bell.css">
-<script type="module" src="/notification-bell.js"></script>
+<script type="module" src="/pill-nav.js"></script>
+<script type="module" src="/ghost-fibers.js"></script>

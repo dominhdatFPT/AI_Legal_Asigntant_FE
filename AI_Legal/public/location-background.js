@@ -21,12 +21,12 @@ const show = (index) => {
 };
 const syncTimer = () => {
   clearInterval(timer);
-  toggle.hidden = reduced.matches;
+  if (toggle) toggle.hidden = reduced.matches;
   if (!paused && !reduced.matches && !document.hidden) timer = setInterval(() => show(active + 1), 7000);
 };
-previous.addEventListener('click', () => { show(active - 1); syncTimer(); });
-next.addEventListener('click', () => { show(active + 1); syncTimer(); });
-toggle.addEventListener('click', () => {
+previous?.addEventListener('click', () => { show(active - 1); syncTimer(); });
+next?.addEventListener('click', () => { show(active + 1); syncTimer(); });
+toggle?.addEventListener('click', () => {
   paused = !paused;
   toggle.setAttribute('aria-pressed', String(paused));
   toggle.setAttribute('aria-label', paused ? 'Tiếp tục ảnh nền' : 'Tạm dừng ảnh nền');

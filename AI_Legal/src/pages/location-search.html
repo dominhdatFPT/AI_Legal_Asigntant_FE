@@ -7,8 +7,9 @@
   <meta name="theme-color" content="#93000b">
   <title>Tìm nơi nộp hồ sơ - Cổng Dịch vụ công Quốc gia</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,arrow_back,arrow_forward,call,check_circle,chevron_right,description,directions,expand_more,home,info,location_on,logout,map,pause,person,play_arrow,schedule,search,travel_explore&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,arrow_back,arrow_forward,call,check_circle,chevron_right,description,directions,expand_more,home,info,location_on,logout,map,near_me,pause,person,play_arrow,schedule,search,travel_explore&display=block">
   <link rel="stylesheet" href="/location-search.css">
+  <link rel="stylesheet" href="/glide-select.css">
   <style id="auth-pending">body{visibility:hidden!important}</style>
 </head>
 <body class="location-dashboard">
@@ -19,37 +20,33 @@
     <img class="location-slide" data-src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&amp;fit=crop&amp;w=1200&amp;q=70" alt="" loading="lazy" decoding="async">
   </div>
   <div class="location-background-shade" aria-hidden="true"></div>
-  <div class="location-background-controls" aria-label="Điều khiển ảnh nền">
-    <button type="button" data-background-prev aria-label="Ảnh nền trước"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button>
-    <button type="button" data-background-pause aria-label="Tạm dừng ảnh nền" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">pause</span></button>
-    <button type="button" data-background-next aria-label="Ảnh nền tiếp theo"><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
-  </div>
   <!-- user-header -->
   <main id="location-main" class="page-width location-main">
     <nav class="breadcrumb" aria-label="Đường dẫn"><a href="/user-dashboard">Tổng quan hồ sơ</a><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span aria-current="page">Tìm nơi nộp hồ sơ</span></nav>
-    <section class="page-intro" aria-labelledby="page-title"><div class="page-intro__icon" aria-hidden="true"><span class="material-symbols-outlined">travel_explore</span></div><div><h1 id="page-title">Tìm nơi nộp hồ sơ</h1><p>Chọn địa chỉ, tìm cơ quan phù hợp và lên đường thuận tiện hơn.</p></div></section>
     <div class="location-layout">
+      <section class="page-intro" aria-labelledby="page-title"><div class="page-intro__icon" aria-hidden="true"><span class="material-symbols-outlined">travel_explore</span></div><div><h1 id="page-title" data-blur-text='{"trigger":"load","delay":110,"blur":8,"distance":14,"start":150}'>Tìm nơi nộp hồ sơ</h1><p data-blur-text='{"trigger":"load","delay":60,"blur":6,"distance":8,"start":450}'>Chọn địa chỉ để tìm cơ quan tiếp nhận gần bạn.</p></div></section>
       <aside class="search-sidebar" aria-label="Thông tin tìm kiếm">
         <form id="location-form" class="search-panel">
-          <div class="panel-heading"><span class="material-symbols-outlined" aria-hidden="true">home</span><div><h2>Địa chỉ của bạn</h2><p>Tìm cơ quan gần địa chỉ cần nộp hồ sơ.</p></div></div>
+          <div class="panel-heading"><span class="material-symbols-outlined" aria-hidden="true">home</span><div><h2>Địa chỉ của bạn</h2><p>Tìm cơ quan gần địa chỉ cần nộp hồ sơ.</p></div><button type="button" class="info-tip" aria-label="Có bao nhiêu gợi ý?" data-warm-tooltip="Tối đa 5 gợi ý trong tỉnh/thành đã chọn, xếp từ gần đến xa."><span class="material-symbols-outlined" aria-hidden="true">info</span></button></div>
           <div class="form-grid">
             <div class="form-field"><label for="province">Tỉnh / Thành phố <span aria-hidden="true">*</span></label><select id="province" required></select></div>
             <div class="form-field"><label for="ward">Xã / Phường <span aria-hidden="true">*</span></label><select id="ward" required></select></div>
             <div class="form-field form-field--wide form-field--office"><label for="query">Loại cơ quan cần tìm <span aria-hidden="true">*</span></label><input id="query" maxlength="150" required list="office-suggestions" value="Trung tâm phục vụ hành chính công"><datalist id="office-suggestions"><option value="Ủy ban nhân dân"><option value="Văn phòng đăng ký đất đai"><option value="Trung tâm phục vụ hành chính công"><option value="Văn phòng công chứng"><option value="Phòng đăng ký kinh doanh"></datalist></div>
           </div>
           <button id="submit-search" class="primary-button search-button" type="submit"><span class="material-symbols-outlined" aria-hidden="true">search</span><span id="submit-label">Tìm nơi nộp</span><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
-          <p class="search-panel__note"><span class="material-symbols-outlined" aria-hidden="true">info</span>Tối đa 5 gợi ý trong tỉnh/thành đã chọn.</p>
-        </form>
-        <div class="visit-note"><span class="material-symbols-outlined" aria-hidden="true">description</span><div><h3>Chuẩn bị trước khi đến</h3><p>Liên hệ cơ quan để xác nhận nơi tiếp nhận, lịch làm việc và giấy tờ cần mang theo.</p></div></div>
+        <details class="prep-box" open><summary><span class="material-symbols-outlined" aria-hidden="true">description</span>Chuẩn bị trước khi đến<span class="material-symbols-outlined prep-box__chevron" aria-hidden="true">expand_more</span></summary><ul><li style="--i:0"><button class="spring-check" data-key="cccd" aria-checked="false">CCCD bản gốc</button></li><li style="--i:1"><button class="spring-check" data-key="don" aria-checked="false">Đơn đã điền và in sẵn</button></li><li style="--i:2"><button class="spring-check" data-key="giay-to" aria-checked="false">Giấy tờ liên quan: bản gốc và bản sao</button></li><li style="--i:3" class="prep-box__note"><span class="material-symbols-outlined" aria-hidden="true">call</span>Gọi trước để hỏi giờ làm việc và giấy tờ cần mang</li></ul></details></form>
       </aside>
       <section id="results-section" class="results-section" aria-labelledby="results-title">
-        <div class="results-heading"><h2 id="results-title">Cơ quan gợi ý <span id="result-count" class="result-count" hidden>0</span></h2><span class="sort-label"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>Gần đến xa</span></div>
-        <p id="status" class="results-status" role="status">Nhập địa chỉ để xem các cơ quan phù hợp trong dữ liệu hiện có.</p>
+        <div class="results-top">
+        <div class="results-heading"><h2 id="results-title"><span data-blur-text='{"trigger":"load","delay":110,"blur":8,"distance":14,"start":300}'>Cơ quan tiếp nhận</span> <span id="result-count" class="result-count" hidden>0</span></h2><span class="sort-label"><span class="material-symbols-outlined" aria-hidden="true">near_me</span>Xếp theo khoảng cách</span></div>
+        <p id="status" class="results-status" role="status" data-blur-text='{"trigger":"load","delay":60,"blur":6,"distance":8,"start":600}'>Nhập địa chỉ để xem các cơ quan phù hợp trong dữ liệu hiện có.</p>
+        </div>
+        <div class="results-body">
         <p id="resolved-address" class="resolved-address" hidden></p>
-        <details id="coverage-note" class="coverage-note" hidden><summary><span class="material-symbols-outlined" aria-hidden="true">info</span><span id="coverage-title">Về dữ liệu tìm kiếm</span><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary><p id="coverage-message"></p></details>
         <div id="loading-state" class="loading-state" aria-label="Đang tìm cơ quan" hidden><div class="skeleton-card"><div></div><div><i></i><i></i><i></i></div></div><div class="skeleton-card"><div></div><div><i></i><i></i><i></i></div></div></div>
-        <div id="empty-state" class="empty-state"><div class="empty-state__icon"><span class="material-symbols-outlined" aria-hidden="true">map</span></div><h3 id="empty-title">Một địa chỉ, những gợi ý phù hợp</h3><p id="empty-description">Các cơ quan sẽ xuất hiện tại đây cùng vị trí, khoảng cách và thông tin cần biết trước khi đến.</p><span id="empty-hint" class="empty-state__hint"><span class="material-symbols-outlined" aria-hidden="true">search</span>Bắt đầu với địa chỉ của bạn</span></div>
+        <div id="empty-state" class="empty-state"><div class="empty-state__icon"><span class="material-symbols-outlined" aria-hidden="true">map</span></div><h3 id="empty-title">Một địa chỉ, những gợi ý phù hợp</h3><p id="empty-description">Các cơ quan sẽ xuất hiện tại đây cùng vị trí, khoảng cách và thông tin cần biết trước khi đến.</p><span id="empty-hint" class="empty-state__hint"><span class="material-symbols-outlined" aria-hidden="true">search</span>Bắt đầu với địa chỉ của bạn</span><button id="empty-report" type="button" class="secondary-button" data-report="quick" data-report-feature="LOCATION_SEARCH" data-report-reason="QE_CANNOT_LOAD" hidden>Báo lỗi</button></div>
         <div id="results" class="office-list"></div>
+        </div>
       </section>
     </div>
   </main>
@@ -60,6 +57,13 @@
       import('/location-search.js'),
       import('/location-background.js')
     ]);
+    const loadFx = () => { import('/location-fx.js').catch(() => {}); };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(loadFx, { timeout: 900 });
+    } else {
+      window.setTimeout(loadFx, 120);
+    }
   </script>
+  <script type="module" src="/ai-chat-launcher.js"></script>
 </body>
 </html>

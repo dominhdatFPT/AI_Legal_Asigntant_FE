@@ -9,6 +9,7 @@
 import { formTemplates, DOMAINS, STATUSES, PROCEDURE_PREFIX, USE_MOCK } from '/form-template-service.js';
 import { BLOCK_LIBRARY as BLOCKS, FREE_TYPES, FREE_BLOCK_KEY, snapshotBlock, blockTitle, checkTemplate, wordKeyFromLabel } from '/form-blocks.js';
 import { renderForm } from '/form-renderer.js';
+import { citizenFormContent } from '/submission-recipient.mjs';
 import { escapeHtml, fetchProcedureNames, formatDate } from '/auth-api.js';
 
 const listRoot = document.getElementById('ft-app');
@@ -80,15 +81,25 @@ document.addEventListener('click', async (event) => {
 }, true);
 
 // ===== Danh sách mẫu =====
+// Thao tác trên từng dòng là nút icon (cùng kiểu trang Quản lý người dùng); tên thao tác nằm ở title + aria-label.
+const ROW_ICONS = {
+  edit: ['edit_note', 'Sửa'],
+  publish: ['publish', 'Xuất bản', 'ft-icon-btn--publish'],
+  hide: ['visibility_off', 'Ẩn'],
+  delete: ['delete', 'Xóa', 'ft-icon-btn--danger'],
+  restore: ['restore', 'Khôi phục']
+};
+function iconButton(action, id) {
+  const [icon, label, extra = ''] = ROW_ICONS[action];
+  return `<button type="button" class="ft-icon-btn ${extra}" data-row-act="${action}" data-id="${escapeHtml(id)}" title="${label}" aria-label="${label}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span></button>`;
+}
 function rowActions(row) {
-  const button = (action, label, extra = '') => `<button type="button" class="ft-btn ft-btn--sm ${extra}" data-row-act="${action}" data-id="${row.id}">${label}</button>`;
-  if (row.deleted_at) return button('restore', 'Khôi phục');
+  if (row.deleted_at) return iconButton('restore', row.id);
   return [
-    button('edit', 'Sửa'),
-    button('clone', 'Nhân bản'),
-    ['draft', 'hidden'].includes(row.status) ? button('publish', 'Xuất bản', 'ft-btn--primary') : '',
-    row.status === 'published' ? button('hide', 'Ẩn') : '',
-    button('delete', 'Xóa', 'ft-btn--danger')
+    iconButton('edit', row.id),
+    ['draft', 'hidden'].includes(row.status) ? iconButton('publish', row.id) : '',
+    row.status === 'published' ? iconButton('hide', row.id) : '',
+    iconButton('delete', row.id)
   ].join('');
 }
 
@@ -165,7 +176,7 @@ async function rowAction(action, id, triggerBtn = null) {
           }
           const actionsDiv = tr.querySelector('.ftl__actions');
           if (actionsDiv) {
-            actionsDiv.innerHTML = `<button type="button" class="ft-btn ft-btn--sm" data-row-act="restore" data-id="${id}">Khôi phục</button>`;
+            actionsDiv.innerHTML = iconButton('restore', id);
           }
         }
       }
@@ -200,12 +211,7 @@ async function rowAction(action, id, triggerBtn = null) {
         }
         const actionsDiv = tr.querySelector('.ftl__actions');
         if (actionsDiv) {
-          actionsDiv.innerHTML = `
-            <button type="button" class="ft-btn ft-btn--sm" data-row-act="edit" data-id="${id}">Sửa</button>
-            <button type="button" class="ft-btn ft-btn--sm" data-row-act="clone" data-id="${id}">Nhân bản</button>
-            <button type="button" class="ft-btn ft-btn--sm ft-btn--primary" data-row-act="publish" data-id="${id}">Xuất bản</button>
-            <button type="button" class="ft-btn ft-btn--sm ft-btn--danger" data-row-act="delete" data-id="${id}">Xóa</button>
-          `;
+          actionsDiv.innerHTML = ['edit', 'publish', 'delete'].map((action) => iconButton(action, id)).join('');
         }
       }
       toast('Đã khôi phục mẫu.');
@@ -241,6 +247,9 @@ const nextSectionId = () => {
 };
 
 function openEditor(row) {
+  if (listRoot && !window.history.state?.formTemplateEditor) {
+    window.history.pushState({ formTemplateEditor: true }, '');
+  }
   editor?.wordPanel?.destroy();
   if (!row || !editor) lastTrigger = document.activeElement;
   const content = row ? structuredClone(row.content) : {
@@ -276,16 +285,36 @@ function openEditor(row) {
   if (editor.hasWordFile && !USE_MOCK) void openWordPanel();
 }
 
-function closeEditor() {
+function closeEditor(popHistory = true) {
   editor?.wordPanel?.destroy();
   app.classList.remove('is-word-split');
   editor = null;
   app.hidden = true;
   app.innerHTML = '';
   document.documentElement.style.overflow = '';
+  if (!listRoot) {
+    window.location.href = '/landforms';
+    return;
+  }
   loadRows();
   lastTrigger?.focus();
+  if (popHistory && window.history.state?.formTemplateEditor) {
+    window.history.back();
+  }
 }
+
+window.addEventListener('popstate', async () => {
+  if (editor) {
+    if (editor.dirty) {
+      const leave = await confirmLeave();
+      if (!leave) {
+        window.history.pushState({ formTemplateEditor: true }, '');
+        return;
+      }
+    }
+    closeEditor(false);
+  }
+});
 
 // Bản JSON gửi BE (mục 4 của hợp đồng): thứ tự theo vị trí hiện tại.
 const serialize = () => {
@@ -459,7 +488,7 @@ function buildView() {
 const previewView = () => `<div class="ftb__card"><div class="ftb__preview-bar"><div><h2>c. Tổng hợp</h2>
     <p class="ft-muted">Đây đúng là giao diện công dân sẽ thấy khi điền mẫu.</p></div>
     <button type="button" class="ft-btn" data-act="back-edit">← Quay lại chỉnh sửa</button></div>
-  <form novalidate onsubmit="return false">${renderForm(serialize())}</form></div>`;
+  <form novalidate onsubmit="return false">${renderForm(citizenFormContent(serialize()))}</form></div>`;
 
 function renderEditor(focusSelector) {
   const title = editor.id ? `Sửa mẫu: ${escapeHtml(editor.content.name || 'chưa đặt tên')}` : 'Tạo mẫu đơn mới';

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Không tìm thấy trang | AI Legal Assistant</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/glitch-text.css">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=arrow_back,chevron_right,description,folder_open,home,location_on,search,support_agent&amp;display=block" rel="stylesheet">
+<style>
+  :root {
+    --lacquer: #140405;
+    --maroon: #4a0a10;
+    --ink: #b91c1c;
+    --gold: #F2B544;
+    --paper: #f3eadb;
+    --paper-line: #e2d4bd;
+    --text: #2a1012;
+    --muted: #6e5753;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(147, 0, 11, .35), transparent 70%),
+      var(--lacquer);
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+  }
+  .material-symbols-outlined { font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal; font-size: 22px; line-height: 1; display: inline-block; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }
+
+  /* Nền Faulty Terminal (public/faulty-terminal.js) nằm cố định phía sau, không bắt chuột */
+  .nf-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .faulty-terminal-container { overflow: hidden; }
+  .faulty-terminal-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .nf-top, .nf-main { position: relative; z-index: 1; }
+  .nf-top { display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(16px, 4vw, 48px); }
+  .nf-brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-size: 15px; letter-spacing: -.01em; }
+  .nf-brand img { width: 36px; height: 36px; flex: none; border-radius: 10px; object-fit: cover; }
+  .nf-brand:hover { color: var(--gold); }
+  .nf-top a:focus-visible, .nf-main a:focus-visible, .nf-main button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .nf-main { flex: 1; display: grid; place-items: center; padding: 8px 16px 56px; }
+  .nf-sheet {
+    position: relative;
+    width: min(680px, 100%);
+    padding: clamp(28px, 5vw, 48px) clamp(20px, 5vw, 52px) clamp(28px, 4vw, 40px);
+    color: var(--text);
+    background:
+      repeating-linear-gradient(180deg, transparent 0 31px, rgba(110, 87, 83, .07) 31px 32px),
+      var(--paper);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 30px 80px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .3);
+  }
+  /* Lề đỏ như giấy hồ sơ */
+  .nf-sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(10px, 2.4vw, 26px); width: 1px; background: rgba(185, 28, 28, .28); }
+
+  .nf-kicker { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .nf-sheet h1 { margin: 0; max-width: 15ch; font-size: clamp(28px, 5vw, 40px); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; color: var(--maroon); }
+  .nf-line { display: block; }
+  .nf-line + .nf-line { margin-top: .14em; }
+  .fuzzy-text { display: block; max-width: none; }
+  .nf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .nf-path .glitch__text, .nf-path .glitch__slice { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nf-lead { margin: 14px 0 0; max-width: 46ch; font-size: 15px; line-height: 1.65; color: var(--muted); }
+
+  /* Con dấu 404 */
+  .nf-stamp {
+    position: absolute;
+    top: clamp(18px, 4vw, 34px);
+    right: clamp(14px, 4vw, 40px);
+    display: grid;
+    place-items: center;
+    width: clamp(112px, 20vw, 150px);
+    aspect-ratio: 1;
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+    color: var(--ink);
+    transform: rotate(-12deg);
+    opacity: .88;
+    mix-blend-mode: multiply;
+    /* Vệt mực không đều */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1 1 1 .55 1 1 0 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1 1 1 .55 1 1 0 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .nf-stamp::before { content: ""; position: absolute; inset: 6px; border: 1.5px solid var(--ink); border-radius: 50%; }
+  .nf-stamp-inner { display: grid; justify-items: center; gap: 2px; line-height: 1; }
+  .nf-stamp-code { font-size: clamp(34px, 6.4vw, 46px); font-weight: 800; letter-spacing: -.02em; }
+  .nf-stamp-word { font-size: clamp(8px, 1.4vw, 10px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-stamp { animation: nf-stamp .5s cubic-bezier(.2, .9, .25, 1.15) .35s both; }
+    @keyframes nf-stamp {
+      0% { opacity: 0; transform: rotate(-4deg) scale(1.9); }
+      60% { opacity: .95; transform: rotate(-13deg) scale(.96); }
+      100% { opacity: .88; transform: rotate(-12deg) scale(1); }
+    }
+  }
+
+  /* Ô tra cứu: đường dẫn người dùng vừa mở, không có kết quả */
+  .nf-search { margin: 28px 0 0; }
+  .nf-search-box { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--paper-line); border-radius: 10px; background: #fbf7f0; }
+  .nf-search-box .material-symbols-outlined { color: var(--muted); }
+  .nf-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text); }
+  .nf-count { flex: none; font-size: 13px; font-weight: 600; color: var(--ink); }
+
+  .nf-links-title { margin: 28px 0 10px; font-size: 14px; font-weight: 700; color: var(--maroon); }
+  .nf-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+  .nf-links a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 2px; border-bottom: 1px solid var(--paper-line); color: var(--text); text-decoration: none; }
+  .nf-links a > .material-symbols-outlined:first-child { flex: none; color: var(--ink); }
+  .nf-links strong { display: block; font-size: 15px; font-weight: 600; }
+  .nf-links small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .nf-links a > span:nth-child(2) { flex: 1; min-width: 0; }
+  .nf-links .nf-go { color: #b9a69f; transition: transform .2s ease, color .2s ease; }
+  .nf-links a:hover strong { color: var(--ink); }
+  .nf-links a:hover .nf-go { color: var(--ink); transform: translateX(3px); }
+
+  .nf-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .nf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .nf-btn .material-symbols-outlined { font-size: 20px; }
+  .nf-btn-primary { border: 0; background: var(--ink); color: #fff; }
+  .nf-btn-primary:hover { background: #93000b; }
+  .nf-btn-ghost { border: 1px solid #cdbba3; background: transparent; color: var(--maroon); }
+  .nf-btn-ghost:hover { border-color: var(--maroon); }
+
+  @media (max-width: 560px) {
+    .nf-sheet h1 { max-width: none; padding-right: 96px; }
+    .nf-stamp { width: 92px; border-width: 3px; }
+    .nf-stamp-code { font-size: 28px; }
+    .nf-stamp-word { font-size: 6.5px; letter-spacing: .02em; }
+    .nf-links { grid-template-columns: 1fr; }
+    .nf-actions .nf-btn { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="nf-bg" data-faulty-terminal aria-hidden="true"></div>
+  <header class="nf-top">
+    <a class="nf-brand" href="/" aria-label="AI Legal Assistant, về trang chủ"><img alt="" width="36" height="36" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnlkQoeQ9cz3O0zHezfnJW4i8PbOqNuqCM_y55TX3U1BXwu363H9aKum-CzoC6jH3E8KgRmTnjg6ahp1_0U4Uu7KlgoL-NddAXz2D2XhnbRhUHSynxMXspIRWCp6gO9GfE0mPu7xSV2yXkstnSI-UqyLL9cUZYchWEE_xXHwAcKYC8mOAVROpEiOiEoUh4IIBkqehqRVdGI1SJcTeCy9fwRTkBk3nvQPwTzqMV5ckvIWSpXGRWVNBSEZ2AgnWqrWF4-gE"><span translate="no">AI Legal Assistant</span></a>
+  </header>
+
+  <main class="nf-main">
+    <article class="nf-sheet" aria-labelledby="nf-title">
+      <div class="nf-stamp" aria-hidden="true">
+        <div class="nf-stamp-inner">
+          <span class="nf-stamp-code" data-fuzzy data-fuzzy-base=".12" data-fuzzy-hover=".45" data-fuzzy-range="10">404</span>
+          <span class="nf-stamp-word">Không tìm thấy</span>
+        </div>
+      </div>
+
+      <h1 id="nf-title"><span class="nf-sr">Không tìm thấy trang bạn cần</span><span class="nf-line" data-fuzzy aria-hidden="true">Không tìm thấy</span><span class="nf-line" data-fuzzy aria-hidden="true">trang bạn cần</span></h1>
+      <p class="nf-lead" data-glitch data-glitch-zone data-glitch-offset="3">Đường dẫn có thể đã được đổi, bị gõ sai, hoặc trang đã bị gỡ. Bạn có thể đi tiếp bằng một trong các mục bên dưới.</p>
+
+      <div class="nf-search">
+        <div class="nf-search-box" role="status" data-glitch-zone>
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <span class="nf-path" id="nf-path" data-glitch>Đường dẫn bạn vừa mở</span>
+          <span class="nf-count" data-glitch>0 kết quả</span>
+        </div>
+      </div>
+
+      <h2 class="nf-links-title" data-glitch data-glitch-zone>Bạn có thể cần</h2>
+      <ul class="nf-links">
+        <li><a href="/document-storages"><span class="material-symbols-outlined" aria-hidden="true">description</span><span><strong data-glitch>Mẫu đơn</strong><small data-glitch>Tìm mẫu đơn theo thủ tục</small></span><span class="material-symbols-outlined nf-go" aria-hidden="true">chevron_right</span></a></li>
+        <li><a href="/location-search"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span><strong data-glitch>Tìm nơi nộp</strong><small data-glitch>Cơ quan tiếp nhận gần bạn</small></span><span class="material-symbols-outlined nf-go" aria-hidden="true">chevron_right</span></a></li>
+        <li><a href="/user-dashboard"><span class="material-symbols-outlined" aria-hidden="true">folder_open</span><span><strong data-glitch>Tổng quan hồ sơ</strong><small data-glitch>Hồ sơ bạn đã tạo</small></span><span class="material-symbols-outlined nf-go" aria-hidden="true">chevron_right</span></a></li>
+        <li><a href="/chatbox"><span class="material-symbols-outlined" aria-hidden="true">support_agent</span><span><strong data-glitch>Hỗ trợ trực tuyến</strong><small data-glitch>Hỏi trợ lý AI hoặc luật sư</small></span><span class="material-symbols-outlined nf-go" aria-hidden="true">chevron_right</span></a></li>
+      </ul>
+
+      <div class="nf-actions">
+        <a class="nf-btn nf-btn-primary" href="/"><span class="material-symbols-outlined" aria-hidden="true">home</span><span data-glitch>Về trang chủ</span></a>
+        <button class="nf-btn nf-btn-ghost" type="button" id="nf-back" hidden><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span data-glitch>Quay lại trang trước</span></button>
+      </div>
+    </article>
+  </main>
+
+<script>
+  (() => {
+    let path = window.location.pathname;
+    try { path = decodeURI(path); } catch (e) { /* giữ nguyên đường dẫn lỗi mã hoá */ }
+    document.getElementById('nf-path').textContent = path;
+    const back = document.getElementById('nf-back');
+    // Chỉ hiện nút quay lại khi người dùng đến từ một trang trong cùng site.
+    if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+      back.hidden = false;
+      back.addEventListener('click', () => window.history.back());
+    }
+  })();
+</script>
+<script src="/faulty-terminal.js" defer></script>
+<script src="/fuzzy-text.js" defer></script>
+<script src="/glitch-text.js" defer></script>
+</body>
+</html>

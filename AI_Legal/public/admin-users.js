@@ -159,11 +159,38 @@ import { PAGE_SIZE, clampPage, pageSlice, renderPager } from '/admin-pager.js';
       return all;
     }
 
+    let deletedUsersLoaded = false;
+    let deletedUsersLoading = false;
+
+    async function loadDeletedUsers() {
+      if (deletedUsersLoaded || deletedUsersLoading) return;
+      deletedUsersLoading = true;
+      renderTableMessage('hourglass_top', 'Đang tải danh sách tài khoản đã tạm ngưng...');
+      try {
+        const deleted = await fetchAllUsers(true);
+        const activeOnly = usersData.filter(u => u.status !== 'suspended');
+        usersData = [...activeOnly, ...deleted.map(toViewUser)];
+        deletedUsersLoaded = true;
+      } catch (e) {
+        showToast('Không tải được danh sách đã tạm ngưng', e.message, true);
+      } finally {
+        deletedUsersLoading = false;
+      }
+      updateCounts();
+      renderUserTable();
+    }
+
     async function loadUsers() {
       try {
-        // Gộp cả hai danh sách để tab khôi phục vẫn có dữ liệu sau khi tải lại trang.
-        const [alive, deleted] = await Promise.all([fetchAllUsers(false), fetchAllUsers(true)]);
-        usersData = [...alive, ...deleted].map(toViewUser);
+        // Lazy-load: chỉ tải tài khoản đang hoạt động khi mở trang; tài khoản đã xóa mềm chỉ tải khi bấm tab Tạm ngưng.
+        if (deletedUsersLoaded || currentFilterTab === 'suspended') {
+          const [alive, deleted] = await Promise.all([fetchAllUsers(false), fetchAllUsers(true)]);
+          usersData = [...alive, ...deleted].map(toViewUser);
+          deletedUsersLoaded = true;
+        } else {
+          const alive = await fetchAllUsers(false);
+          usersData = alive.map(toViewUser);
+        }
       } catch (e) {
         usersData = [];
         renderTableMessage('cloud_off', `Không tải được danh sách người dùng: ${e.message}`);
@@ -244,7 +271,7 @@ import { PAGE_SIZE, clampPage, pageSlice, renderPager } from '/admin-pager.js';
       if (countPendingEl) countPendingEl.textContent = pendingApplicationsCount ?? '–';
       if (countLockedEl) countLockedEl.textContent = locked;
       const countSuspEl = document.getElementById('count-suspended');
-      if (countSuspEl) countSuspEl.textContent = suspended;
+      if (countSuspEl) countSuspEl.textContent = deletedUsersLoaded ? suspended : '–';
       if (totalUsersTextEl) totalUsersTextEl.textContent = currentFilterTab === 'suspended' ? suspended : all;
     }
 
@@ -274,6 +301,10 @@ import { PAGE_SIZE, clampPage, pageSlice, renderPager } from '/admin-pager.js';
       });
       notifyFilterTabChange();
       userPage = 1;
+      if (tab === 'suspended' && !deletedUsersLoaded) {
+        void loadDeletedUsers();
+        return;
+      }
       renderUserTable();
     }
 

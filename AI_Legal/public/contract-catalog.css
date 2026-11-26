@@ -72,19 +72,45 @@
 /* Download buttons for reference forms */
 .card-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
 .catalog-grid .card-bottom{align-items:flex-start;flex-direction:column;gap:13px;width:100%}
-.card-download-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;font-size:13px;font-weight:600;border:1px solid #d8cac6;border-radius:12px;background:#fff;color:#5b524f;cursor:pointer;transition:all .15s;min-height:40px}
+.card-download-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;font-size:13px;font-weight:600;border:1px solid #d8cac6;border-radius:12px;background:#faf6f2;color:#5b524f;cursor:pointer;transition:all .15s;min-height:40px}
 .card-download-btn:hover{background:#fdf2f2;border-color:var(--red);color:var(--red)}
 .card-download-btn svg{flex-shrink:0}
 
 .viewer-actions{margin-top:24px}
-.download-button{background:var(--red);color:#fff;padding:12px 20px;border:1px solid var(--red);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:14px;width:100%;box-shadow:0 2px 6px rgba(185,28,28,0.22);transition:all .15s;text-decoration:none;cursor:pointer}
+.download-button{background:var(--red);color:#faf6f2;padding:12px 20px;border:1px solid var(--red);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:14px;width:100%;box-shadow:0 2px 6px rgba(185,28,28,0.22);transition:all .15s;text-decoration:none;cursor:pointer}
 .download-button:hover{background:var(--red-dark);box-shadow:0 4px 12px rgba(185,28,28,0.32)}
 .download-button:after{content:none!important}
 .download-button svg{flex-shrink:0}
-.create-button{margin-top:12px;display:flex;align-items:center;justify-content:center;width:100%;padding:11px 20px;border:1px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-weight:700;font-size:14px;text-decoration:none;transition:background .15s}
+.create-button{margin-top:12px;display:flex;align-items:center;justify-content:center;width:100%;padding:11px 20px;border:1px solid var(--red);border-radius:12px;background:#faf6f2;color:var(--red);font-weight:700;font-size:14px;text-decoration:none;transition:background .15s}
 .create-button:hover{background:#fdf2f2}
 
 .reader-toolbar-actions{display:flex;align-items:center;gap:16px}
-.toolbar-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;font-size:12px;font-weight:700;border:1px solid #d8cac6;border-radius:8px;background:#fff;color:var(--red);cursor:pointer;transition:all .15s}
+.toolbar-download-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;font-size:12px;font-weight:700;border:1px solid #d8cac6;border-radius:8px;background:#faf6f2;color:var(--red);cursor:pointer;transition:all .15s}
 .toolbar-download-btn:hover{background:#fdf2f2;border-color:var(--red)}
 .toolbar-download-btn svg{flex-shrink:0}
+
+/* ---------- Kho mẫu / Xem mẫu: chỉnh UI (một nút đỏ chính mỗi trang, không chữ in hoa, không #fff) ---------- */
+/* Thẻ mẫu: cả thẻ bấm được (link "Xem mẫu" phủ lên thẻ), nút Tải PDF nằm trên lớp phủ */
+.catalog-grid .template-card{position:relative;min-height:224px}
+.catalog-grid .card-content h3{order:0}
+.card-meta{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.catalog-grid .card-description{margin:10px 0 0}
+.catalog-grid .card-bottom{margin-top:auto;padding-top:20px}
+.view-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 18px;border:1px solid var(--red);border-radius:12px;background:#faf6f2;color:var(--red);font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;transition:background .15s}
+.view-button:after{content:"";position:absolute;inset:0;border-radius:16px}
+.view-button:hover,.template-card:hover .view-button{background:#fdf2f2}
+.card-download-btn{position:relative;z-index:1}
+.card-download-btn:disabled{cursor:progress;opacity:.7}
+/* Kết quả trống & ghi chú: icon vẽ bằng SVG */
+.empty-symbol{display:flex;justify-content:center}
+.reference-note .info-icon{flex:none;color:#8a6d62;margin-top:2px}
+/* Trang xem mẫu: Tạo hồ sơ là nút chính, tải PDF là nút phụ */
+.viewer-actions{display:grid;gap:10px}
+.create-button{margin-top:0;background:var(--red);border-color:var(--red);color:#faf6f2;min-height:44px}
+.create-button:hover{background:var(--red-dark)}
+.download-button{background:#faf6f2;color:var(--ink);border:1px solid #d8cac6;box-shadow:none;font-weight:600;min-height:44px}
+.download-button:hover{background:#f4eeec;border-color:#bfaea8;box-shadow:none}
+.download-button:disabled{cursor:progress;opacity:.7}
+.app-page .back-link{gap:6px}
+.reader-toolbar{flex-wrap:wrap}
+@media(max-width:600px){.reader-toolbar-actions{gap:10px;flex-wrap:wrap}}

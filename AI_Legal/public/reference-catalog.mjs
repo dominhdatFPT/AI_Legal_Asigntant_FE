@@ -14,6 +14,7 @@ const FALLBACK_CODES = {
   'land-survey': 'DD-015',
   'agricultural-land-term-confirmation': 'DD-016',
   'land-allocation-method-change': 'DD-017',
+  'topsoil-plan': 'DD-022',
 };
 
 export const procedureCode = (group) => group.code || group.procedure_code || FALLBACK_CODES[group.key] || FALLBACK_CODES[group.procedure] || '';
@@ -28,6 +29,12 @@ export const groupLabel = (group) => {
 
 export const proceduresOf = (item) => item.procedures || [{ key: item.procedure, code: item.procedure_code ?? FALLBACK_CODES[item.procedure] ?? item.procedure, name: item.procedure_name }];
 export const procedureLabel = (item) => groupLabel(proceduresOf(item)[0]);
+
+// Nhiều mẫu có mô tả / tên thủ tục chỉ lặp lại tên mẫu: so khớp bỏ dấu câu, hoa thường để không in trùng.
+const plainText = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const repeatsName = (text, name) => !plainText(text) || plainText(text).includes(plainText(name));
+// Thủ tục trùng tên mẫu thì chỉ hiện mã thủ tục.
+export const procedureText = (group, name) => (repeatsName(group?.name, name) ? procedureCode(group) : groupLabel(group));
 
 export function procedureChoices(items) {
   const choices = new Map();
@@ -62,11 +69,13 @@ export function filterReferences(items, { query = '', domain = '', procedure = '
     && (!words.length || words.every((word) => getItemSearchText(item).includes(word))));
 }
 
-// Public, unfilled source PDFs, with client-side caching (Memory + SessionStorage) for instant navigation.
+// Public, unfilled source PDFs, cached in process RAM only (keep sessionStorage clean & lightweight).
 let memoryCatalog = null;
 let memoryCatalogTime = 0;
 let inFlightCatalog = null;
 const CLIENT_CATALOG_TTL = 300000; // 5 minutes
+
+const CATALOG_CACHE_KEY = 'reference_catalog_cache_v2';
 
 export function invalidateReferenceCatalogCache() {
   memoryCatalog = null;
@@ -75,6 +84,7 @@ export function invalidateReferenceCatalogCache() {
   if (typeof sessionStorage !== 'undefined') {
     try {
       sessionStorage.removeItem('reference_catalog_cache');
+      sessionStorage.removeItem(CATALOG_CACHE_KEY);
     } catch {}
   }
 }
@@ -84,19 +94,6 @@ export async function loadReferenceCatalog(fetcher = fetch, forceRefresh = false
   const now = Date.now();
   if (isDefaultFetcher && !forceRefresh && memoryCatalog && (now - memoryCatalogTime) < CLIENT_CATALOG_TTL) {
     return memoryCatalog;
-  }
-  if (isDefaultFetcher && !forceRefresh && typeof sessionStorage !== 'undefined') {
-    try {
-      const stored = sessionStorage.getItem('reference_catalog_cache');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.timestamp && (now - parsed.timestamp) < CLIENT_CATALOG_TTL && parsed.payload) {
-          memoryCatalog = parsed.payload;
-          memoryCatalogTime = parsed.timestamp;
-          return memoryCatalog;
-        }
-      }
-    } catch {}
   }
 
   if (isDefaultFetcher && !forceRefresh && inFlightCatalog) {
@@ -123,14 +120,8 @@ export async function loadReferenceCatalog(fetcher = fetch, forceRefresh = false
       throw new Error('REFERENCE_CATALOG_INVALID');
     }
     if (isDefaultFetcher) {
-      const finishedAt = Date.now();
       memoryCatalog = payload;
-      memoryCatalogTime = finishedAt;
-      if (typeof sessionStorage !== 'undefined') {
-        try {
-          sessionStorage.setItem('reference_catalog_cache', JSON.stringify({ timestamp: finishedAt, payload }));
-        } catch {}
-      }
+      memoryCatalogTime = Date.now();
     }
     return payload;
   };

@@ -29,10 +29,58 @@ export async function createWordEditor(id, onDirty, { mount } = {}) {
   let alive = true;
   let ready = false;
   const status = root.querySelector('[data-office-status]');
+  const frameContainer = root.querySelector('.office-frame');
+  const applyIframePermissions = () => {
+    const iframe = frameContainer.querySelector('iframe');
+    if (iframe) {
+      const currentAllow = iframe.getAttribute('allow') || '';
+      const tokens = currentAllow.split(';').map((s) => s.trim()).filter(Boolean);
+      if (!tokens.some((t) => t.startsWith('unload'))) {
+        tokens.push('unload *');
+        iframe.setAttribute('allow', tokens.join('; '));
+      }
+    }
+  };
+  const frameObserver = new MutationObserver(applyIframePermissions);
+  frameObserver.observe(frameContainer, { childList: true, subtree: true });
+
+  const origCreateElement = document.createElement.bind(document);
+  document.createElement = function (tagName, options) {
+    const el = origCreateElement(tagName, options);
+    if (typeof tagName === 'string' && tagName.toLowerCase() === 'iframe') {
+      const origSetAttribute = el.setAttribute.bind(el);
+      el.setAttribute = function (name, value) {
+        if (name === 'allow' && typeof value === 'string' && !value.includes('unload')) {
+          value = value ? `${value}; unload *` : 'unload *';
+        }
+        return origSetAttribute(name, value);
+      };
+      try {
+        let allowVal = '';
+        Object.defineProperty(el, 'allow', {
+          configurable: true,
+          enumerable: true,
+          get() { return el.getAttribute('allow') || allowVal; },
+          set(val) {
+            allowVal = val;
+            const updated = (typeof val === 'string' && !val.includes('unload')) ? (val ? `${val}; unload *` : 'unload *') : val;
+            origSetAttribute('allow', updated);
+          }
+        });
+      } catch {}
+      el.setAttribute('allow', 'autoplay; camera; microphone; display-capture; clipboard-write; unload *');
+    }
+    return el;
+  };
+
   const api = new window.DocsAPI.DocEditor(hostId, {
     ...session.config,
     events: {
-      onDocumentReady: () => { ready = true; status.textContent = 'Sao chép mã từ phần trường bên cạnh rồi Ctrl+V vào Word. Lưu nháp để lưu cùng mẫu.'; },
+      onDocumentReady: () => {
+        applyIframePermissions();
+        ready = true;
+        status.textContent = 'Sao chép mã từ phần trường bên cạnh rồi Ctrl+V vào Word. Lưu nháp để lưu cùng mẫu.';
+      },
       onDocumentStateChange: (event) => {
         if (!event.data) return;
         dirty = true; changeNumber++; onDirty();
@@ -41,6 +89,7 @@ export async function createWordEditor(id, onDirty, { mount } = {}) {
       onError: (event) => { status.textContent = `Lỗi Word ${event.data?.errorCode ?? ''}: ${event.data?.errorDescription || 'Vui lòng bấm Mở lại Word.'}`; status.setAttribute('role', 'alert'); }
     }
   });
+  applyIframePermissions();
   root.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-office-copy]');
     if (!button) return;
@@ -53,7 +102,12 @@ export async function createWordEditor(id, onDirty, { mount } = {}) {
     root,
     hasChanges: () => dirty,
     setVisible(show) { root.hidden = !show; if (show) window.dispatchEvent(new Event('resize')); },
-    destroy() { alive = false; try { api.destroyEditor(); } finally { root.remove(); } },
+    destroy() {
+      alive = false;
+      document.createElement = origCreateElement;
+      frameObserver.disconnect();
+      try { api.destroyEditor(); } finally { root.remove(); }
+    },
     refreshTokens(content) {
       const tokens = [];
       content.sections.forEach((section) => section.blocks.filter((block) => block.block_key !== 'repeat_group').forEach((block) => block.fields.forEach((field) => {

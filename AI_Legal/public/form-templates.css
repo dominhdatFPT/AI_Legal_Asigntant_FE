@@ -64,7 +64,17 @@
 .ftl th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ft-muted); padding: 10px; border-bottom: 1px solid var(--ft-line); }
 .ftl td { padding: 12px 10px; border-bottom: 1px solid #f0e8e4; vertical-align: middle; }
 .ftl tr.is-deleted td { color: #8a7d77; }
-.ftl__actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.ftl__actions { display: flex; flex-wrap: wrap; gap: 2px; justify-content: flex-end; }
+/* Nút icon trong cột thao tác (Sửa / Xuất bản / Ẩn / Xóa / Khôi phục) */
+.ft-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #57534e; cursor: pointer; transition: background-color .15s, color .15s; }
+.ft-icon-btn .material-symbols-outlined { font-size: 20px; pointer-events: none; }
+.ft-icon-btn:hover { color: #b91c1c; background: #fef2f2; }
+.ft-icon-btn:focus-visible { outline: 2px solid #b91c1c; outline-offset: 1px; }
+.ft-icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ft-icon-btn--publish { color: #b45309; }
+.ft-icon-btn--publish:hover { color: #92400e; background: #fffbeb; }
+.ft-icon-btn--danger { color: #dc2626; }
+.ft-icon-btn--danger:hover { color: #991b1b; background: rgba(254, 226, 226, .6); }
 .ftl__scroll { overflow-x: auto; }
 
 /* ----- Khung dựng mẫu (admin): lớp phủ toàn màn hình trên trang Hồ sơ đất đai / hộ kinh doanh ----- */

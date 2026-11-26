@@ -1,0 +1,1237 @@
+/* Giao diện trang Hỗ trợ trực tuyến (/chatbox): cố định theo chiều cao màn hình, đồng bộ bảng màu đỏ đô – vàng đồng – trắng ngà với Trung tâm hỗ trợ (/support). */
+
+/* Khóa cuộn ngoài trang: chỉ cuộn trong danh sách phiên và khung tin nhắn */
+html:has(body.cb-fixed-page) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+body.cb-fixed-page {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cb-main {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.cb-shell {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 12px 2rem 18px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .cb-shell {
+    padding: 10px 1rem 14px;
+    gap: 8px;
+  }
+}
+
+/* Thanh đường dẫn gọn trên cùng */
+.cb-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cb-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffcdc7;
+  min-width: 0;
+}
+
+.cb-breadcrumb a {
+  color: #ffcdc7;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cb-breadcrumb a:hover {
+  color: #faf6f2;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cb-breadcrumb .material-symbols-outlined {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.cb-breadcrumb-current {
+  color: #faf6f2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-support-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(250, 246, 242, 0.12);
+  border: 1px solid rgba(250, 246, 242, 0.24);
+  color: #faf6f2;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cb-support-link:hover {
+  background: rgba(250, 246, 242, 0.22);
+  border-color: rgba(250, 246, 242, 0.4);
+}
+
+.cb-support-link .material-symbols-outlined {
+  font-size: 15px;
+  color: #f6c478;
+}
+
+/* Lưới làm việc chính: khóa chặt chiều cao còn lại */
+.chat-layout {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(310px, 355px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 1023px) {
+  .chat-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* Khung thẻ chung cho sidebar và phòng tư vấn */
+.chat-sessions,
+.chat-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: #faf6f2;
+  border: 1px solid rgba(233, 225, 221, 0.92);
+  border-radius: 16px;
+  box-shadow: 0 20px 48px rgba(30, 8, 10, 0.3);
+  overflow: hidden;
+}
+
+.chat-sessions::before,
+.chat-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #8a1538 0%, #b91c1c 55%, #c9a45c 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .chat-sessions {
+    flex: 0 0 auto;
+    height: auto;
+    max-height: 34dvh;
+  }
+  .chat-panel {
+    flex: 1 1 0%;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* Thanh cuộn tông ấm */
+.custom-scrollbar {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #c8b2ab #f4ece8;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f4ece8;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #c8b2ab;
+  border-radius: 999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #8f6f6c;
+}
+
+/* ---------------- Cột trái: Danh sách phiên tư vấn ---------------- */
+.cb-side-head {
+  padding: 15px 15px 11px;
+  background: #f6efeb;
+  border-bottom: 1px solid #e9e1dd;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.cb-side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cb-side-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e1b19;
+  white-space: nowrap;
+}
+
+.cb-side-title .material-symbols-outlined {
+  font-size: 19px;
+  color: #93000b;
+  flex-shrink: 0;
+}
+
+/* Nút chuẩn tông đỏ đô */
+.cb-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #93000b;
+  border-radius: 999px;
+  background: #93000b;
+  color: #faf6f2;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(147, 0, 11, 0.22);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cb-btn-new {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 12px;
+  transform-origin: 50% 50%;
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cb-btn-new .material-symbols-outlined {
+  transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cb-btn-new:hover:not(:disabled) .material-symbols-outlined {
+  transform: rotate(90deg);
+}
+
+.cb-btn-new:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.cb-btn-new::after {
+  content: "";
+  position: absolute;
+  inset: -20% -40%;
+  background: linear-gradient(110deg, transparent 20%, rgba(250, 246, 242, 0.42) 50%, transparent 80%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.cb-btn-new.is-popping {
+  animation: cb-new-pop 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cb-btn-new.is-popping .material-symbols-outlined {
+  animation: cb-new-icon-spin 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cb-btn-new.is-popping::after {
+  animation: cb-new-sheen 480ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes cb-new-pop {
+  0% {
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 rgba(201, 164, 92, 0.7), 0 4px 12px rgba(147, 0, 11, 0.24);
+  }
+  42% {
+    transform: scale(1.07, 0.95);
+  }
+  72% {
+    transform: scale(0.98, 1.03);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 9px rgba(201, 164, 92, 0), 0 4px 12px rgba(147, 0, 11, 0.22);
+  }
+}
+
+@keyframes cb-new-icon-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  45% {
+    transform: rotate(112deg) scale(1.2);
+  }
+  75% {
+    transform: rotate(85deg) scale(0.95);
+  }
+  100% {
+    transform: rotate(90deg) scale(1);
+  }
+}
+
+@keyframes cb-new-sheen {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+.cb-btn-primary:hover:not(:disabled) {
+  background: #750009;
+  border-color: #750009;
+  box-shadow: 0 6px 16px rgba(117, 0, 9, 0.28);
+}
+
+.cb-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+
+.cb-btn-primary .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.cb-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid #d9b8ae;
+  border-radius: 999px;
+  background: #faf6f2;
+  color: #93000b;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cb-btn-outline:hover:not(:disabled) {
+  background: #fbefe8;
+  border-color: #93000b;
+}
+
+.cb-btn-outline .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.cb-btn-primary:focus-visible,
+.cb-btn-outline:focus-visible,
+.cb-zoom-btn:focus-visible,
+.cb-suggest-chip:focus-visible {
+  outline: 2px solid #b45309;
+  outline-offset: 2px;
+}
+
+/* Ô tìm kiếm */
+.cb-search-wrap {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e9e1dd;
+  background: #faf6f2;
+  flex-shrink: 0;
+}
+
+.cb-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cb-search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 18px;
+  color: #8f6f6c;
+  pointer-events: none;
+}
+
+.cb-search-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 14px 7px 38px;
+  border: 1px solid #dfd2cb;
+  border-radius: 999px;
+  background: #f4ece8;
+  color: #1e1b19;
+  font: inherit;
+  font-size: 13px;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cb-search-input::placeholder {
+  color: #8f6f6c;
+}
+
+.cb-search-input:focus {
+  outline: 0;
+  background: #faf6f2;
+  border-color: #93000b;
+  box-shadow: 0 0 0 3px rgba(147, 0, 11, 0.12);
+}
+
+/* Danh sách phiên: lăn độc lập khi có nhiều cuộc trò chuyện; style thẻ dùng chung từ jelly-list.css */
+.chat-session-list {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[data-tab]:focus-visible {
+  outline: 2px solid #93000b;
+  outline-offset: -2px;
+}
+
+.cb-session-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.cb-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.cb-avatar--lawyer {
+  background: #f8e5e2;
+  color: #93000b;
+  border: 1px solid #e7c4be;
+}
+
+.cb-avatar--citizen {
+  background: #fdf1d6;
+  color: #7a4b00;
+  border: 1px solid #ebd19a;
+}
+
+.cb-session-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cb-session-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cb-session-name {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e1b19;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-session-item.is-active .cb-session-name,
+.chat-session-item[data-on="true"] .cb-session-name,
+.chat-session-item[aria-pressed="true"] .cb-session-name {
+  color: #93000b;
+}
+
+.cb-session-time {
+  font-size: 11px;
+  font-weight: 500;
+  color: #7a635e;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-session-preview {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #5b403d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-session-badges {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Nhãn trạng thái đồng bộ support.css */
+.cb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.cb-pill:empty {
+  display: none;
+}
+
+.cb-pill--waiting {
+  background: #fdf1d6;
+  color: #7a4b00;
+  border: 1px solid #ebd19a;
+}
+
+.cb-pill--in_progress {
+  background: #dcefe0;
+  color: #1d4d2a;
+  border: 1px solid #b6dec0;
+}
+
+.cb-pill--in_progress::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #15803d;
+}
+
+.cb-pill--closed {
+  background: #ece7e5;
+  color: #6b5a55;
+  border: 1px solid #dad0cc;
+}
+
+.cb-unread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #93000b;
+  color: #faf6f2;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cb-empty-list {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b5a55;
+}
+
+/* ---------------- Cột phải: Khung phòng tư vấn ---------------- */
+.cb-panel-head {
+  padding: 13px 18px;
+  background: #faf6f2;
+  border-bottom: 1px solid #e9e1dd;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cb-panel-head-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cb-room-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fde8e5;
+  border: 1px solid #f2c8c2;
+  color: #93000b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cb-room-icon .material-symbols-outlined {
+  font-size: 21px;
+}
+
+.cb-panel-titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.cb-panel-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cb-panel-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e1b19;
+}
+
+.cb-panel-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #5b403d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cb-zoom-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d9ccc3;
+  border-radius: 10px;
+  background: #f4ece8;
+  color: #5b403d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.cb-zoom-btn:hover {
+  background: #efe2dc;
+  border-color: #b9a399;
+  color: #1e1b19;
+}
+
+.cb-zoom-btn.is-active {
+  background: #fbefe8;
+  border-color: #93000b;
+  color: #93000b;
+}
+
+.cb-zoom-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Vùng lịch sử tin nhắn: lăn độc lập */
+.chat-history {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-color: #f5ede8;
+  background-image: radial-gradient(rgba(147, 0, 11, 0.045) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (max-width: 639px) {
+  .chat-history {
+    padding: 14px;
+  }
+  .cb-panel-head {
+    padding: 11px 14px;
+    flex-wrap: wrap;
+  }
+}
+
+/* Thẻ chào mừng / đặt câu hỏi mới */
+.cb-welcome {
+  margin: auto;
+  width: 100%;
+  max-width: 34rem;
+  padding: 24px 22px;
+  border-radius: 16px;
+  background: #faf6f2;
+  border: 1px solid #e6dad4;
+  box-shadow: 0 8px 24px rgba(65, 0, 2, 0.06);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: cb-welcome-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cb-welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cb-welcome-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fde8e5;
+  color: #93000b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cb-welcome-icon .material-symbols-outlined {
+  font-size: 26px;
+}
+
+.cb-welcome h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e1b19;
+}
+
+.cb-welcome p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #5b403d;
+  max-width: 28rem;
+}
+
+.cb-suggest-list {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cb-suggest-chip {
+  padding: 7px 13px;
+  border: 1px solid #dfd0c8;
+  border-radius: 999px;
+  background: #f6efeb;
+  color: #4a3531;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.cb-suggest-chip:hover {
+  background: #fbefe8;
+  border-color: #93000b;
+  color: #93000b;
+}
+
+/* Thẻ câu hỏi gốc ở đầu phiên */
+.cb-question-card {
+  align-self: center;
+  width: 100%;
+  max-width: 42rem;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #faf6f2;
+  border: 1px solid #e6dad4;
+  border-left: 4px solid #93000b;
+  box-shadow: 0 3px 12px rgba(65, 0, 2, 0.05);
+}
+
+.cb-question-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #93000b;
+}
+
+.cb-question-time {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #7a635e;
+}
+
+.cb-question-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1e1b19;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Thẻ trạng thái đang chờ luật sư nhận */
+.cb-waiting-card {
+  align-self: center;
+  width: 100%;
+  max-width: 42rem;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #faf6f2 0%, #fcf4e6 100%);
+  border: 1px solid #ebd19a;
+  box-shadow: 0 4px 16px rgba(122, 75, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cb-waiting-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cb-waiting-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #fdf1d6;
+  border: 1px solid #e6c47c;
+  color: #904d00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  animation: cb-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes cb-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 164, 92, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(201, 164, 92, 0); }
+}
+
+.cb-waiting-text h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5c3b09;
+}
+
+.cb-waiting-text p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #6e4e1c;
+}
+
+.cb-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed #e2c996;
+}
+
+.cb-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a7360;
+}
+
+.cb-step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ece3da;
+  color: #6b5a55;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cb-step--done {
+  color: #1d4d2a;
+}
+
+.cb-step--done .cb-step-dot {
+  background: #dcefe0;
+  color: #1d4d2a;
+}
+
+.cb-step--active {
+  color: #93000b;
+}
+
+.cb-step--active .cb-step-dot {
+  background: #93000b;
+  color: #faf6f2;
+}
+
+@media (max-width: 639px) {
+  .cb-steps {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+.cb-notice {
+  align-self: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #faf6f2;
+  border: 1px solid #e4d8d2;
+  color: #5b403d;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Bong bóng tin nhắn */
+.cb-msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 85%;
+}
+
+.cb-msg-row--mine {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.cb-msg-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+
+.cb-msg-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cb-msg-row--mine .cb-msg-col {
+  align-items: flex-end;
+}
+
+.cb-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.cb-msg-sender {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3d2f2b;
+}
+
+.cb-msg-time {
+  font-size: 11px;
+  color: #7a635e;
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-bubble {
+  padding: 11px 15px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.cb-bubble--mine {
+  background: linear-gradient(135deg, #93000b 0%, #b91c1c 100%);
+  color: #faf6f2;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 4px 14px rgba(147, 0, 11, 0.2);
+}
+
+.cb-bubble--pending {
+  opacity: 0.78;
+}
+
+.cb-msg-status {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #7a635e;
+}
+
+.cb-bubble--other {
+  background: #faf6f2;
+  color: #1e1b19;
+  border: 1px solid #e6dbd5;
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: 0 2px 10px rgba(65, 0, 2, 0.05);
+}
+
+/* ---------------- Khung soạn tin nhắn ---------------- */
+.cb-composer-wrap {
+  padding: 12px 16px 14px;
+  background: #faf6f2;
+  border-top: 1px solid #e9e1dd;
+  flex-shrink: 0;
+}
+
+.cb-terms {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fdf6e7;
+  border: 1px solid #e6c88a;
+  color: #5c3b09;
+  font-size: 12.5px;
+  line-height: 1.55;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 639px) {
+  .cb-terms {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.cb-feedback {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fde4e1;
+  color: #93000b;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.cb-textarea {
+  flex: 1;
+  min-height: 52px;
+  padding: 12px 15px;
+  border: 1px solid #d9ccc3;
+  border-radius: 14px;
+  background: #f4ece8;
+  color: #1e1b19;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cb-textarea::placeholder {
+  color: #7a635e;
+}
+
+.cb-textarea:focus {
+  background: #faf6f2;
+  border-color: #93000b;
+  box-shadow: 0 0 0 3px rgba(147, 0, 11, 0.12);
+}
+
+.cb-textarea:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.cb-send-btn {
+  height: 52px;
+  padding: 0 18px;
+  border: 1px solid #93000b;
+  border-radius: 14px;
+  background: #93000b;
+  color: #faf6f2;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(147, 0, 11, 0.26);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cb-send-btn:hover:not(:disabled) {
+  background: #750009;
+  border-color: #750009;
+}
+
+.cb-send-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+.cb-send-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+/* Thuộc tính ẩn bắt buộc */
+[data-chat-feedback][hidden],
+[data-terms][hidden],
+[data-lobby-tabs][hidden],
+[data-chat-accept][hidden],
+[data-chat-close][hidden],
+[data-chat-new][hidden],
+[data-chat-report][hidden],
+[data-search-empty][hidden],
+.chat-composer[hidden] {
+  display: none !important;
+}
+
+/* Chế độ thu phóng x2 */
+.chat-panel.is-zoomed-2x .chat-history {
+  font-size: 1.35rem;
+  line-height: 2rem;
+}
+
+.chat-panel.is-zoomed-2x .cb-bubble,
+.chat-panel.is-zoomed-2x .cb-question-body {
+  font-size: 1.25rem !important;
+  line-height: 1.85rem !important;
+}
+
+.chat-panel.is-zoomed-2x .cb-msg-sender,
+.chat-panel.is-zoomed-2x .cb-msg-time,
+.chat-panel.is-zoomed-2x .cb-question-label {
+  font-size: 1rem !important;
+}
+
+.chat-panel.is-zoomed-2x .cb-textarea {
+  font-size: 1.25rem !important;
+  line-height: 1.85rem !important;
+  min-height: 5.5rem !important;
+}
+
+/* Mobile: nâng nút chatbot AI lên trên ô soạn tin để không che nút Gửi tin */
+@media (max-width: 639px) {
+  .ai-chat-facade,
+  .admin-ai-chat {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 96px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-waiting-badge,
+  .cb-welcome,
+  .cb-btn-new.is-popping,
+  .cb-btn-new.is-popping .material-symbols-outlined,
+  .cb-btn-new.is-popping::after {
+    animation: none;
+  }
+
+  .cb-btn-new:active:not(:disabled),
+  .cb-btn-new:hover:not(:disabled) .material-symbols-outlined {
+    transform: none;
+  }
+}

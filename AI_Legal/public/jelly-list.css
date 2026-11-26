@@ -1,0 +1,107 @@
+/* Port dọc của component <JellyRadio /> (React Bits) cho các thẻ phiên tư vấn trên /chatbox.
+   Dùng bo góc 12px đồng bộ khung sidebar 16px, tông trắng ngà – đỏ đô và nảy đàn hồi theo trục dọc. */
+
+.jelly-list {
+  --jl-pad-x: 12px;
+  --jl-pad-y: 12px;
+  --jl-gap: 9px;
+  --jl-radius: 12px;
+  --jl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--jl-gap);
+  padding: var(--jl-pad-y) var(--jl-pad-x);
+  background: #f3eae4;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.jelly-list:empty {
+  padding: 0;
+  background: transparent;
+}
+
+.jelly-list__item {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jelly-list__item[data-on='true'] {
+  z-index: 2;
+}
+
+.jelly-list__skin {
+  position: relative;
+  display: block;
+  padding: 12px 14px;
+  border-radius: var(--jl-radius);
+  overflow: hidden;
+  background: #faf6f2;
+  border: 1px solid #e6dad4;
+  box-shadow: 0 1px 3px rgba(65, 0, 2, 0.05);
+  transition:
+    transform 160ms var(--jl-ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.jelly-list__skin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #93000b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jelly-list__item[data-on='false']:hover .jelly-list__skin::before {
+    opacity: 0.045;
+  }
+
+  .jelly-list__item[data-on='false']:hover .jelly-list__skin {
+    border-color: #d8c3ba;
+  }
+}
+
+.jelly-list__item:active .jelly-list__skin {
+  transform: scale(0.975);
+}
+
+.jelly-list__item:focus-visible .jelly-list__skin {
+  outline: 2px solid #93000b;
+  outline-offset: 2px;
+}
+
+.jelly-list__item[data-on='true'] .jelly-list__skin {
+  background: #fdf0eb;
+  border-color: #d69d96;
+  box-shadow: inset 4px 0 0 #93000b, 0 8px 20px rgba(147, 0, 11, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jelly-list__item:active .jelly-list__skin {
+    transform: none;
+  }
+}

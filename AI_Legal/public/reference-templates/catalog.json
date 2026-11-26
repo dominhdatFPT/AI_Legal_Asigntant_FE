@@ -152,74 +152,82 @@
     {
       "key": "coop-branch-registration",
       "code": "HTX-001",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128001",
       "name": "Đăng ký chi nhánh, văn phòng đại diện hoặc địa điểm kinh doanh của hợp tác xã",
       "domain": "cooperative",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "vat-declaration",
       "code": "DN-012",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128002",
       "name": "Kê khai thuế giá trị gia tăng theo phương pháp khấu trừ",
       "domain": "business",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "household-certificate-reissue",
       "code": "HKD-003",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128003",
       "name": "Cấp lại Giấy chứng nhận đăng ký hộ kinh doanh",
       "domain": "business",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "social-insurance-authorization",
       "code": "BHXH-001",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128004",
       "name": "Ủy quyền thực hiện thủ tục bảo hiểm xã hội",
       "domain": "social_insurance",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "land-allocation-rental",
       "code": "DD-013",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128005",
       "name": "Giao đất, thuê đất, chuyển mục đích sử dụng đất; giao đất và giao rừng, thuê đất và thuê rừng",
       "domain": "land",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "land-survey",
       "code": "DD-015",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128007",
       "name": "Yêu cầu đo đạc đất",
       "domain": "land",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "agricultural-land-term-confirmation",
       "code": "DD-016",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128008",
       "name": "Xác nhận lại thời hạn sử dụng đất nông nghiệp",
       "domain": "land",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "land-allocation-method-change",
       "code": "DD-017",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128009",
       "name": "Chuyển hình thức giao đất, cho thuê đất",
       "domain": "land",
-      "kind": "document_classification"
+      "kind": "project_procedure"
     },
     {
       "key": "land-dispute-mediation",
       "code": "DD-014",
-      "procedure_id": null,
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128006",
       "name": "Hòa giải tranh chấp đất đai",
       "domain": "land",
-      "kind": "document_classification"
+      "kind": "project_procedure"
+    },
+    {
+      "key": "topsoil-plan",
+      "code": "DD-022",
+      "name": "Phương án sử dụng tầng đất mặt",
+      "domain": "land",
+      "kind": "project_procedure",
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128010"
     }
   ],
   "classifications_sha256": "341ce683cabd3e1c9de7277ff784bea671efe541a643a482df893f0607adb8d2",
@@ -991,16 +999,16 @@
       "name": "Phương án sử dụng tầng đất mặt",
       "description": "Phương án sử dụng tầng đất mặt; bản nguồn có thông tin người được giao đất, cho thuê đất và phương án sử dụng.",
       "domain": "land",
-      "procedure": "DD-008",
-      "procedure_code": "DD-008",
-      "procedure_id": "f8a9b0c1-d2e3-4f4a-b5c6-7d8e9f0a1b2c",
-      "procedure_name": "Thủ tục chuyển mục đích sử dụng đất",
+      "procedure": "topsoil-plan",
+      "procedure_code": "DD-022",
+      "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128010",
+      "procedure_name": "Phương án sử dụng tầng đất mặt",
       "procedures": [
         {
-          "key": "DD-008",
-          "code": "DD-008",
-          "procedure_id": "f8a9b0c1-d2e3-4f4a-b5c6-7d8e9f0a1b2c",
-          "name": "Thủ tục chuyển mục đích sử dụng đất",
+          "key": "topsoil-plan",
+          "code": "DD-022",
+          "procedure_id": "c3a1e204-7a91-49b2-a42e-1b8f04128010",
+          "name": "Phương án sử dụng tầng đất mặt",
           "domain": "land",
           "kind": "project_procedure"
         }

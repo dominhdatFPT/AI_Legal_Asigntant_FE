@@ -7,17 +7,67 @@ import {
   fetchApplicationSummary,
   formatDate
 } from '/auth-api.js';
-import { fetchPendingLawyerApplications } from '/admin-api.js';
+import { fetchPendingLawyerApplications, fetchUsersPage } from '/admin-api.js';
 
 const PAGE_SIZE = 10;
 const LAWYER_APPLICATIONS_PAGE_SIZE = 5;
-const state = { page: 1, domain: '', q: '' };
+const state = { page: 1 };
 const $ = (selector) => document.querySelector(selector);
-const formatPercent = (value, total) => `${Math.round(total > 0 ? (value / total) * 100 : 0)}%`;
 const setTextIfPresent = (selector, text) => {
   const element = $(selector);
   if (element) element.textContent = text;
 };
+
+function renderColumnChart(selector, values) {
+  const chart = $(selector);
+  if (!chart) return;
+  const items = [...chart.querySelectorAll('[data-chart-item]')];
+  const maximum = values
+    ? Math.max(1, ...items.map((item) => Number(values[item.dataset.chartItem]) || 0))
+    : 1;
+
+  items.forEach((item) => {
+    const value = values ? Number(values[item.dataset.chartItem]) || 0 : null;
+    item.querySelector('[data-chart-value]').textContent = value === null ? '—' : value.toLocaleString('vi-VN');
+    const progress = item.querySelector('[data-chart-progress]');
+    progress.setAttribute('aria-valuemax', String(maximum));
+    progress.setAttribute('aria-valuenow', String(value ?? 0));
+    const bar = item.querySelector('[data-chart-bar]');
+    bar.style.height = value === null ? '0%' : `${(value / maximum) * 100}%`;
+  });
+}
+
+function renderPieChart(selector, values, description) {
+  const chart = $(selector);
+  if (!chart) return;
+  const pie = chart.querySelector('[data-pie-chart]');
+  const items = [...chart.querySelectorAll('[data-chart-item]')];
+  const entries = items.map((item) => ({
+    item,
+    label: item.querySelector('.admin-pie-chart__label').textContent,
+    value: values ? Number(values[item.dataset.chartItem]) || 0 : null
+  }));
+  const total = entries.reduce((sum, entry) => sum + (entry.value || 0), 0);
+  let angle = 0;
+  const segments = [];
+
+  entries.forEach(({ item, label, value }) => {
+    item.querySelector('[data-chart-value]').textContent = value === null ? '—' : value.toLocaleString('vi-VN');
+    if (value > 0 && total > 0) {
+      const end = angle + (value / total) * 360;
+      const color = getComputedStyle(item).getPropertyValue('--pie-color').trim();
+      segments.push(`${color} ${angle}deg ${end}deg`);
+      angle = end;
+    }
+  });
+
+  pie.style.background = segments.length ? `conic-gradient(${segments.join(',')})` : '#ecdbd4';
+  pie.setAttribute('aria-label', values
+    ? `${description}: ${entries.map(({ label, value }) => `${label} ${value}`).join(', ')}`
+    : `${description}: không có dữ liệu`);
+  const totalElement = chart.querySelector('[data-pie-total]');
+  if (totalElement) totalElement.textContent = values ? total.toLocaleString('vi-VN') : '—';
+}
 
 const STATUS_STYLES = {
   draft: 'admin-status--draft',
@@ -35,48 +85,111 @@ async function renderSummary() {
       total,
       land: summary.by_domain.land,
       business: summary.by_domain.business,
-      in_progress: summary.by_status.submitted + summary.by_status.processing,
-      submitted: summary.by_status.submitted,
-      processing: summary.by_status.processing,
-      completed: summary.by_status.completed
+      in_progress: summary.by_status.submitted + summary.by_status.processing
     };
-    const orchardValues = {
-      intake: formatPercent(summary.by_status.draft + summary.by_status.submitted, total),
-      business: formatPercent(summary.by_domain.business, total),
-      land: formatPercent(summary.by_domain.land, total),
-      completed: formatPercent(summary.by_status.completed, total)
-    };
+    renderPieChart('#admin-volume-chart', {
+      land: summary.by_domain.land,
+      business: summary.by_domain.business
+    }, 'Phân bổ hồ sơ');
     document.querySelectorAll('[data-admin-stat]').forEach((element) => {
       element.textContent = values[element.dataset.adminStat].toLocaleString('vi-VN');
     });
-    document.querySelectorAll('[data-orchard-stat]').forEach((element) => {
-      element.textContent = orchardValues[element.dataset.orchardStat] ?? '—';
-    });
-    $('[data-domain-count="all"]').textContent = summary.total.toLocaleString('vi-VN');
-    $('[data-domain-count="land"]').textContent = summary.by_domain.land.toLocaleString('vi-VN');
-    $('[data-domain-count="business"]').textContent = summary.by_domain.business.toLocaleString('vi-VN');
     setTextIfPresent('#db-status', 'Trực tuyến');
   } catch {
-    document.querySelectorAll('[data-admin-stat], [data-domain-count], [data-orchard-stat]').forEach((element) => { element.textContent = '—'; });
+    document.querySelectorAll('[data-admin-stat]').forEach((element) => { element.textContent = '—'; });
+    renderPieChart('#admin-volume-chart', null, 'Phân bổ hồ sơ');
     setTextIfPresent('#db-status', 'mất kết nối');
   }
 }
 
-function paintTabs() {
-  document.querySelectorAll('[data-domain]').forEach((button) => {
-    const active = button.dataset.domain === state.domain;
-    button.classList.toggle('is-active', active);
-    button.setAttribute('aria-pressed', String(active));
+async function renderUserMetrics() {
+  const counts = { citizenVerified: 0, lawyers: 0, pending: 0 };
+  const pageSize = 100;
+  let page = 1;
+  let totalPages = 1;
+
+  try {
+    do {
+      const result = await fetchUsersPage({ page, pageSize });
+      (result?.items || []).forEach((user) => {
+        if (user.role !== 'citizen' && user.role !== 'lawyer') return;
+        if (user.role === 'lawyer') counts.lawyers += 1;
+        else if (user.has_citizen_profile) counts.citizenVerified += 1;
+        else counts.pending += 1;
+      });
+      totalPages = Number(result?.pagination?.total_pages) || 1;
+      page += 1;
+    } while (page <= totalPages);
+
+    renderPieChart('#admin-users-chart', counts, 'Phân bổ người dùng theo vai trò và hồ sơ CCCD');
+  } catch {
+    renderPieChart('#admin-users-chart', null, 'Phân bổ người dùng theo vai trò và hồ sơ CCCD');
+  }
+}
+
+// Trang 1 của lần tải đầu dùng chung giữa biểu đồ tuần và bảng để không gọi API hai lần.
+let firstPageRequest;
+let initialTableLoad = true;
+const firstApplicationsPage = () => (firstPageRequest ??= fetchAllApplications({ page: 1, pageSize: PAGE_SIZE }));
+
+const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+async function renderWeeklySubmissions() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - 6 + index);
+    return date;
   });
+  const counts = Object.fromEntries(days.map((_, index) => [`day-${index}`, 0]));
+  const chart = $('#admin-weekly-chart');
+  const dayKeys = new Map(days.map((day, index) => [dateKey(day), `day-${index}`]));
+
+  days.forEach((day, index) => {
+    const item = chart.querySelector(`[data-chart-item="day-${index}"]`);
+    const dateLabel = item.querySelector('[data-chart-label]');
+    dateLabel.textContent = `${day.getDate()}/${day.getMonth() + 1}`;
+    dateLabel.title = day.toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
+    item.querySelector('[data-chart-progress]').setAttribute('aria-label', `Hồ sơ được tạo ngày ${day.toLocaleDateString('vi-VN')}`);
+  });
+
+  try {
+    let page = 1;
+    let totalPages = 1;
+    let oldestDate = null;
+    do {
+      const result = page === 1
+        ? await firstApplicationsPage()
+        : await fetchAllApplications({ page, pageSize: PAGE_SIZE });
+      const items = result?.items || [];
+      totalPages = Number(result?.pagination?.total_pages) || 1;
+
+      items.forEach((item) => {
+        const createdAt = new Date(item.created_at);
+        if (Number.isNaN(createdAt.getTime())) return;
+        if (!oldestDate || createdAt < oldestDate) oldestDate = createdAt;
+        const key = dayKeys.get(dateKey(createdAt));
+        if (key) counts[key] += 1;
+      });
+
+      page += 1;
+    } while (page <= totalPages && (!oldestDate || dateKey(oldestDate) >= dateKey(days[0])));
+
+    renderColumnChart('#admin-weekly-chart', counts);
+  } catch {
+    renderColumnChart('#admin-weekly-chart', null);
+  }
 }
 
 async function renderTable() {
   const body = $('#admin-applications-body');
-  paintTabs();
   try {
-    const { items, pagination } = await fetchAllApplications({
-      domain: state.domain, q: state.q, page: state.page, pageSize: PAGE_SIZE
-    });
+    const useShared = initialTableLoad && state.page === 1;
+    initialTableLoad = false;
+    const { items, pagination } = await (useShared
+      ? firstApplicationsPage()
+      : fetchAllApplications({ page: state.page, pageSize: PAGE_SIZE }));
     body.innerHTML = items.length
       ? items.map((item) => `
         <tr>
@@ -85,7 +198,7 @@ async function renderTable() {
           <td><div class="admin-table__primary">${escapeHtml(item.procedure_name || item.procedure_code)}</div><span class="admin-table__secondary">${escapeHtml(item.address || '')}</span></td>
           <td><span class="admin-status ${STATUS_STYLES[item.status] || ''}">${escapeHtml(STATUS_LABELS[item.status] || item.status)}</span></td>
         </tr>`).join('')
-      : `<tr><td class="admin-table__message" colspan="4">${state.q || state.domain ? 'Không có hồ sơ phù hợp.' : 'Chưa có hồ sơ nào trong hệ thống.'}</td></tr>`;
+      : '<tr><td class="admin-table__message" colspan="4">Chưa có hồ sơ nào trong hệ thống.</td></tr>';
 
     const from = pagination.total ? (pagination.page - 1) * pagination.page_size + 1 : 0;
     const to = Math.min(pagination.page * pagination.page_size, pagination.total);
@@ -126,35 +239,11 @@ $('#admin-lawyer-applications-body').addEventListener('click', (event) => {
   if (event.target.closest('#admin-lawyer-applications-retry')) renderPendingLawyerApplications();
 });
 
-document.querySelectorAll('[data-domain]').forEach((button) => {
-  button.addEventListener('click', () => {
-    state.domain = button.dataset.domain;
-    state.page = 1;
-    renderTable();
-  });
-});
-
-// Tìm theo mã, CCCD, tên hoặc thửa đất; Ctrl/Cmd+K tập trung vào ô tìm kiếm.
-const searchInput = $('#globalSearchInput');
-const searchType = $('#searchTypeFilter');
-let searchTimer;
-const runSearch = () => {
-  state.q = searchInput.value.trim();
-  state.domain = ['land', 'business'].includes(searchType.value) ? searchType.value : '';
-  state.page = 1;
-  renderTable();
-};
-searchInput.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(runSearch, 300);
-});
-searchType.addEventListener('change', runSearch);
-$('#admin-search-btn').addEventListener('click', runSearch);
-searchInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') runSearch(); });
-
 $('#admin-applications-prev').addEventListener('click', () => { state.page -= 1; renderTable(); });
 $('#admin-applications-next').addEventListener('click', () => { state.page += 1; renderTable(); });
 
 renderSummary();
+renderUserMetrics();
+renderWeeklySubmissions();
 renderTable();
 renderPendingLawyerApplications();

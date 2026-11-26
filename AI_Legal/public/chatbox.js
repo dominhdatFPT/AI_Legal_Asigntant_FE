@@ -1,5 +1,9 @@
-import { authRequest, getApiBaseUrl, fetchCurrentUser, displayName } from '/auth-api.js';
-import { USER_REASONS, addReport, choiceChips, listReports } from '/report-store.js';
+import { authRequest, ensureSession, getApiBaseUrl, fetchCurrentUser } from '/auth-api.js';
+import { fetchMyReports } from '/support-api.js';
+import { openTicket } from '/report-ui.js';
+import { createBellToggle } from '/bell-toggle.js';
+import { createJellyList } from '/jelly-list.js';
+import { createRubberSegment } from '/rubber-segment.js';
 
 const $ = (selector) => document.querySelector(selector);
 const el = (tag, className, text) => {
@@ -10,11 +14,23 @@ const el = (tag, className, text) => {
 };
 
 const STATUS = {
-  waiting: { label: 'Đang chờ', badge: 'bg-amber-100 text-amber-800' },
-  in_progress: { label: 'Đang tư vấn', badge: 'bg-red-100 text-red-700' },
-  closed: { label: 'Đã kết thúc', badge: 'bg-slate-100 text-slate-600' }
+  waiting: { label: 'Đang chờ', badge: 'cb-pill cb-pill--waiting' },
+  in_progress: { label: 'Đang tư vấn', badge: 'cb-pill cb-pill--in_progress' },
+  closed: { label: 'Đã kết thúc', badge: 'cb-pill cb-pill--closed' }
 };
 const CLOSE_REASON = { completed: 'Cuộc tư vấn đã được kết thúc.', expired: 'Cuộc tư vấn đã hết hạn.' };
+const SUGGESTIONS = [
+  'Thủ tục sang tên sổ đỏ cần những giấy tờ gì?',
+  'Đăng ký hộ kinh doanh cá thể nộp ở đâu?',
+  'Cách tách thửa đất ở và thời gian giải quyết?',
+  'Cần chuẩn bị gì khi chuyển mục đích sử dụng đất?'
+];
+
+const icon = (name, className = '') => {
+  const span = el('span', className ? `material-symbols-outlined ${className}` : 'material-symbols-outlined', name);
+  span.setAttribute('aria-hidden', 'true');
+  return span;
+};
 
 const state = {
   me: null,
@@ -61,52 +77,70 @@ const sockets = new Map(); // channel → { ws, stop }
 
 async function openChannel(channel, onEvent, onOpen) {
   closeChannel(channel);
-  const entry = { ws: null, stopped: false, delay: 1000, refreshed: false };
+  const entry = { ws: null, stopped: false, delay: 1000, refreshed: false, timer: 0, connecting: false };
   sockets.set(channel, entry);
-  const base = (await getApiBaseUrl()).replace(/^http/, 'ws');
-
-  const connect = () => {
+  const retry = () => {
+    clearTimeout(entry.timer);
     if (entry.stopped) return;
-    const ws = new WebSocket(`${base}/ws/consultations/${channel}`);
-    entry.ws = ws;
-    ws.onopen = () => {
-      entry.delay = 1000;
-      onOpen?.();
-    };
-    ws.onmessage = (event) => {
-      try {
-        const message = JSON.parse(event.data);
-        if (message.type !== 'error') onEvent(message);
-      } catch { /* bỏ qua tin không hợp lệ */ }
-    };
-    ws.onclose = async (event) => {
-      if (entry.stopped) return;
-      if (event.code === 4401 && !entry.refreshed) {
-        entry.refreshed = true; // token hết hạn: gọi API thường để refresh cookie rồi nối lại 1 lần
-        await authRequest('/api/users/me').catch(() => {});
-        return connect();
-      }
-      if ([4401, 4403, 4404].includes(event.code)) return; // lỗi quyền, nối lại cũng vô ích
-      setTimeout(connect, entry.delay);
-      entry.delay = Math.min(entry.delay * 2, 30000);
-    };
+    entry.timer = setTimeout(() => { void connect(); }, entry.delay);
+    entry.delay = Math.min(entry.delay * 2, 30000);
   };
-  connect();
+  const connect = async () => {
+    if (entry.stopped || entry.connecting) return;
+    entry.connecting = true;
+    try {
+      const session = await ensureSession();
+      if (entry.stopped || session.state !== 'ready') return;
+      const base = (await getApiBaseUrl()).replace(/^http/, 'ws');
+      if (entry.stopped) return;
+      const ws = new WebSocket(`${base}/ws/consultations/${channel}`);
+      entry.ws = ws;
+      ws.onopen = () => {
+        entry.delay = 1000;
+        Promise.resolve().then(() => onOpen?.()).catch(() => {});
+      };
+      ws.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          if (message.type !== 'error') onEvent(message);
+        } catch { /* ignore malformed messages */ }
+      };
+      ws.onclose = async (event) => {
+        if (entry.stopped) return;
+        if (event.code === 4401 && !entry.refreshed) {
+          entry.refreshed = true;
+          try {
+            const renewed = await ensureSession({ force: true, rejectedJti: session.jti });
+            if (renewed.state === 'ready') retry();
+          } catch { retry(); }
+          return;
+        }
+        if ([4401, 4403, 4404].includes(event.code)) return;
+        retry();
+      };
+    } catch { retry(); }
+    finally { entry.connecting = false; }
+  };
+  void connect();
 }
 
 function closeChannel(channel) {
   const entry = sockets.get(channel);
   if (!entry) return;
   entry.stopped = true;
+  clearTimeout(entry.timer);
   entry.ws?.close();
   sockets.delete(channel);
 }
+
+window.addEventListener('ai-legal:session-ended', () => {
+  [...sockets.keys()].forEach(closeChannel);
+});
 
 // ---------------------------------------------------------------- Dữ liệu
 const lastTime = (c) => c.last_message?.created_at || c.updated_at || c.created_at;
 const byRecent = (a, b) => new Date(lastTime(b)) - new Date(lastTime(a));
 const active = () => [...state.mine, ...state.lobby].find((c) => c.id === state.activeId) || null;
-const iAmLawyerOf = (c) => c && c.lawyer_id === state.me.id;
 
 async function loadMine() {
   const data = await api('/api/consultations?page_size=100');
@@ -126,20 +160,37 @@ const reloadSoon = () => {
   reloadTimer = setTimeout(() => run(loadMine), 300);
 };
 
+function sortMessages() {
+  state.messages.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+}
+
+function addMessage(message, { sort = true } = {}) {
+  if (message.consultation_id !== state.activeId || state.messages.some((m) => m.id === message.id)) return false;
+  if (!message._pending && message.sender_id === state.me?.id) {
+    const pendingIdx = state.messages.findIndex((m) => m._pending && m.content === message.content);
+    if (pendingIdx !== -1) state.messages.splice(pendingIdx, 1);
+  }
+  state.messages.push(message);
+  if (sort) sortMessages();
+  return true;
+}
+
+function syncConsultationPreview(c, message) {
+  if (!c || !message) return;
+  c.last_message = message;
+  c.updated_at = message.created_at;
+  state.mine.sort(byRecent);
+  renderList();
+}
+
 async function loadMessages({ after } = {}) {
   const id = state.activeId;
   const query = after ? `&after=${after}` : '';
   const data = await api(`/api/consultations/${id}/messages?limit=100${query}`);
   if (id !== state.activeId) return; // đã chuyển sang cuộc khác
-  data.items.forEach(addMessage);
+  data.items.forEach((m) => addMessage(m, { sort: false }));
+  sortMessages();
   renderMessages();
-}
-
-function addMessage(message) {
-  if (message.consultation_id !== state.activeId || state.messages.some((m) => m.id === message.id)) return false;
-  state.messages.push(message);
-  state.messages.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  return true;
 }
 
 async function markRead(c) {
@@ -150,28 +201,43 @@ async function markRead(c) {
 }
 
 // ---------------------------------------------------------------- Chọn cuộc tư vấn
-async function select(id) {
+async function select(id, { animate = false, skipLoad = false } = {}) {
+  const current = active();
+  if (id !== null && id === state.activeId && current && (current.status === 'waiting' || sockets.has(id))) {
+    return;
+  }
   closeChannel(state.activeId);
   state.activeId = id;
   state.messages = [];
-  renderList();
+  renderList({ animate });
   renderHeader();
   renderMessages();
   if (!id) return;
   const c = active();
-  if (c.status === 'waiting') return;
-  await run(() => loadMessages());
-  markRead(c);
-  openChannel(id, onChatEvent, () => run(() => loadMessages({ after: state.messages.at(-1)?.id })));
+  if (!c || c.status === 'waiting') return;
+  if (!skipLoad) {
+    await run(() => loadMessages());
+    markRead(c);
+  } else if (c.unread_count > 0) {
+    markRead(c);
+  }
+  let chatOpened = false;
+  openChannel(id, onChatEvent, () => {
+    if (chatOpened) {
+      const lastServerId = state.messages.filter((m) => !m._pending).at(-1)?.id;
+      run(() => loadMessages({ after: lastServerId }));
+    }
+    chatOpened = true;
+  });
 }
 
 function onChatEvent({ type, data }) {
   const c = active();
   if (!c) return;
   if (type === 'message.created' && addMessage(data)) {
+    syncConsultationPreview(c, data);
     renderMessages();
     if (data.sender_id !== state.me.id) markRead(c);
-    reloadSoon();
   } else if (type === 'consultation.closed') {
     Object.assign(c, data);
     select(null); // cuộc tư vấn đã kết thúc: đóng tab, không hiển thị nữa
@@ -181,9 +247,12 @@ function onChatEvent({ type, data }) {
 
 function onMeEvent({ type, data }) {
   // Dự phòng khi socket riêng của cuộc tư vấn rớt: addMessage đã chống trùng nên gọi 2 đường vẫn an toàn.
-  if (type === 'message.created' && data.consultation_id === state.activeId) onChatEvent({ type, data });
+  if (type === 'message.created' && data.consultation_id === state.activeId) {
+    onChatEvent({ type, data });
+    return;
+  }
   if (type === 'consultation.accepted' && data.consultation_id === state.activeId) {
-    run(loadMine).then(() => select(state.activeId));
+    if (!isAccepting) run(loadMine).then(() => select(state.activeId));
     return;
   }
   reloadSoon();
@@ -212,59 +281,99 @@ const timeText = (iso) => {
 
 const otherPartyLabel = (c) => (state.me.id === c.citizen_id ? 'Luật sư' : 'Người dân');
 
-function renderList() {
+const sessionNodes = new Map(); // id -> { item, avatar, name, time, preview, badges }
+
+function createSessionNode(id) {
+  const item = el('button', 'chat-session-item jelly-list__item');
+  item.type = 'button';
+  item.dataset.sessionId = id;
+  item.setAttribute('role', 'radio');
+
+  const skin = el('span', 'jelly-list__skin');
+  const row = el('div', 'cb-session-row');
+  const avatar = el('div', 'cb-avatar');
+  const body = el('div', 'cb-session-body');
+  const top = el('div', 'cb-session-top');
+  const name = el('h3', 'cb-session-name');
+  const time = el('span', 'cb-session-time');
+  top.append(name, time);
+  const preview = el('p', 'cb-session-preview');
+  const badges = el('div', 'cb-session-badges');
+  body.append(top, preview, badges);
+  row.append(avatar, body);
+  skin.append(row);
+  item.append(skin);
+
+  item.addEventListener('click', (event) => {
+    void select(id, { animate: event.detail !== 0 });
+  });
+  item.addEventListener('keydown', (event) => {
+    let next = null;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = sessionJelly?.stepFrom(id, 1);
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = sessionJelly?.stepFrom(id, -1);
+    else if (event.key === 'Home') next = sessionJelly?.edge(true);
+    else if (event.key === 'End') next = sessionJelly?.edge(false);
+    else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      void select(id, { animate: false });
+      return;
+    }
+    if (!next) return;
+    event.preventDefault();
+    void select(next.key, { animate: false });
+    next.el.focus();
+  });
+
+  const refs = { item, avatar, name, time, preview, badges };
+  sessionNodes.set(id, refs);
+  return refs;
+}
+
+function renderList({ animate = false } = {}) {
   const list = $('[data-session-list]');
   const query = $('[data-session-search]').value.trim().toLocaleLowerCase('vi');
   const source = state.tab === 'lobby' ? state.lobby : state.mine;
   const items = source.filter((c) => c.status !== 'closed' && c.question.toLocaleLowerCase('vi').includes(query));
-  list.replaceChildren();
+  const keepIds = new Set(items.map((c) => c.id));
 
-  items.forEach((c) => {
+  for (const [id, refs] of sessionNodes.entries()) {
+    if (!keepIds.has(id)) {
+      refs.item.remove();
+      sessionNodes.delete(id);
+    }
+  }
+
+  const entries = [];
+  items.forEach((c, idx) => {
     const status = STATUS[c.status] || STATUS.closed;
     const isActive = c.id === state.activeId;
-    const item = el('div', `chat-session-item p-3.5 cursor-pointer${isActive ? ' is-active' : ''}`);
-    item.setAttribute('role', 'button');
-    item.tabIndex = 0;
-    item.setAttribute('aria-pressed', String(isActive));
+    const isCitizenParty = state.tab === 'lobby' || state.me.id === c.lawyer_id;
+    const refs = sessionNodes.get(c.id) || createSessionNode(c.id);
 
-    const row = el('div', 'flex items-start space-x-3');
-    const avatar = el('div', 'w-10 h-10 rounded-full bg-slate-200 text-slate-700 font-bold flex items-center justify-center border border-slate-300 text-xs shrink-0',
-      state.tab === 'lobby' || state.me.id === c.lawyer_id ? 'ND' : 'LS');
-    const body = el('div', 'flex-1 min-w-0');
-    const top = el('div', 'flex items-center justify-between');
-    top.append(el('h4', 'text-xs font-bold text-slate-900 truncate',
-      state.tab === 'lobby' ? 'Câu hỏi mới' : c.status === 'waiting' ? 'Chờ luật sư nhận' : otherPartyLabel(c)),
-    el('span', 'text-[10px] text-slate-500 font-medium', timeText(lastTime(c))));
-    const preview = c.last_message ? c.last_message.content : c.question;
-    const badges = el('div', 'mt-2 flex items-center gap-1.5');
-    badges.append(el('span', `text-xs px-3 py-1 rounded-full font-medium ${status.badge}`, status.label));
-    if (c.unread_count > 0) badges.append(el('span', 'text-xs px-2 py-1 rounded-full font-bold bg-red-600 text-white', String(c.unread_count)));
-    body.append(top, el('p', 'text-xs text-slate-600 truncate mt-1', preview), badges);
-    row.append(avatar, body);
-    item.append(row);
+    refs.item.classList.toggle('is-active', isActive);
+    refs.avatar.className = `cb-avatar ${isCitizenParty ? 'cb-avatar--citizen' : 'cb-avatar--lawyer'}`;
+    refs.avatar.textContent = isCitizenParty ? 'ND' : 'LS';
+    refs.name.textContent = state.tab === 'lobby'
+      ? 'Câu hỏi mới'
+      : c.status === 'waiting' ? 'Chờ luật sư nhận' : otherPartyLabel(c);
+    refs.time.textContent = timeText(lastTime(c));
+    refs.preview.textContent = c.last_message ? c.last_message.content : c.question;
 
-    const open = () => select(c.id);
-    item.addEventListener('click', open);
-    item.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        open();
-      }
-    });
-    list.append(item);
+    const badgeNodes = [el('span', status.badge, status.label)];
+    if (c.unread_count > 0) badgeNodes.push(el('span', 'cb-unread', String(c.unread_count)));
+    refs.badges.replaceChildren(...badgeNodes);
+
+    if (list.children[idx] !== refs.item) {
+      list.insertBefore(refs.item, list.children[idx] || null);
+    }
+    entries.push({ key: c.id, el: refs.item });
   });
+
+  sessionJelly?.sync(entries, state.activeId, { animate });
 
   $('[data-search-empty]').textContent = state.tab === 'lobby' ? 'Chưa có câu hỏi nào đang chờ.' : 'Chưa có phiên tư vấn nào.';
   $('[data-search-empty]').hidden = items.length > 0;
-  document.querySelectorAll('[data-tab]').forEach((tab) => {
-    const on = tab.dataset.tab === state.tab;
-    tab.classList.toggle('bg-red-600', on);
-    tab.classList.toggle('text-white', on);
-    tab.classList.toggle('bg-white', !on);
-    tab.classList.toggle('text-slate-700', !on);
-    tab.setAttribute('aria-selected', String(on));
-    tab.tabIndex = on ? 0 : -1;
-  });
+  lobbySegment?.setValue(state.tab, { animate: false });
 }
 
 function renderHeader() {
@@ -272,6 +381,7 @@ function renderHeader() {
   const title = $('[data-chat-title]');
   const sub = $('[data-chat-organization]');
   const badge = $('[data-chat-response]');
+  const roomIcon = $('[data-chat-icon]');
   const closeButton = $('[data-chat-close]');
   const accept = $('[data-chat-accept]');
   const composer = $('.chat-composer');
@@ -285,6 +395,9 @@ function renderHeader() {
       ? 'Chọn một yêu cầu đang chờ để nhận và trao đổi riêng với người hỏi.'
       : 'Câu hỏi chỉ hiển thị với bạn và luật sư nhận tư vấn.';
     badge.textContent = '';
+    badge.className = 'cb-pill';
+    badge.dataset.status = '';
+    if (roomIcon) roomIcon.textContent = state.me.role === 'lawyer' ? 'chat' : 'edit_note';
     composerMode = state.me.role === 'lawyer' ? 'off' : 'new';
   } else {
     const status = STATUS[c.status] || STATUS.closed;
@@ -293,6 +406,12 @@ function renderHeader() {
       : c.status === 'waiting' ? 'Đang chờ luật sư nhận' : otherPartyLabel(c);
     sub.textContent = c.question.length > 90 ? `${c.question.slice(0, 90)}…` : c.question;
     badge.textContent = status.label;
+    badge.className = status.badge;
+    badge.dataset.status = c.status;
+    if (roomIcon) {
+      roomIcon.textContent = c.status === 'waiting' ? 'hourglass_top'
+        : c.status === 'closed' ? 'check_circle' : 'headset_mic';
+    }
     composerMode = c.status === 'in_progress' ? 'send' : 'off';
   }
 
@@ -300,12 +419,17 @@ function renderHeader() {
   // Báo cáo bên kia: chỉ khi đã có luật sư nhận (đang tư vấn hoặc đã kết thúc); mỗi cuộc chỉ một báo cáo đang chờ.
   const reportButton = $('[data-chat-report]');
   const canReport = Boolean(c && c.lawyer_id && c.status !== 'waiting');
-  const reported = canReport && listReports().some((r) => r.consultation_id === c.id && r.reporter?.id === state.me.id && r.status === 'pending');
+  const reported = canReport && Boolean(state.reported?.has(c.id));
   reportButton.hidden = !canReport;
   reportButton.disabled = reported;
   reportButton.textContent = reported ? 'Đã báo cáo' : 'Báo cáo';
   const canAccept = c && c.status === 'waiting' && state.tab === 'lobby';
-  accept.hidden = !canAccept;
+  accept.hidden = !(canAccept || isAccepting);
+  if (canAccept && !isAccepting && acceptToggle) {
+    acceptToggle.setOn(false, { animate: false });
+    acceptToggle.setDisabled(false);
+    requestAnimationFrame(() => acceptToggle.measure());
+  }
   composer.hidden = canAccept || (!c && state.me.role === 'lawyer');
 
   textarea.disabled = composerMode === 'off';
@@ -321,36 +445,111 @@ function renderHeader() {
   $('[data-terms]').hidden = state.termsAccepted;
 }
 
+function renderWelcome(history) {
+  const isLawyer = state.me.role === 'lawyer';
+  const box = el('div', 'cb-welcome');
+  const badge = el('div', 'cb-welcome-icon');
+  badge.append(icon(isLawyer ? 'chat' : 'headset_mic'));
+  const heading = el('h4', '', isLawyer
+    ? 'Chọn câu hỏi trong danh sách để bắt đầu tư vấn'
+    : 'Đặt câu hỏi trực tuyến cho luật sư');
+  const desc = el('p', '', isLawyer
+    ? 'Mở tab "Hàng chờ" để xem câu hỏi mới từ người dân hoặc chọn phiên đang trao đổi ở cột bên trái.'
+    : 'Mô tả ngắn gọn vướng mắc về đất đai, hộ kinh doanh hoặc thủ tục hành chính ở ô bên dưới. Luật sư phù hợp sẽ tiếp nhận và phản hồi riêng với bạn.');
+  box.append(badge, heading, desc);
+
+  if (!isLawyer) {
+    const list = el('div', 'cb-suggest-list');
+    SUGGESTIONS.forEach((text) => {
+      const chip = el('button', 'cb-suggest-chip', text);
+      chip.type = 'button';
+      chip.addEventListener('click', () => {
+        const textarea = $('.chat-composer textarea');
+        if (!textarea || textarea.disabled) return;
+        textarea.value = text;
+        textarea.dispatchEvent(new Event('input'));
+        textarea.focus();
+      });
+      list.append(chip);
+    });
+    box.append(list);
+  }
+  history.append(box);
+}
+
+function renderWaitingCard(history) {
+  const card = el('div', 'cb-waiting-card');
+  const top = el('div', 'cb-waiting-top');
+  const badge = el('div', 'cb-waiting-badge');
+  badge.append(icon('hourglass_top'));
+  const textWrap = el('div', 'cb-waiting-text');
+  textWrap.append(
+    el('h4', '', 'Yêu cầu đang trong hàng chờ tiếp nhận'),
+    el('p', '', 'Hệ thống đã chuyển câu hỏi của bạn đến đội ngũ luật sư. Ngay khi có luật sư nhận tư vấn, bạn có thể nhắn tin trực tiếp tại đây và nhận thông báo qua biểu tượng chuông.')
+  );
+  top.append(badge, textWrap);
+
+  const steps = el('div', 'cb-steps');
+  const stepData = [
+    { state: 'done', label: 'Đã gửi câu hỏi', dot: '✓' },
+    { state: 'active', label: 'Chờ luật sư nhận', dot: '2' },
+    { state: 'idle', label: 'Trao đổi trực tiếp', dot: '3' }
+  ];
+  stepData.forEach((s) => {
+    const step = el('div', `cb-step${s.state === 'idle' ? '' : ` cb-step--${s.state}`}`);
+    step.append(el('span', 'cb-step-dot', s.dot), el('span', '', s.label));
+    steps.append(step);
+  });
+
+  card.append(top, steps);
+  history.append(card);
+}
+
 function renderMessages() {
   const history = $('.chat-history');
   history.replaceChildren();
   const c = active();
 
   const notice = (text) => {
-    const wrap = el('div', 'flex justify-center my-2');
-    wrap.append(el('div', 'bg-white border border-slate-200 text-[11px] text-slate-600 px-3 py-1.5 rounded-full', text));
-    history.append(wrap);
+    history.append(el('div', 'cb-notice', text));
   };
 
-  if (!c) return notice(state.me.role === 'lawyer'
-    ? 'Chọn câu hỏi mới hoặc cuộc tư vấn trong danh sách bên trái.'
-    : 'Chọn một cuộc tư vấn hoặc đặt câu hỏi mới.');
-  notice(`Câu hỏi: ${c.question}`);
-  if (c.status === 'waiting') notice('Yêu cầu đang trong hàng chờ. Khi có luật sư nhận, bạn sẽ nhắn tin được ngay.');
+  if (!c) {
+    renderWelcome(history);
+    return;
+  }
 
+  const questionCard = el('div', 'cb-question-card');
+  const qHead = el('div', 'cb-question-label');
+  qHead.append(el('span', '', 'Câu hỏi tư vấn'), el('span', 'cb-question-time', timeText(c.created_at)));
+  questionCard.append(qHead, el('p', 'cb-question-body', c.question));
+  history.append(questionCard);
+
+  if (c.status === 'waiting') renderWaitingCard(history);
+
+  const otherInitial = state.me.id === c.citizen_id ? 'LS' : 'ND';
   state.messages.forEach((m) => {
     const mine = m.sender_id === state.me.id;
-    const row = el('div', mine ? 'flex items-start justify-end space-x-2.5 max-w-[88%] ml-auto' : 'flex items-start space-x-2.5 max-w-[85%]');
-    const body = el('div', mine ? 'flex flex-col items-end' : '');
-    const meta = el('div', 'flex items-center space-x-2 mb-1');
-    const name = el('span', 'text-xs font-semibold text-slate-800', mine ? 'Bạn' : otherPartyLabel(c));
-    const time = el('span', 'text-[10px] text-slate-400', timeText(m.created_at));
+    const row = el('div', `cb-msg-row ${mine ? 'cb-msg-row--mine' : 'cb-msg-row--other'}`);
+    if (!mine) {
+      row.append(el('div', `cb-msg-avatar ${otherInitial === 'LS' ? 'cb-avatar--lawyer' : 'cb-avatar--citizen'}`, otherInitial));
+    }
+    const body = el('div', 'cb-msg-col');
+    const meta = el('div', 'cb-msg-meta');
+    const name = el('span', 'cb-msg-sender', mine ? 'Bạn' : otherPartyLabel(c));
+    const time = el('span', 'cb-msg-time', timeText(m.created_at));
     meta.append(...(mine ? [time, name] : [name, time]));
-    const bubble = el('div', mine
-      ? 'bg-red-600 text-white p-4 rounded-2xl rounded-tr-sm shadow-sm text-sm leading-relaxed max-w-full whitespace-pre-wrap break-words'
-      : 'bg-white p-4 rounded-2xl rounded-tl-sm border border-slate-200 shadow-sm text-sm leading-relaxed text-slate-800 whitespace-pre-wrap break-words',
-    m.content);
+    const bubble = el('div', `cb-bubble ${mine ? 'cb-bubble--mine' : 'cb-bubble--other'}${m._pending ? ' cb-bubble--pending' : ''}`, m.content);
     body.append(meta, bubble);
+    if (m._pending) {
+      body.append(el('span', 'cb-msg-status', 'Đang gửi…'));
+    }
+    if (!mine && m.id) {
+      const report = el('button', 'chat-msg-report', 'Báo cáo tin nhắn');
+      report.type = 'button';
+      report.addEventListener('click', () => reportMessage(m));
+      body.append(report);
+    }
     row.append(body);
     history.append(row);
   });
@@ -368,34 +567,120 @@ async function ensureTerms() {
   return true;
 }
 
+let isSubmitting = false;
+
 async function submitComposer() {
-  const textarea = $('.chat-composer textarea');
+  if (isSubmitting) return;
+  const composer = $('.chat-composer');
+  const textarea = composer.querySelector('textarea');
+  const submit = composer.querySelector('button[type="submit"]');
   const content = textarea.value.trim();
   if (!content) return;
-  const mode = $('.chat-composer').dataset.mode;
+  const mode = composer.dataset.mode;
 
   if (mode === 'new') {
     if (!state.termsAccepted) return showStatus('Vui lòng đồng ý điều khoản tư vấn trước khi gửi câu hỏi.');
-    const created = await api('/api/consultations', { method: 'POST', body: { question: content, source: 'lobby' } });
-    textarea.value = '';
-    state.mine = [created, ...state.mine];
-    state.tab = 'mine';
-    await select(created.id);
+    isSubmitting = true;
+    submit.disabled = true;
+    try {
+      const created = await api('/api/consultations', { method: 'POST', body: { question: content, source: 'lobby' } });
+      textarea.value = '';
+      textarea.style.height = '';
+      state.mine = [created, ...state.mine];
+      state.tab = 'mine';
+      await select(created.id);
+    } finally {
+      isSubmitting = false;
+      renderHeader();
+    }
   } else if (mode === 'send') {
-    const message = await api(`/api/consultations/${state.activeId}/messages`, { method: 'POST', body: { content } });
+    const targetId = state.activeId;
+    const c = active();
+    if (!targetId || !c) return;
+    isSubmitting = true;
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const prevLastMessage = c.last_message;
+    const prevUpdatedAt = c.updated_at;
+    const optimistic = {
+      id: tempId,
+      consultation_id: targetId,
+      sender_id: state.me.id,
+      content,
+      created_at: new Date().toISOString(),
+      _pending: true
+    };
+
     textarea.value = '';
-    if (addMessage(message)) renderMessages();
-    reloadSoon();
+    textarea.style.height = '';
+    state.messages.push(optimistic);
+    renderMessages();
+    syncConsultationPreview(c, optimistic);
+
+    try {
+      const message = await api(`/api/consultations/${targetId}/messages`, { method: 'POST', body: { content } });
+      if (state.activeId === targetId) {
+        const idx = state.messages.findIndex((m) => m.id === tempId);
+        if (idx !== -1) state.messages.splice(idx, 1);
+        addMessage(message);
+        renderMessages();
+      }
+      syncConsultationPreview(c, message);
+    } catch (error) {
+      if (state.activeId === targetId) {
+        const idx = state.messages.findIndex((m) => m.id === tempId);
+        if (idx !== -1) state.messages.splice(idx, 1);
+        renderMessages();
+        if (!textarea.value) {
+          textarea.value = content;
+          textarea.dispatchEvent(new Event('input'));
+        }
+      }
+      c.last_message = prevLastMessage;
+      c.updated_at = prevUpdatedAt;
+      state.mine.sort(byRecent);
+      renderList();
+      throw error;
+    } finally {
+      isSubmitting = false;
+    }
   }
 }
 
-async function acceptActive() {
-  if (!state.termsAccepted) return showStatus('Vui lòng đồng ý điều khoản tư vấn trước khi nhận câu hỏi.');
-  const c = await api(`/api/consultations/${state.activeId}/accept`, { method: 'POST' });
-  state.lobby = state.lobby.filter((item) => item.id !== c.id);
-  state.mine = [c, ...state.mine.filter((item) => item.id !== c.id)];
-  state.tab = 'mine';
-  await select(c.id);
+let acceptToggle = null;
+let sessionJelly = null;
+let lobbySegment = null;
+let isAccepting = false;
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+async function acceptActive({ pointer = true } = {}) {
+  if (isAccepting) return;
+  if (!state.termsAccepted) {
+    acceptToggle?.setOn(false, { animate: false });
+    return showStatus('Vui lòng đồng ý điều khoản tư vấn trước khi nhận câu hỏi.');
+  }
+  const targetId = state.activeId;
+  if (!targetId) return;
+  isAccepting = true;
+  acceptToggle?.setDisabled(true);
+  acceptToggle?.setOn(true, { animate: true, pointer });
+  const waitRing = new Promise((resolve) => setTimeout(resolve, reduceMotion() ? 0 : 350));
+  try {
+    const [c] = await Promise.all([
+      api(`/api/consultations/${targetId}/accept`, { method: 'POST' }),
+      waitRing
+    ]);
+    state.lobby = state.lobby.filter((item) => item.id !== c.id);
+    state.mine = [c, ...state.mine.filter((item) => item.id !== c.id)];
+    state.tab = 'mine';
+    isAccepting = false;
+    lobbySegment?.setValue('mine', { animate: true });
+    await select(c.id, { skipLoad: true });
+  } catch (error) {
+    isAccepting = false;
+    acceptToggle?.setDisabled(false);
+    acceptToggle?.setOn(false, { animate: true, pointer });
+    throw error;
+  }
 }
 
 async function closeActive() {
@@ -408,103 +693,148 @@ async function closeActive() {
 
 function bindEvents() {
   const composer = $('.chat-composer');
+  const textarea = composer.querySelector('textarea');
   composer.addEventListener('submit', (event) => {
     event.preventDefault();
     run(submitComposer);
   });
-  composer.querySelector('textarea').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
-      event.preventDefault();
-      composer.requestSubmit();
-    }
-  });
-  $('[data-session-search]').addEventListener('input', renderList);
-  $('[data-chat-new]').addEventListener('click', () => select(null));
-  $('[data-chat-close]').addEventListener('click', () => run(closeActive));
-  $('[data-chat-accept]').addEventListener('click', () => run(acceptActive));
-  $('[data-terms-accept]').addEventListener('click', () => run(ensureTerms));
-  bindReport();
-  document.querySelectorAll('[data-tab]').forEach((tab) => {
-    tab.addEventListener('click', async () => {
-      state.tab = tab.dataset.tab;
-      if (state.tab === 'lobby') await run(loadLobby);
-      select(null);
+  if (textarea) {
+    const autoGrow = () => {
+      textarea.style.height = 'auto';
+      textarea.style.height = Math.min(textarea.scrollHeight, 160) + 'px';
+    };
+    textarea.addEventListener('input', autoGrow);
+    textarea.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        composer.requestSubmit();
+      }
     });
+  }
+  $('[data-session-search]').addEventListener('input', () => renderList());
+  const newBtn = $('[data-chat-new]');
+  let newPopTimer = 0;
+  newBtn?.addEventListener('click', (event) => {
+    if (!reduceMotion()) {
+      clearTimeout(newPopTimer);
+      newBtn.classList.remove('is-popping');
+      void newBtn.offsetWidth;
+      newBtn.classList.add('is-popping');
+      newPopTimer = setTimeout(() => newBtn.classList.remove('is-popping'), 520);
+    }
+    void select(null, { animate: event.detail !== 0 });
+    requestAnimationFrame(() => {
+      if (textarea && !textarea.disabled) textarea.focus();
+    });
+  });
+  $('[data-chat-close]').addEventListener('click', () => run(closeActive));
+  sessionJelly = createJellyList($('[data-session-list]'), {
+    swell: 0.032,
+    barge: 5,
+    shrink: 0.018,
+    jelly: 1.15,
+    bounce: 0.34,
+    stagger: 26,
+    stiffness: 540
+  });
+  acceptToggle = createBellToggle($('[data-chat-accept]'), {
+    offLabel: 'Nhận tư vấn',
+    onLabel: 'Đã nhận tư vấn',
+    size: 'sm',
+    radius: 18,
+    clapper: true,
+    waves: true,
+    badge: false,
+    revealBounce: 0.12,
+    onToggle: ({ pointer }) => run(() => acceptActive({ pointer }))
+  });
+  $('[data-terms-accept]').addEventListener('click', () => run(ensureTerms));
+  $('[data-chat-report]').addEventListener('click', reportConsultation);
+  lobbySegment = createRubberSegment($('[data-lobby-tabs]'), {
+    items: [
+      { value: 'mine', label: 'Của tôi' },
+      { value: 'lobby', label: 'Hàng chờ' }
+    ],
+    defaultValue: state.tab,
+    size: 'md',
+    radius: 20,
+    inset: 4,
+    equalSlots: true,
+    stretch: 100,
+    squash: 3,
+    glide: 75,
+    draggable: true,
+    ariaLabel: 'Bộ lọc phiên tư vấn',
+    onChange: async (nextTab) => {
+      state.tab = nextTab;
+      if (state.tab === 'lobby') await run(loadLobby);
+      await select(null);
+    }
   });
 }
 
 // ---------------------------------------------------------------- Báo cáo người dùng trong cuộc tư vấn
-// shortcut: BE chưa có API report nên lưu qua report-store.js (máy chủ giả); có API thì gọi POST report của Consultation Service.
-function bindReport() {
-  const dialog = $('[data-report-dialog]');
-  const form = dialog.querySelector('form');
-  const error = $('#chat-report-error');
-  $('[data-report-reasons]').append(...choiceChips('reason', USER_REASONS));
+// Thiết kế report PHẦN 5.2: header phòng tư vấn "Báo cáo luật sư" / "Báo cáo người dùng" và "Báo cáo" từng tin nhắn,
+// gửi ticket nhóm CONSULTATION (CSL_*) có đối tượng là cuộc tư vấn / tin nhắn. Hộp báo cáo dùng chung ở report-ui.js.
+const shortText = (text, max) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
-  $('[data-chat-report]').addEventListener('click', () => {
-    const c = active();
-    if (!c) return;
-    form.reset();
-    error.hidden = true;
-    $('[data-report-title]').textContent = `Báo cáo ${otherPartyLabel(c).toLowerCase()}`;
-    $('[data-report-sub]').textContent = `Cuộc tư vấn: "${c.question.length > 80 ? `${c.question.slice(0, 80)}…` : c.question}". Quản trị viên sẽ xem xét, bạn nhận thông báo khi có kết quả.`;
-    dialog.showModal();
+async function loadReported() {
+  const data = await fetchMyReports({ status: 'pending,in_review', kind: 'ticket', page_size: 100 }).catch(() => null);
+  state.reported = new Set((data?.items || []).map((r) => r.target_id));
+  renderHeader();
+}
+
+function reportConsultation() {
+  const c = active();
+  if (!c) return;
+  openTicket({
+    category: 'CONSULTATION', target_type: 'consultation', target_id: c.id,
+    heading: `Báo cáo ${otherPartyLabel(c).toLowerCase()}`,
+    subtitle: `Cuộc tư vấn: "${shortText(c.question, 80)}". Quản trị viên sẽ xem xét, bạn nhận thông báo khi có kết quả.`,
+    onSent: () => { state.reported.add(c.id); renderHeader(); }
   });
+}
 
-  form.addEventListener('submit', (event) => {
-    if (event.submitter?.value !== 'send') return;
-    const reason = form.elements.reason.value;
-    error.hidden = Boolean(reason);
-    if (!reason) {
-      event.preventDefault();
-      form.querySelector('input[name="reason"]').focus();
-      return;
-    }
-    const c = active();
-    if (!c) return;
-    const question = c.question.length > 60 ? `${c.question.slice(0, 60)}…` : c.question;
-    addReport({
-      id: `r-${Date.now()}`,
-      type: 'user',
-      title: reason,
-      detail: $('#chat-report-detail').value.trim(),
-      target: `${otherPartyLabel(c)} trong cuộc tư vấn "${question}"`,
-      page: '',
-      consultation_id: c.id,
-      reported_user_id: state.me.id === c.citizen_id ? c.lawyer_id : c.citizen_id,
-      reporter: { id: state.me.id, name: displayName(state.me), role: state.me.role },
-      status: 'pending',
-      created_at: new Date().toISOString()
-    });
-    const notice = $('[data-chat-notice]');
-    notice.textContent = 'Đã gửi báo cáo tới quản trị viên. Bạn sẽ nhận thông báo khi có kết quả.';
-    notice.hidden = false;
-    setTimeout(() => { notice.hidden = true; }, 5000);
-    renderHeader();
+function reportMessage(message) {
+  openTicket({
+    category: 'CONSULTATION', target_type: 'consultation_message', target_id: message.id,
+    heading: 'Báo cáo tin nhắn',
+    subtitle: `Tin nhắn: "${shortText(message.content, 80)}"`
   });
 }
 
 export async function startChatbox() {
   state.me = await fetchCurrentUser();
+  if (!state.me) return;
   state.tab = state.me.role === 'lawyer' ? 'lobby' : 'mine';
   $('[data-lobby-tabs]').hidden = state.me.role !== 'lawyer';
   $('[data-chat-new]').hidden = state.me.role === 'lawyer';
   bindEvents();
+  lobbySegment?.setValue(state.tab, { animate: false });
+  if (state.me.role === 'lawyer') requestAnimationFrame(() => lobbySegment?.measure());
   renderList();
   renderHeader();
   renderMessages();
 
   await run(async () => {
-    const terms = await api('/api/consultations/terms');
+    const [terms] = await Promise.all([
+      api('/api/consultations/terms'),
+      loadMine(),
+      state.me.role === 'lawyer' ? loadLobby() : Promise.resolve()
+    ]);
     state.termsAccepted = terms.accepted;
     state.termsVersion = terms.version;
     renderHeader();
-    await loadMine();
-    await loadLobby();
     const firstConsultation = [...(state.tab === 'lobby' ? state.lobby : []), ...state.mine].find((c) => c.status !== 'closed');
     if (firstConsultation) await select(firstConsultation.id);
   });
 
-  openChannel('me', onMeEvent, reloadSoon);
-  if (state.me.role === 'lawyer') openChannel('lobby', onLobbyEvent, () => run(loadLobby));
+  loadReported();
+  // Lần mở WS đầu tiên: danh sách vừa được loadMine()/loadLobby() ở trên, chỉ reload khi kết nối lại.
+  let meOpened = false;
+  openChannel('me', onMeEvent, () => { if (meOpened) reloadSoon(); meOpened = true; });
+  if (state.me.role === 'lawyer') {
+    let lobbyOpened = false;
+    openChannel('lobby', onLobbyEvent, () => { if (lobbyOpened) run(loadLobby); lobbyOpened = true; });
+  }
 }

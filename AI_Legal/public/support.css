@@ -1,0 +1,73 @@
+/* Trung tâm hỗ trợ (/support). Khung trang dùng lớp Tailwind có sẵn như trang Tài khoản; ở đây là tab, thẻ, danh sách, hộp chi tiết. */
+.sp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sp-tabs { display: flex; gap: 6px; padding: 4px; width: max-content; max-width: 100%; border-radius: 12px; background: rgba(250,246,242,.14); border: 1px solid rgba(250,246,242,.25); }
+.sp-tab { min-height: 40px; padding: 8px 18px; border: 0; border-radius: 9px; background: transparent; color: #faf6f2; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.sp-tab[aria-selected="true"] { background: #faf6f2; color: #93000b; }
+.sp-tab:focus-visible { outline: 2px solid #fdba74; outline-offset: 2px; }
+.sp-panel[hidden], .sp-pager[hidden] { display: none; }
+.sp-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sp-option { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px; border: 1px solid #e9e1dd; border-radius: 14px; background: #faf6f2; box-shadow: 0 4px 18px rgba(65,0,2,.06); }
+.sp-option h2 { margin: 0; font-size: 18px; font-weight: 700; color: #1e1b19; }
+.sp-option p { margin: 0 0 6px; font-size: 14px; line-height: 1.7; color: #5b403d; }
+.sp-option .sp-button { margin-top: auto; }
+.sp-note { margin: 4px 0 0; font-size: 13px; color: #fbe3dc; }
+.sp-note a { color: #faf6f2; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.sp-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 18px; border: 1px solid #d9ccc3; border-radius: 999px; background: #f4ece7; color: #3d2f2b; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.sp-button:hover:not(:disabled) { background: #efe2dc; }
+.sp-button:disabled { opacity: .55; cursor: default; }
+.sp-button[hidden] { display: none; }
+.sp-button--primary { border-color: #93000b; background: #93000b; color: #faf6f2; }
+.sp-button--primary:hover:not(:disabled) { background: #750009; }
+.sp-button:focus-visible, .sp-row-button:focus-visible, .sp-filters button:focus-visible, .sp-icon-button:focus-visible { outline: 2px solid #b45309; outline-offset: 2px; }
+.sp-card { border: 1px solid #e9e1dd; border-radius: 14px; background: #faf6f2; overflow: hidden; }
+.sp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #e9e1dd; }
+.sp-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-filters button { min-height: 34px; padding: 5px 12px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #5b403d; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sp-filters button:hover { background: #f1e6e1; }
+.sp-filters button[aria-pressed="true"] { border-color: #d9b8ae; background: #f4e2db; color: #93000b; }
+.sp-select select { min-height: 36px; padding: 5px 10px; border: 1px solid #b9a399; border-radius: 8px; background: #f6efeb; color: #1e1b19; font: inherit; font-size: 13px; }
+.sp-status-text { margin: 0; padding: 0 18px; font-size: 14px; color: #5b403d; }
+.sp-status-text:not(:empty) { padding: 24px 18px; text-align: center; }
+.sp-list { list-style: none; margin: 0; padding: 0; }
+.sp-row { border-top: 1px solid #e9e1dd; }
+.sp-row:first-child { border-top: 0; }
+.sp-row-button { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 14px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sp-row-button:hover { background: #f4ece7; }
+.sp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 12px; }
+.sp-code { font-weight: 700; color: #5b403d; font-variant-numeric: tabular-nums; }
+.sp-kind { padding: 2px 8px; border-radius: 999px; background: #efe6e1; color: #5b403d; font-weight: 600; }
+.sp-pill { padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.sp-pill--pending { background: #fdf1d6; color: #7a4b00; }
+.sp-pill--in_review { background: #e6eef6; color: #2f557a; }
+.sp-pill--accepted { background: #e8efe9; color: #3f6b4c; }
+.sp-pill--resolved { background: #dcefe0; color: #1d4d2a; }
+.sp-pill--rejected { background: #fde4e1; color: #a1271b; }
+.sp-pill--cancelled { background: #ece7e5; color: #6b5a55; }
+.sp-row-title { font-size: 15px; color: #1e1b19; overflow-wrap: anywhere; }
+.sp-row-sub { font-size: 13px; color: #5b403d; }
+.sp-pager { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px; border-top: 1px solid #e9e1dd; font-size: 13px; color: #5b403d; }
+.sp-dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 16px; background: #faf6f2; color: #1e1b19; box-shadow: 0 28px 80px rgba(30,15,12,.35); }
+.sp-dialog::backdrop { background: rgba(30,20,18,.55); }
+.sp-dialog-card { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; }
+.sp-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sp-dialog-head h2 { margin: 8px 0 0; font-size: 19px; line-height: 1.4; overflow-wrap: anywhere; }
+.sp-icon-button { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 10px; background: transparent; color: #6b5a55; font-size: 22px; cursor: pointer; }
+.sp-icon-button:hover { background: #efe2dc; }
+.sp-detail { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 14px; margin: 0; padding: 14px 16px; border: 1px solid #e9e1dd; border-radius: 12px; background: #f6efeb; font-size: 14px; }
+.sp-detail dt { color: #6b5a55; }
+.sp-detail dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sp-attach-list { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.sp-attach-link { padding: 0; border: 0; background: none; color: #93000b; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.sp-attach-link:hover { color: #750009; }
+.sp-subhead { margin: 0; font-size: 14px; font-weight: 700; }
+.sp-history { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 0 0 18px; font-size: 13px; color: #5b403d; }
+.sp-history strong { color: #1e1b19; }
+.sp-history p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sp-error { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fde4e1; color: #ba1a1a; font-size: 13px; }
+.sp-error[hidden] { display: none; }
+.sp-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 720px) {
+  .sp-options { grid-template-columns: 1fr; }
+  .sp-detail { grid-template-columns: 1fr; }
+  .sp-dialog-card { padding: 18px; }
+}

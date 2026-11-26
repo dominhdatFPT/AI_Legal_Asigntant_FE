@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Công cuộc Đổi mới, 1986">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#39232d"/><stop offset="1" stop-color="#b46f45"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#sky)"/><circle cx="482" cy="89" r="43" fill="#edbd71" opacity=".78"/><path d="M0 269h640v91H0z" fill="#26171a"/>
+  <g fill="#392123" stroke="#dfad68" stroke-opacity=".55" stroke-width="3"><path d="M50 269V178h82v91z"/><path d="M145 269V133h69v136z"/><path d="M228 269V166h100v103z"/><path d="M344 269V115h79v154z"/><path d="M439 269V156h67v113z"/><path d="M520 269V189h72v80z"/></g>
+  <g fill="#f0c578" opacity=".7"><path d="M65 194h13v16H65zM99 194h13v16H99zM161 151h12v17h-12zM188 151h12v17h-12zM250 184h15v16h-15zM290 184h15v16h-15zM362 135h14v18h-14zM392 135h14v18h-14zM454 173h13v16h-13zM542 204h13v16h-13z"/></g>
+  <path d="M82 100c88 40 152 25 222 2s135-24 234 10" fill="none" stroke="#f0c476" stroke-width="4" stroke-dasharray="9 11" opacity=".65"/><path d="m516 94 25 18-28 9" fill="none" stroke="#f0c476" stroke-width="4"/>
+  <path d="M40 286h560" stroke="#d9a763" stroke-width="3" opacity=".42"/><g fill="#f3c977" opacity=".4"><circle cx="79" cy="65" r="2"/><circle cx="255" cy="78" r="2"/><circle cx="591" cy="57" r="2"/></g>
+</svg>

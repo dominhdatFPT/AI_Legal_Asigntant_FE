@@ -6,17 +6,11 @@
 export const PAGE_SIZE = 10;
 
 // Kiểu nút theo giao diện từng trang (class đã có sẵn trong CSS của trang).
-export const ADMIN_PAGER_CLASSES = {
+const ADMIN_PAGER_CLASSES = {
   nav: 'p-1.5 rounded-lg text-stone-600 hover:bg-stone-200 disabled:opacity-40',
   page: 'w-8 h-8 rounded-lg bg-white border border-stone-300 text-stone-800 hover:bg-amber-50 font-label-badge text-xs',
   active: 'w-8 h-8 rounded-lg bg-gradient-to-r from-red-700 to-red-600 text-white font-label-badge text-xs font-bold shadow-sm',
   gap: 'px-1 text-stone-400 text-xs'
-};
-export const FORM_PAGER_CLASSES = {
-  nav: 'p-1.5 rounded hover:bg-surface-container text-outline hover:text-on-surface disabled:opacity-40',
-  page: 'w-8 h-8 rounded hover:bg-surface-container text-on-surface font-medium flex items-center justify-center text-label-md',
-  active: 'w-8 h-8 rounded bg-primary text-on-primary font-bold flex items-center justify-center text-label-md shadow-xs',
-  gap: 'px-1 text-outline'
 };
 
 export const pageCount = (total, size = PAGE_SIZE) => Math.max(1, Math.ceil(total / size));

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Chiến thắng Điện Biên Phủ, 1954">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#343638"/><stop offset=".65" stop-color="#9a6845"/><stop offset="1" stop-color="#d4a362"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#sky)"/><circle cx="483" cy="87" r="35" fill="#e7bc73" opacity=".75"/><path d="m0 244 111-97 65 49 105-130 85 133 70-83 104 100 100-53v197H0z" fill="#352b27"/><path d="m0 278 132-74 94 56 110-80 106 83 91-70 107 60v107H0z" fill="#201a19"/>
+  <path d="M337 214V68" stroke="#dfc18a" stroke-width="6"/><path d="M341 74h91l-18 27 18 27h-91z" fill="#b71d28"/><path d="m386 80 5 13 14 1-11 9 3 14-11-8-12 8 3-14-11-9 14-1z" fill="#f0c64f"/>
+  <path d="M0 304c109-35 196-17 279 0s172 28 361-9" fill="none" stroke="#e6b96a" stroke-opacity=".45" stroke-width="4"/><g fill="#171414"><circle cx="274" cy="238" r="7"/><path d="M267 247h15l6 45h-28z"/><circle cx="308" cy="226" r="7"/><path d="M301 235h15l5 47h-25z"/><circle cx="366" cy="235" r="7"/><path d="M359 244h15l5 45h-25z"/></g>
+  <g fill="#f2c26c" opacity=".45"><circle cx="57" cy="65" r="2"/><circle cx="168" cy="102" r="2"/><circle cx="576" cy="49" r="2"/></g>
+</svg>

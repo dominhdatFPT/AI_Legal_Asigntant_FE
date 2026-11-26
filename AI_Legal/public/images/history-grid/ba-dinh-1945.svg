@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Quảng trường Ba Đình, 1945">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#462329"/><stop offset="1" stop-color="#c27a40"/></linearGradient><linearGradient id="ground" x2="0" y2="1"><stop stop-color="#633b2d"/><stop offset="1" stop-color="#241315"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#sky)"/><circle cx="492" cy="92" r="47" fill="#f0bd69" opacity=".75"/><path d="M0 220h640v140H0z" fill="url(#ground)"/><path d="M0 231h640M0 251h640" stroke="#dfaa63" stroke-opacity=".3" stroke-width="3"/>
+  <path d="M246 205v-74l73-38 74 38v74h-21v-62h-24v62h-22v-62h-24v62h-22v-62h-24v62z" fill="#2b1717" stroke="#e2b774" stroke-width="4"/><path d="M306 205v-47h28v47" fill="#b58a55"/>
+  <path d="M322 80V30" stroke="#e9c477" stroke-width="5"/><path d="M325 33h70l-14 22 14 21h-70z" fill="#b71924"/><path d="m360 39 4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z" fill="#f1c649"/>
+  <g fill="#1e1114" opacity=".9"><circle cx="98" cy="224" r="12"/><path d="M82 236h32l10 46H72z"/><circle cx="144" cy="218" r="10"/><path d="M130 229h28l8 44h-44z"/><circle cx="192" cy="226" r="11"/><path d="M178 237h28l9 45h-45z"/><circle cx="440" cy="222" r="12"/><path d="M425 234h31l10 47h-50z"/><circle cx="494" cy="225" r="10"/><path d="M481 236h27l8 44h-43z"/><circle cx="548" cy="218" r="11"/><path d="M534 230h28l9 48h-46z"/><circle cx="604" cy="229" r="10"/><path d="M591 240h26l8 40h-42z"/></g>
+  <g fill="#f0c56f" opacity=".4"><circle cx="30" cy="44" r="2"/><circle cx="76" cy="95" r="2"/><circle cx="563" cy="33" r="2"/><circle cx="589" cy="139" r="2"/></g>
+</svg>

@@ -4,19 +4,23 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kho biểu mẫu</title>
   <meta name="description" content="Tra cứu và xem mẫu đơn, hợp đồng theo lĩnh vực.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/contract-catalog.css">
+  <link rel="stylesheet" href="/motion-kit.css">
+  <link rel="stylesheet" href="/glide-select.css">
   <style id="auth-pending">body{visibility:hidden!important}</style>
 </head>
 <body class="app-page">
   <a class="skip-link" href="#main">Đến nội dung chính</a>
   <!-- user-header -->
   <!-- Nền ảnh mờ phủ đỏ sẫm giống trang Tổng quan hồ sơ / Tạo hồ sơ -->
-  <div class="app-backdrop" aria-hidden="true"><img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&amp;fit=crop&amp;w=1800&amp;q=80" alt="" fetchpriority="low"></div>
+  <div class="app-backdrop" aria-hidden="true"><img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&amp;fit=crop&amp;w=1200&amp;q=65" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
   <main class="shell" id="main">
     <div class="breadcrumb"><a href="/user-dashboard">Trang chủ</a><span aria-hidden="true">/</span><span>Kho mẫu đơn tham khảo</span></div>
     <div class="app-hero">
     <section class="page-heading">
-      <h1>Tìm mẫu đơn bạn cần</h1><p>Tra cứu và xem nội dung biểu mẫu theo từng lĩnh vực, thủ tục.</p>
+      <h1 class="mk-blur"><span style="--mk-i:0">Tìm</span> <span style="--mk-i:1">mẫu</span> <span style="--mk-i:2">đơn</span> <span style="--mk-i:3">bạn</span> <span style="--mk-i:4">cần</span></h1><p class="mk-blur" style="--mk-base:420ms"><span style="--mk-i:0">Tra</span> <span style="--mk-i:1">cứu</span> <span style="--mk-i:2">và</span> <span style="--mk-i:3">xem</span> <span style="--mk-i:4">nội</span> <span style="--mk-i:5">dung</span> <span style="--mk-i:6">biểu</span> <span style="--mk-i:7">mẫu</span> <span style="--mk-i:8">theo</span> <span style="--mk-i:9">từng</span> <span style="--mk-i:10">lĩnh</span> <span style="--mk-i:11">vực,</span> <span style="--mk-i:12">thủ</span> <span style="--mk-i:13">tục.</span></p>
     </section>
     <section class="filter-panel" aria-label="Bộ lọc mẫu đơn">
       <div class="select-grid">
@@ -29,11 +33,11 @@
       </div>
       <label class="search-label" for="catalog-search">Tìm kiếm mẫu đơn</label>
       <div class="search-box"><span class="search-icon" aria-hidden="true"></span>
-        <input type="search" id="catalog-search" placeholder="Nhập tên mẫu đơn cần tìm (gõ không dấu cũng được)…" autocomplete="off" disabled>
-        <kbd aria-hidden="true">Tìm kiếm</kbd>
+        <input type="search" id="catalog-search" placeholder="Nhập tên mẫu đơn (gõ không dấu cũng được)" autocomplete="off" disabled>
       </div>
     </section>
-    <p class="app-hero-note">Chọn một biểu mẫu để xem, rồi bấm Tạo hồ sơ để điền đơn. Vui lòng kiểm tra yêu cầu của cơ quan tiếp nhận trước khi nộp thực tế.</p>
+    <div id="catalog-ribbon" class="mk-ribbon" aria-hidden="true"></div>
+    <p class="app-hero-note">Kết quả cập nhật ngay khi bạn chọn hoặc gõ. Mở một mẫu để xem đầy đủ, rồi bấm Tạo hồ sơ để điền đơn.</p>
     </div>
     <section class="catalog-section app-card" aria-labelledby="results-title">
       <div class="results-heading"><div><h2 id="results-title">Danh sách biểu mẫu</h2><p id="catalog-count" aria-live="polite">Đang tải danh sách…</p></div>
@@ -43,17 +47,20 @@
       <div id="catalog-loading" class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
       <div id="catalog-results" class="catalog-grid"></div>
       <nav id="catalog-pagination" class="catalog-pagination" aria-label="Phân trang mẫu đơn" hidden>
-        <button type="button" id="catalog-prev" class="outline-button">← Trước</button><span id="catalog-page"></span><button type="button" id="catalog-next" class="outline-button">Sau →</button>
+        <button type="button" id="catalog-prev" class="outline-button">Trang trước</button><span id="catalog-page" aria-live="polite"></span><button type="button" id="catalog-next" class="outline-button">Trang sau</button>
       </nav>
-      <div id="catalog-empty" class="empty-state" hidden><div class="empty-symbol" aria-hidden="true">⌕</div><h3>Chưa tìm thấy mẫu phù hợp</h3><p>Thử từ khóa khác hoặc chọn tất cả lĩnh vực để xem các mẫu hiện có.</p></div>
-      <aside class="reference-note"><span class="info-mark" aria-hidden="true">i</span><p><strong>Lưu ý khi sử dụng</strong><br>Nội dung mẫu được cung cấp để xem và đối chiếu. Kiểm tra yêu cầu của cơ quan tiếp nhận trước khi sử dụng.</p></aside>
+      <div id="catalog-empty" class="empty-state" hidden><div class="empty-symbol"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Chưa tìm thấy mẫu phù hợp</h3><p>Thử từ khóa khác hoặc chọn tất cả lĩnh vực để xem các mẫu hiện có.</p></div>
+      <aside class="reference-note"><svg class="info-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><p><strong>Lưu ý khi sử dụng</strong><br>Nội dung mẫu được cung cấp để xem và đối chiếu. Kiểm tra yêu cầu của cơ quan tiếp nhận trước khi sử dụng.</p></aside>
     </section>
   </main>
   <!-- user-footer -->
   <script type="module">
     import { protectPage } from '/auth-api.js';
-    await protectPage(['citizen', 'lawyer']);
-    await import('/contract-catalog.js');
+    await Promise.all([
+      protectPage(['citizen', 'lawyer']),
+      import('/contract-catalog.js')
+    ]);
   </script>
+  <script type="module" src="/ai-chat-launcher.js"></script>
 </body>
 </html>

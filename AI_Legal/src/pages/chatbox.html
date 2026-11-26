@@ -1,164 +1,135 @@
-<!DOCTYPE html><html lang="vi"><head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1" name="viewport">
-<meta name="theme-color" content="#93000b">
-<title>Tư vấn trực tuyến - Cổng Dịch vụ công Quốc gia</title>
-<!-- Font Awesome Icons -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/tailwind-user.css">
-<link rel="stylesheet" href="/report.css">
-<style id="auth-pending">body{visibility:hidden!important}</style>
-<!-- Custom Styles for Scrollbars and Chat Layout -->
-<style data-purpose="chat-scroll-and-layout">
-    /* Custom refined scrollbars */
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: #faf2ee;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #d7c6c1;
-      border-radius: 4px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #8f6f6c;
-    }
-    .chat-layout { min-height: calc(100vh - 15rem); }
-    .chat-panel { min-height: 38rem; }
-    .chat-sessions { min-height: 0; }
-    .chat-history { min-height: 0; }
-    .chat-session-list { min-height: 0; flex: 1 1 0%; overflow-y: auto; overscroll-behavior: contain; }
-    .chat-session-item { border-left: 4px solid transparent; transition: background-color 140ms ease, border-color 140ms ease; }
-    .chat-session-item:hover, .chat-session-item[aria-pressed="true"] { background-color: #fef2f2; }
-    .chat-session-list > .chat-session-item.is-active,
-    .chat-session-list > .chat-session-item[aria-pressed="true"] { border-left-color: #dc2626; }
-    .chat-session-list > .chat-session-item.is-active h4,
-    .chat-session-list > .chat-session-item[aria-pressed="true"] h4 { color: #b91c1c; }
-    .chat-session-item:focus-visible { outline: 2px solid #93000b; outline-offset: -2px; }
-    .chat-history .text-xs { font-size: .9375rem; line-height: 1.55; }
-    .chat-history [class~="text-[11px]"] { font-size: .8125rem; }
-    .chat-history [class~="text-[10px]"] { font-size: .75rem; }
-    .chat-session-item .text-xs { font-size: .8125rem; }
-    .chat-session-item [class~="text-[11px]"] { font-size: .75rem; }
-    .chat-prompt, .chat-composer textarea { font-size: .875rem; }
-    @media (min-width: 1280px) {
-      .chat-layout { height: calc(100vh - 14rem); min-height: 38rem; }
-      .chat-panel { min-height: 0; }
-    }
-    @media (max-width: 1279px) {
-      .chat-sessions { max-height: 17rem; }
-    }
-    @media (max-width: 639px) {
-      .chat-layout { min-height: 0; }
-      .chat-sessions { max-height: 17rem; }
-      .chat-panel { min-height: 34rem; }
-      .chat-history { padding: .875rem; }
-    }
-    .chat-session-list { scrollbar-gutter: stable; }
-    .chat-session-item:hover, .chat-session-item[aria-pressed="true"] { background-color: #fff7f5; }
-    .chat-session-item[aria-pressed="true"] { border-color: #b91c1c; }
-    .chat-session-item:focus-visible, [data-tab]:focus-visible { outline: 2px solid #93000b; outline-offset: -2px; }
-    .chat-history { scrollbar-gutter: stable; }
-    [data-chat-feedback][hidden], [data-terms][hidden], [data-lobby-tabs][hidden], [data-chat-accept][hidden], [data-chat-close][hidden], [data-chat-new][hidden] { display: none !important; }
-    @media (max-width: 1279px) {
-      .chat-layout { height: auto; min-height: 0; }
-      .chat-panel { min-height: 34rem; }
-      .chat-session-list { max-height: 20rem; }
-    }
-  </style>
-</head>
-<body class="bg-slate-50 text-on-surface font-body-md min-h-screen flex flex-col antialiased">
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><meta name="theme-color" content="#93000b"/><title>Hỗ trợ trực tuyến - AI Legal Assistant</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><!-- Material Symbols: chỉ tải các icon có trong icon_names (~26 KB thay vì ~4 MB). Dùng icon mới thì thêm tên vào icon_names (giữ thứ tự a→z) ở MỌI trang, nếu không icon sẽ hiện thành chữ. --><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&amp;icon_names=account_balance,account_balance_wallet,add_business,add_circle,add_location_alt,admin_panel_settings,apartment,arrow_back,arrow_forward,assignment_late,assured_workload,auto_awesome,auto_fix_high,backspace,badge,calendar_clock,calendar_month,calendar_today,call,chat,check,check_circle,chevron_left,chevron_right,child_friendly,close,cloud_done,cloud_off,content_cut,credit_card,delete,delete_forever,description,directions_car,diversity_3,document_scanner,domain,download,download_done,edit,edit_document,edit_note,error,event_available,event_busy,event_repeat,expand_more,face,fact_check,favorite,flag,folder_open,folder_shared,folder_special,grid_view,group,headset_mic,help,history_edu,home,home_pin,hourglass_top,id_card,info,landscape,location_on,lock,login,logout,mail,manage_accounts,map,memory,notification_important,notifications,notifications_active,password,pause,payments,pending_actions,person,person_add,person_search,phone_iphone,photo_camera_front,print,priority_high,qr_code_2,real_estate_agent,receipt_long,restart_alt,save,schedule,search,security,send,shield_locked,shield_with_heart,star,stars,store,storefront,sync,task_alt,timelapse,track_changes,travel_explore,trending_up,upload_file,verified,verified_user,visibility,visibility_off,warning&amp;display=block" rel="stylesheet">
+<style>@layer base{html,body{margin:0;padding:0;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}</style><link rel="stylesheet" href="/tailwind-user.css"><style id="auth-pending">body{visibility:hidden!important}</style>
+  <link rel="stylesheet" href="/user-page-theme.css">
+  <link rel="stylesheet" href="/bell-toggle.css">
+  <link rel="stylesheet" href="/jelly-list.css">
+  <link rel="stylesheet" href="/rubber-segment.css">
+  <link rel="stylesheet" href="/chatbox.css">
+</head><body class="user-photo-theme cb-fixed-page bg-background font-body-md text-body-md text-on-surface antialiased">
 <a class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-surface-container-lowest focus:px-4 focus:py-2 focus:text-primary focus:shadow-md" href="#chat-main">Đến nội dung tư vấn</a>
+<div class="hero-carousel" role="group" aria-label="Ảnh minh họa lĩnh vực đất đai và kinh doanh">
+  <img class="hero-slide is-active" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&amp;fit=crop&amp;w=1200&amp;q=70" alt="Toàn cảnh cánh đồng và khu đất nông nghiệp" fetchpriority="high" decoding="async" data-carousel-slide>
+  <img class="hero-slide" data-src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&amp;fit=crop&amp;w=1200&amp;q=70" alt="Các tòa nhà văn phòng hiện đại, đại diện cho hoạt động kinh doanh" loading="lazy" decoding="async" data-carousel-slide>
+  <img class="hero-slide" data-src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&amp;fit=crop&amp;w=1200&amp;q=70" alt="Tài liệu và giấy tờ trên bàn làm việc" loading="lazy" decoding="async" data-carousel-slide>
+</div>
+<div class="hero-carousel-shade" aria-hidden="true"></div>
+<div class="hero-carousel-controls" aria-label="Điều khiển ảnh nền">
+  <button type="button" data-carousel-prev aria-label="Ảnh trước" title="Ảnh trước"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+  <div class="hero-carousel-dots" aria-label="Chọn ảnh">
+    <button type="button" data-carousel-to="0" aria-label="Ảnh 1: Đất đai" aria-pressed="true"></button>
+    <button type="button" data-carousel-to="1" aria-label="Ảnh 2: Kinh doanh" aria-pressed="false"></button>
+    <button type="button" data-carousel-to="2" aria-label="Ảnh 3: Hồ sơ pháp lý" aria-pressed="false"></button>
+  </div>
+  <button type="button" data-carousel-next aria-label="Ảnh tiếp theo" title="Ảnh tiếp theo"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+</div>
 <!-- user-header -->
+<main id="chat-main" class="cb-main">
+  <div class="cb-shell">
+    <div class="cb-topbar">
+      <nav aria-label="Đường dẫn" class="cb-breadcrumb">
+        <a href="/user-dashboard">Tổng quan hồ sơ</a>
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        <span class="cb-breadcrumb-current" aria-current="page">Hỗ trợ trực tuyến</span>
+      </nav>
+      <a class="cb-support-link" href="/support">
+        <span class="material-symbols-outlined" aria-hidden="true">help</span>
+        <span>Trung tâm hỗ trợ</span>
+      </a>
+    </div>
 
+    <div class="chat-layout">
+      <!-- Cột trái: danh sách phiên tư vấn -->
+      <aside class="chat-sessions" aria-label="Danh sách phiên tư vấn">
+        <div class="cb-side-head">
+          <div class="cb-side-top">
+            <h2 class="cb-side-title"><span class="material-symbols-outlined" aria-hidden="true">chat</span><span>Phiên tư vấn của bạn</span></h2>
+            <button class="cb-btn-primary cb-btn-new" data-chat-new type="button"><span class="material-symbols-outlined" aria-hidden="true">add_circle</span><span>Câu hỏi mới</span></button>
+          </div>
+          <div class="rubber-segment rubber-segment--chat-tabs" data-lobby-tabs hidden></div>
+        </div>
 
-<!-- END: SubBannerAndBreadcrumb -->
-<!-- BEGIN: MainContentArea -->
-<main id="chat-main" class="flex-1 max-w-[1680px] w-full mx-auto p-3 lg:p-5">
-<div class="chat-layout grid grid-cols-1 lg:grid-cols-12 gap-4">
-<!-- Cột trái: danh sách phiên tư vấn -->
-<aside class="chat-sessions lg:col-span-3 xl:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden">
-<div class="p-3.5 border-b border-outline-variant bg-surface-container-low">
-<div class="flex items-center justify-between mb-3">
-<h3 class="font-bold text-sm text-slate-800 flex items-center"><i class="fa-solid fa-list-check text-red-600 mr-2"></i>Phiên tư vấn của bạn</h3>
-<button class="text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-full px-3 py-1.5" data-chat-new type="button"><i class="fa-solid fa-plus mr-1"></i>Câu hỏi mới</button>
-</div>
-<div class="flex gap-1.5 text-xs font-semibold" data-lobby-tabs hidden>
-<button class="px-3 py-1.5 rounded-full border border-slate-200 bg-red-600 text-white" data-tab="mine" type="button">Của tôi</button>
-<button class="px-3 py-1.5 rounded-full border border-slate-200" data-tab="lobby" type="button">Hàng chờ</button>
-</div>
-</div>
-<div class="p-3 border-b border-slate-100">
-<div class="relative">
-<i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-<input aria-label="Tìm kiếm phiên tư vấn" class="w-full text-sm pl-9 pr-4 py-2.5 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-red-400 bg-slate-50" data-session-search placeholder="Tìm kiếm..." type="search">
-</div>
-</div>
-<div class="chat-session-list custom-scrollbar divide-y divide-slate-100" data-session-list></div>
-<p class="px-3 py-5 text-center text-xs text-slate-500" data-search-empty hidden></p>
-</aside>
-<!-- Cột phải: khung chat -->
-<section class="chat-panel lg:col-span-9 xl:col-span-9 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden">
-<div class="p-3.5 border-b border-slate-200 bg-white flex items-center justify-between shadow-xs">
-<div>
-<div class="flex items-center space-x-2">
-<h3 class="font-bold text-slate-900 text-sm" data-chat-title></h3>
-<span class="bg-amber-100 text-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded border border-amber-300" data-chat-response></span>
-</div>
-<p class="text-xs text-slate-600 mt-0.5" data-chat-organization></p>
-</div>
-<div class="flex items-center gap-2">
-<button class="text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-full px-4 py-2" data-chat-accept type="button" hidden>Nhận tư vấn</button>
-<button class="text-xs font-semibold text-red-700 border border-red-200 hover:bg-red-50 rounded-full px-4 py-2" data-chat-close type="button" hidden>Kết thúc tư vấn</button>
-<button class="chat-report-button" data-chat-report type="button" hidden>Báo cáo</button>
-</div>
-</div>
-<div class="chat-history flex-1 p-4 overflow-y-auto bg-surface-container-low space-y-4 custom-scrollbar"></div>
-<div class="p-3 bg-white border-t border-slate-200">
-<div class="mb-2 flex items-center justify-between gap-3 bg-amber-50 py-2 text-xs text-amber-900" data-terms hidden>
-<span><strong>Điều khoản tư vấn trực tuyến:</strong> nội dung trao đổi chỉ mang tính tham khảo, không thay thế hợp đồng dịch vụ pháp lý; bạn đồng ý để luật sư xem câu hỏi và hồ sơ liên quan nhằm tư vấn. Cần đồng ý trước khi gửi hoặc nhận câu hỏi.</span>
-<button class="shrink-0 rounded-full bg-red-600 hover:bg-red-700 px-4 py-2 font-semibold text-white" data-terms-accept type="button">Đồng ý điều khoản</button>
-</div>
-<p class="mb-2 text-xs text-red-700" data-chat-feedback role="alert" hidden></p>
-<p class="chat-report-notice" data-chat-notice role="status" hidden></p>
-<form class="chat-composer flex items-center space-x-2">
-<textarea aria-label="Nội dung tin nhắn" class="flex-1 text-sm border border-slate-200 rounded-2xl p-4 focus:ring-2 focus:ring-red-100 focus:border-red-400 outline-none resize-none bg-slate-50 disabled:opacity-60" maxlength="5000" rows="2"></textarea>
-<button aria-label="Gửi tin nhắn" class="h-[52px] px-5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-sm rounded-xl flex flex-col items-center justify-center transition-colors shadow-lg shadow-red-600/30 shrink-0" type="submit">
-<i class="fa-solid fa-paper-plane mb-1"></i><span>Gửi tin</span>
-</button>
-</form>
-</div>
-</section>
-</div>
+        <div class="cb-search-wrap">
+          <div class="cb-search-box">
+            <span class="material-symbols-outlined cb-search-icon" aria-hidden="true">search</span>
+            <input aria-label="Tìm kiếm phiên tư vấn" class="cb-search-input" data-session-search placeholder="Tìm theo nội dung câu hỏi..." type="search">
+          </div>
+        </div>
+
+        <div class="chat-session-list jelly-list custom-scrollbar" data-session-list role="radiogroup" aria-label="Danh sách phiên tư vấn"></div>
+        <p class="cb-empty-list" data-search-empty hidden></p>
+      </aside>
+
+      <!-- Cột phải: khung chat -->
+      <section class="chat-panel" aria-label="Nội dung cuộc tư vấn">
+        <header class="cb-panel-head">
+          <div class="cb-panel-head-info">
+            <div class="cb-room-icon" aria-hidden="true"><span class="material-symbols-outlined" data-chat-icon>headset_mic</span></div>
+            <div class="cb-panel-titles">
+              <div class="cb-panel-title-row">
+                <h1 class="cb-panel-title" data-chat-title></h1>
+                <span class="cb-pill" data-chat-response></span>
+              </div>
+              <p class="cb-panel-sub" data-chat-organization></p>
+            </div>
+          </div>
+          <div class="cb-panel-actions">
+            <span class="bell-toggle bell-toggle--align-right bell-toggle--accept" data-chat-accept hidden></span>
+            <button class="cb-btn-outline" data-chat-close type="button" hidden><span class="material-symbols-outlined" aria-hidden="true">close</span><span>Kết thúc tư vấn</span></button>
+            <button class="chat-report-button" data-chat-report type="button" hidden>Báo cáo</button>
+            <button class="cb-zoom-btn" data-chat-zoom type="button" aria-label="Phóng to x2 (khung chat và chữ to gấp đôi)" title="Phóng to x2 (khung chat và chữ to gấp đôi)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="chat-history custom-scrollbar"></div>
+
+        <div class="cb-composer-wrap">
+          <div class="cb-terms" data-terms hidden>
+            <span><strong>Điều khoản tư vấn trực tuyến:</strong> nội dung trao đổi chỉ mang tính tham khảo, không thay thế hợp đồng dịch vụ pháp lý; bạn đồng ý để luật sư xem câu hỏi và hồ sơ liên quan nhằm tư vấn. Cần đồng ý trước khi gửi hoặc nhận câu hỏi.</span>
+            <button class="cb-btn-primary shrink-0" data-terms-accept type="button">Đồng ý điều khoản</button>
+          </div>
+          <p class="cb-feedback" data-chat-feedback role="alert" hidden></p>
+          <form class="chat-composer">
+            <textarea aria-label="Nội dung tin nhắn" class="cb-textarea" maxlength="5000" rows="2"></textarea>
+            <button aria-label="Gửi tin nhắn" class="cb-send-btn" type="submit">
+              <span class="material-symbols-outlined" aria-hidden="true">send</span><span>Gửi tin</span>
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>
-<!-- Báo cáo bên kia của cuộc tư vấn (luật sư báo cáo người dân và ngược lại); xử lý trong chatbox.js -->
-<dialog class="report-dialog" data-report-dialog aria-labelledby="chat-report-title">
-<form method="dialog" novalidate>
-<div>
-<h2 id="chat-report-title" data-report-title>Báo cáo</h2>
-<p class="report-dialog-sub" data-report-sub></p>
-</div>
-<fieldset class="report-field" aria-describedby="chat-report-error">
-<legend>Lý do <span aria-hidden="true">*</span></legend>
-<div class="report-chips" data-report-reasons></div>
-<p class="report-error" id="chat-report-error" hidden>Vui lòng chọn lý do báo cáo.</p>
-</fieldset>
-<div class="report-field">
-<label for="chat-report-detail">Mô tả chi tiết <span class="report-optional">(không bắt buộc)</span></label>
-<textarea id="chat-report-detail" rows="4" maxlength="1000" placeholder="Ghi thêm chuyện gì đã xảy ra nếu cần"></textarea>
-</div>
-<div class="report-dialog-actions">
-<button class="report-dialog-cancel" type="submit" value="cancel">Hủy</button>
-<button class="report-dialog-submit" type="submit" value="send">Gửi báo cáo</button>
-</div>
-</form>
-</dialog>
 <script type="module">
   import { protectPage } from '/auth-api.js';
   import { startChatbox } from '/chatbox.js';
   await protectPage(['citizen', 'lawyer']);
   await startChatbox();
+
+  const zoomBtn = document.querySelector('[data-chat-zoom]');
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', () => {
+      const panel = document.querySelector('.chat-panel');
+      if (!panel) return;
+      const isZoomed = panel.classList.toggle('is-zoomed-2x');
+      zoomBtn.classList.toggle('is-active', isZoomed);
+      const path = zoomBtn.querySelector('path');
+      if (path) {
+        path.setAttribute('d', isZoomed
+          ? 'M8 4h11a1 1 0 0 1 1 1v11M4 8h11a1 1 0 0 1 1 1v11H4z'
+          : 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z'
+        );
+      }
+      zoomBtn.title = isZoomed ? 'Thu nhỏ về kích thước chuẩn' : 'Phóng to x2 (khung chat và chữ to gấp đôi)';
+      zoomBtn.setAttribute('aria-label', isZoomed ? 'Thu nhỏ về kích thước chuẩn' : 'Phóng to x2');
+    });
+  }
 </script>
+<script type="module" src="/ai-chat-launcher.js"></script>
+<script src="/user-page-theme.js" defer></script>
 </body></html>

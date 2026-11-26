@@ -7,10 +7,12 @@
   <title>Tổng quan quản trị | Hồ sơ đất &amp; HKD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300..600,0..1,0&icon_names=add_business,add_location_alt,assignment_late,badge,calendar_month,chat,chevron_left,chevron_right,domain,document_scanner,expand_more,folder_open,grid_view,group,landscape,logout,map,person,print,schedule,search,star,storefront,travel_explore,verified&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&icon_names=account_balance,account_balance_wallet,add_business,add_circle,add_location_alt,admin_panel_settings,apartment,arrow_back,arrow_forward,assignment_late,assured_workload,auto_awesome,auto_fix_high,backspace,badge,calendar_clock,calendar_month,calendar_today,call,chat,check,check_circle,chevron_left,chevron_right,child_friendly,close,cloud_done,cloud_off,content_cut,credit_card,delete,delete_forever,description,directions_car,diversity_3,document_scanner,domain,download,download_done,edit,edit_document,edit_note,error,event_available,event_busy,event_repeat,expand_more,face,fact_check,favorite,flag,folder_open,folder_shared,folder_special,grid_view,group,headset_mic,help,history_edu,home,home_pin,hourglass_top,id_card,info,landscape,location_on,lock,login,logout,mail,manage_accounts,map,memory,notification_important,notifications,notifications_active,password,pause,payments,pending_actions,person,person_add,person_search,phone_iphone,photo_camera_front,print,priority_high,qr_code_2,real_estate_agent,receipt_long,restart_alt,save,schedule,search,security,send,shield_locked,shield_with_heart,star,stars,store,storefront,sync,task_alt,timelapse,track_changes,travel_explore,trending_up,upload_file,verified,verified_user,visibility,visibility_off,warning&display=block" rel="stylesheet">
   <link rel="stylesheet" href="/tailwind-admin.css">
-  <link rel="stylesheet" href="/admin-ai-chat.css">
   <link rel="stylesheet" href="/admin-dashboard.css">
+  <!-- Chỉ style widget "Báo cáo chờ xử lý" (dưới màn hình đầu): tải không chặn render -->
+  <link rel="stylesheet" href="/admin-support.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/admin-support.css"></noscript>
 </head>
 <body class="admin-dashboard">
   <!-- admin-sidebar -->
@@ -26,19 +28,6 @@
               <div class="admin-overview__intro">
                 <h1 id="admin-welcome-title">Xin chào, <span data-user-field="name">Người dùng</span></h1>
               </div>
-            </div>
-            <div class="admin-search admin-search--canvas" role="search">
-              <label class="sr-only" for="searchTypeFilter">Lĩnh vực hồ sơ</label>
-              <div class="admin-search__select-wrap">
-                <select id="searchTypeFilter" aria-label="Lọc theo lĩnh vực hồ sơ"><option value="all">Tất cả hồ sơ</option><option value="land">Hồ sơ đất đai</option><option value="business">Hộ kinh doanh</option><option value="owner">Chủ sở hữu / CCCD</option></select>
-                <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
-              </div>
-              <label class="admin-search__input-wrap" for="globalSearchInput">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                <input id="globalSearchInput" type="search" autocomplete="off" aria-label="Tìm hồ sơ theo mã, CCCD, tên hoặc thửa đất" placeholder="Tìm mã hồ sơ, CCCD, tên người nộp hoặc địa chỉ...">
-                <kbd><span>Ctrl</span><span>+</span><span>K</span></kbd>
-              </label>
-              <button id="admin-search-btn" type="button" class="admin-search__submit"><span class="material-symbols-outlined" aria-hidden="true">travel_explore</span>Tra cứu</button>
             </div>
           </section>
           <section class="admin-card admin-orchard" aria-labelledby="admin-orchard-title">
@@ -78,10 +67,83 @@
             <div><h2 id="admin-insights-title">Insight tổng quan</h2></div>
           </div>
           <div class="admin-insight-grid">
-            <article class="admin-card admin-insight admin-insight--risk"><div class="admin-insight__head"><h3>Hồ sơ chờ giải quyết</h3><strong data-admin-stat="in_progress">—</strong></div><div class="admin-insight__metrics"><div><span>Đã nộp</span><strong data-admin-stat="submitted">—</strong></div><div><span>Đang thẩm định</span><strong data-admin-stat="processing">—</strong></div></div></article>
-            <article class="admin-card admin-insight admin-insight--pipeline"><div class="admin-insight__head"><h3>Khối lượng hồ sơ</h3><span class="admin-insight__tag">Trực tuyến</span></div><div class="admin-insight__metrics"><div><span>Tổng</span><strong data-admin-stat="total">—</strong></div><div><span>Đất đai</span><strong data-admin-stat="land">—</strong></div><div><span>Hộ kinh doanh</span><strong data-admin-stat="business">—</strong></div></div></article>
-            <article class="admin-card admin-insight admin-insight--pulse"><div class="admin-insight__head"><h3>Nhịp hoàn tất</h3><span class="admin-insight__tag">Trực tuyến</span></div><div class="admin-insight__metrics"><div><span>Đã hoàn tất</span><strong data-admin-stat="completed">—</strong></div><div><span>Tỉ lệ hoàn tất</span><strong data-orchard-stat="completed">—</strong></div></div></article>
+            <article class="admin-card admin-insight admin-insight--people">
+              <div class="admin-insight__head"><h3>Lượng người dùng</h3><span class="admin-insight__tag"></span></div>
+              <div class="admin-pie-chart" id="admin-users-chart">
+                <div class="admin-pie-chart__visual" role="img" aria-label="Phân bổ người dùng theo vai trò và hồ sơ CCCD" data-pie-chart></div>
+                <div class="admin-pie-chart__details">
+                  <div class="admin-pie-chart__total"><span>Người dùng, không gồm quản trị viên</span><strong data-pie-total>—</strong></div>
+                  <div class="admin-pie-chart__legend" role="list" aria-label="Nhóm người dùng">
+                    <div class="admin-pie-chart__item admin-pie-chart__item--citizen-verified" data-chart-item="citizenVerified" role="listitem"><span class="admin-pie-chart__swatch"></span><span class="admin-pie-chart__label">Công dân đã khai CCCD</span><strong data-chart-value>—</strong></div>
+                    <div class="admin-pie-chart__item admin-pie-chart__item--lawyers" data-chart-item="lawyers" role="listitem"><span class="admin-pie-chart__swatch"></span><span class="admin-pie-chart__label">Luật sư</span><strong data-chart-value>—</strong></div>
+                    <div class="admin-pie-chart__item admin-pie-chart__item--pending" data-chart-item="pending" role="listitem"><span class="admin-pie-chart__swatch"></span><span class="admin-pie-chart__label">Công dân chờ CCCD</span><strong data-chart-value>—</strong></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="admin-card admin-insight admin-insight--pipeline">
+              <div class="admin-insight__head"><h3>Khối lượng hồ sơ</h3><span class="admin-insight__tag"></span></div>
+              <div class="admin-pie-chart" id="admin-volume-chart">
+                <div class="admin-pie-chart__visual" role="img" aria-label="Tỉ lệ hồ sơ đất đai và hộ kinh doanh" data-pie-chart></div>
+                <div class="admin-pie-chart__legend" role="list" aria-label="Lĩnh vực hồ sơ">
+                  <div class="admin-pie-chart__item admin-pie-chart__item--land" data-chart-item="land" role="listitem"><span class="admin-pie-chart__swatch"></span><span class="admin-pie-chart__label">Đất đai</span><strong data-chart-value>—</strong></div>
+                  <div class="admin-pie-chart__item admin-pie-chart__item--business" data-chart-item="business" role="listitem"><span class="admin-pie-chart__swatch"></span><span class="admin-pie-chart__label">Hộ kinh doanh</span><strong data-chart-value>—</strong></div>
+                </div>
+              </div>
+            </article>
+            <article class="admin-card admin-insight admin-insight--pulse">
+              <div class="admin-insight__head"><h3>Hồ sơ đã tạo</h3><span class="admin-insight__tag">7 ngày qua</span></div>
+              <div class="admin-column-chart admin-column-chart--week" id="admin-weekly-chart" role="list" aria-label="Số hồ sơ được tạo theo ngày trong 7 ngày qua">
+                <div class="admin-column-chart__item admin-column-chart__item--created" data-chart-item="day-0" role="listitem">
+                  <strong class="admin-column-chart__value" data-chart-value>—</strong>
+                  <div class="admin-column-chart__track" role="progressbar" aria-label="Hồ sơ được tạo" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-chart-progress><span class="admin-column-chart__bar" data-chart-bar></span></div>
+                  <span class="admin-column-chart__label" data-chart-label></span>
+                </div>
+                <div class="admin-column-chart__item admin-column-chart__item--created" data-chart-item="day-1" role="listitem">
+                  <strong class="admin-column-chart__value" data-chart-value>—</strong>
+                  <div class="admin-column-chart__track" role="progressbar" aria-label="Hồ sơ được tạo" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-chart-progress><span class="admin-column-chart__bar" data-chart-bar></span></div>
+                  <span class="admin-column-chart__label" data-chart-label></span>
+                </div>
+                <div class="admin-column-chart__item admin-column-chart__item--created" data-chart-item="day-2" role="listitem">
+                  <strong class="admin-column-chart__value" data-chart-value>—</strong>
+                  <div class="admin-column-chart__track" role="progressbar" aria-label="Hồ sơ được tạo" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-chart-progress><span class="admin-column-chart__bar" data-chart-bar></span></div>
+                  <span class="admin-column-chart__label" data-chart-label></span>
+                </div>
+                <div class="admin-column-chart__item admin-column-chart__item--created" data-chart-item="day-3" role="listitem">
+                  <strong class="admin-column-chart__value" data-chart-value>—</strong>
+                  <div class="admin-column-chart__track" role="progressbar" aria-label="Hồ sơ được tạo" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-chart-progress><span class="admin-column-chart__bar" data-chart-bar></span></div>
+                  <span class="admin-column-chart__label" data-chart-label></span>
+                </div>
+                <div class="admin-column-chart__item admin-column-chart__item--created" data-chart-item="day-4" role="listitem">
+                  <strong class="admin-column-chart__value" data-chart-value>—</strong>
+                  <div class="admin-column-chart__track" role="progressbar" aria-label="Hồ sơ được tạo" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-chart-progress><span class="admin-column-chart__bar" data-chart-bar></span></div>
+                  <span class="admin-column-chart__label" data-chart-label></span>
+                </div>
+                <div class="admin-column-chart__item admin-column-chart__item--created" data-chart-item="day-5" role="listitem">
+                  <strong class="admin-column-chart__value" data-chart-value>—</strong>
+                  <div class="admin-column-chart__track" role="progressbar" aria-label="Hồ sơ được tạo" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-chart-progress><span class="admin-column-chart__bar" data-chart-bar></span></div>
+                  <span class="admin-column-chart__label" data-chart-label></span>
+                </div>
+                <div class="admin-column-chart__item admin-column-chart__item--created" data-chart-item="day-6" role="listitem">
+                  <strong class="admin-column-chart__value" data-chart-value>—</strong>
+                  <div class="admin-column-chart__track" role="progressbar" aria-label="Hồ sơ được tạo" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" data-chart-progress><span class="admin-column-chart__bar" data-chart-bar></span></div>
+                  <span class="admin-column-chart__label" data-chart-label></span>
+                </div>
+              </div>
+            </article>
           </div>
+        </section>
+
+        <!-- Báo cáo chờ xử lý (thiết kế report & thông báo, mục A3): 5 báo cáo đang mở, ưu tiên cao trước. admin-reports-widget.js -->
+        <section class="admin-card admin-records" aria-labelledby="admin-reports-widget-title">
+          <div class="admin-records__head">
+            <div class="admin-section-heading admin-section-heading--records">
+              <div><h2 id="admin-reports-widget-title">Báo cáo chờ xử lý</h2></div>
+            </div>
+            <a class="admin-lawyer-applications__manage" href="/admin-reports">Xem tất cả</a>
+          </div>
+          <ul class="as-list" id="admin-reports-widget"></ul>
+          <p class="as-empty" id="admin-reports-widget-status" role="status">Đang tải…</p>
         </section>
 
         <section class="admin-card admin-records" aria-labelledby="admin-lawyer-applications-title">
@@ -106,11 +168,6 @@
               <div><h2 id="admin-records-title">Cập nhật gần đây</h2></div>
               <span class="admin-live-badge"><span></span>Dữ liệu thật</span>
             </div>
-            <div class="admin-filter-tabs" role="group" aria-label="Lọc hồ sơ theo lĩnh vực">
-              <button class="admin-filter-tab is-active" type="button" data-domain="" aria-pressed="true">Tất cả (<span data-domain-count="all">—</span>)</button>
-              <button class="admin-filter-tab" type="button" data-domain="land" aria-pressed="false">Đất đai (<span data-domain-count="land">—</span>)</button>
-              <button class="admin-filter-tab" type="button" data-domain="business" aria-pressed="false">Hộ kinh doanh (<span data-domain-count="business">—</span>)</button>
-            </div>
           </div>
           <div class="admin-records__table-scroll">
             <table class="admin-table">
@@ -132,13 +189,6 @@
   </div>
 
   <script>
-    document.addEventListener('keydown', (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        document.getElementById('globalSearchInput')?.focus();
-      }
-    });
-
     document.querySelectorAll('#sidebar-nav .nav-item').forEach((item) => {
       item.addEventListener('click', (event) => {
         const href = item.getAttribute('href');
@@ -154,6 +204,7 @@
     await protectPage(['admin']);
     await import('/admin-dashboard-data.js');
   </script>
-  <script type="module" src="/admin-ai-chat.js"></script>
+  <script type="module" src="/ai-chat-launcher.js"></script>
+  <script type="module" src="/admin-reports-widget.js"></script>
 </body>
 </html>

@@ -81,9 +81,33 @@
 .admin-brand__logo { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid #a84750; border-radius: 12px; background: #48151e; }
 .admin-brand__logo img { width: 36px; height: 36px; border-radius: 50%; background: white; object-fit: contain; }
 .admin-brand__copy { display: flex; min-width: 0; flex-direction: column; }
-.admin-brand__copy strong { overflow: hidden; color: #fff; font-size: 16px; font-weight: 800; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-brand__copy strong,
+.admin-brand__copy small,
+.admin-nav__label,
+.admin-user-card__copy strong,
+.admin-user-card__copy small,
+.admin-topbar__section,
+.admin-system-status,
+.admin-agency__name,
+.admin-pending h2,
+.admin-hero h1,
+.admin-search__submit { font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif; }
+.admin-brand__copy strong { overflow: hidden; color: #fff; font-family: 'Segoe UI', 'Be Vietnam Pro', sans-serif; font-size: 16px; font-weight: 700; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .admin-brand__copy small { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: #dba1a4; font-size: 10px; font-weight: 700; letter-spacing: .07em; white-space: nowrap; }
 .admin-brand__dot { width: 6px; height: 6px; border-radius: 50%; background: #c27d80; }
+.material-symbols-outlined {
+  display: inline-block;
+  direction: ltr;
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-weight: normal;
+  letter-spacing: normal;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
 .admin-nav { display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 0; }
 .admin-nav__link {
   display: flex;
@@ -108,7 +132,7 @@
 .admin-user-card__avatar { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #7c3038; color: #f7dfe1; }
 .admin-user-card__avatar .material-symbols-outlined { font-size: 19px; font-variation-settings: 'FILL' 1; }
 .admin-user-card__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-.admin-user-card__copy strong { overflow: hidden; color: #fff; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.admin-user-card__copy strong { overflow: hidden; color: #fff; font-family: 'Segoe UI', 'Be Vietnam Pro', sans-serif; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .admin-user-card__copy small { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: #dcb9bc; font-size: 10px; font-weight: 500; }
 .admin-user-card__copy small .material-symbols-outlined { font-size: 12px; }
 .admin-user-card__logout { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 9px; color: #dcb9bc; text-decoration: none; background: transparent; border: 0; padding: 0; cursor: pointer; }
@@ -341,7 +365,7 @@ body.admin-dashboard {
 .admin-main { background: linear-gradient(180deg,#f0e2dc 0%,#faf3ef 100%); }
 .admin-content { width: min(100%, 1320px); gap: 18px; }
 .admin-card { border-color: #ecdbd4; border-radius: 20px; background: var(--admin-surface-raised); box-shadow: var(--admin-shadow); }
-.admin-bento-grid--redesign { grid-template-columns: 1fr; gap: 18px; }
+.admin-bento-grid--redesign { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 18px; }
 .admin-overview { padding: 24px 28px; border-radius: 22px; background: linear-gradient(135deg,#9e3b2d,#b74f3b); color: #fff8f5; box-shadow: 0 18px 38px rgba(120, 52, 39, .2); }
 .admin-overview__top { display: flex; justify-content: space-between; gap: 20px; }
 /* Cùng kiểu tiêu đề trang với các trang quản trị khác (text-headline-lg font-extrabold tracking-tight). */
@@ -424,12 +448,39 @@ body.admin-dashboard {
 .admin-orchard__tile--planning .admin-orchard__badge { background: linear-gradient(135deg, #a64031, #c7644c); }
 .admin-orchard__tile--business .admin-orchard__badge { background: linear-gradient(135deg, #d09a5b, #e2bb80); }
 .admin-orchard__tile--receipt .admin-orchard__badge { background: linear-gradient(135deg, #6aa46e, #8ac48e); }
-.admin-insight-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.1fr; gap: 18px; }
+.admin-insight-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(230px,.75fr); gap: 18px; }
 .admin-insight { padding: 22px; }
 .admin-insight__head strong { color: #b66d4b; font-size: 30px; }
 .admin-insight__metrics strong { color: #b66d4b; font-size: 16px; }
 .admin-insight__metrics { display: grid; gap: 12px; margin-top: 18px; }
 .admin-insight__metrics div { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #ead8ca; color: var(--admin-muted); font-size: 13px; }
+.admin-pie-chart { display: grid; grid-template-columns: minmax(110px,132px) minmax(0,1fr); align-items: center; gap: 16px; margin-top: 18px; }
+.admin-pie-chart__visual { width: 100%; aspect-ratio: 1; border: 1px solid rgba(81,51,45,.12); border-radius: 50%; background: #ecdbd4; }
+.admin-pie-chart__details,.admin-pie-chart__legend { display: grid; min-width: 0; gap: 9px; }
+.admin-pie-chart__total { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--admin-muted); font-size: 13px; }
+.admin-pie-chart__total strong { color: var(--admin-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+.admin-pie-chart__item { display: grid; min-width: 0; grid-template-columns: 9px minmax(0,1fr) auto; align-items: center; gap: 7px; color: var(--admin-muted); font-size: 13px; --pie-color: #a64031; }
+.admin-pie-chart__item--citizen-verified,.admin-pie-chart__item--land { --pie-color: #a64031; }
+.admin-pie-chart__item--lawyers,.admin-pie-chart__item--business { --pie-color: #5b9a61; }
+.admin-pie-chart__item--pending { --pie-color: #c18a45; }
+.admin-pie-chart__swatch { width: 8px; height: 8px; border-radius: 2px; background: var(--pie-color); }
+.admin-pie-chart__label { min-width: 0; line-height: 1.25; }
+.admin-pie-chart__item strong { color: var(--admin-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+.admin-column-chart { display: grid; height: 160px; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 16px; }
+.admin-column-chart__item { display: grid; min-width: 0; grid-template-rows: 18px minmax(0,1fr) 30px; justify-items: center; gap: 6px; --chart-color: #a64031; }
+.admin-column-chart__item--verified { --chart-color: #4f8d5a; }
+.admin-column-chart__item--lawyer { --chart-color: #bd8846; }
+.admin-column-chart__item--created { --chart-color: #a64031; }
+.admin-column-chart__value { color: var(--admin-ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.admin-column-chart__track { display: flex; width: min(100%,42px); min-height: 0; align-items: flex-end; overflow: hidden; border-radius: 6px 6px 3px 3px; background: #ecdbd4; }
+.admin-column-chart__bar { display: block; width: 100%; height: 0; border-radius: inherit; background: var(--chart-color); transition: height 180ms ease-out; }
+.admin-column-chart__label { align-self: start; color: var(--admin-muted); font-size: 12px; line-height: 1.25; text-align: center; }
+.admin-column-chart--week { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; }
+.admin-column-chart--week .admin-column-chart__label { font-size: 11px; white-space: nowrap; }
+.admin-column-chart--week .admin-column-chart__track { width: min(100%,30px); }
+@media (max-width: 520px) {
+  .admin-pie-chart { grid-template-columns: minmax(100px,120px) minmax(0,1fr); gap: 12px; }
+}
 .admin-insight__tag { border-color: #d8c1b2; background: #f3eae4; color: #9f765f; }
 .admin-records { padding: 24px; background: rgba(244,236,231,.96); }
 .admin-live-badge { border-color: #d9e8dd; background: #eef7f0; color: #5e8b67; }
@@ -489,6 +540,7 @@ body.admin-dashboard {
   .admin-main { padding-right: 12px; padding-left: 12px; }
   .admin-content { gap: 18px; }
   .admin-bento-grid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; }
+  .admin-bento-grid--redesign { grid-template-columns: 1fr; }
   .admin-overview { padding: 16px; }
   .admin-overview h1 { font-size: 24px; }
   .admin-search { grid-template-columns: minmax(0,1fr); padding: 7px; }
@@ -510,3 +562,13 @@ body.admin-dashboard {
 @media (prefers-reduced-motion: reduce) {
   .admin-dashboard *, .admin-dashboard *::before, .admin-dashboard *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+/* Thanh tiêu đề đỏ của trang quản trị: nút chính vàng đặc, nút phụ trong suốt viền ngà (đọc rõ trên nền đỏ) */
+.admin-hero-desc { max-width: 72ch; text-wrap: pretty; }
+.admin-hero-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s, box-shadow .15s, transform .1s; }
+.admin-hero-btn .material-symbols-outlined { font-size: 20px; }
+.admin-hero-btn:active { transform: translateY(1px); }
+.admin-hero-btn:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+.admin-hero-btn--primary { background: #f2b544; border: 1px solid #f2b544; color: #2b0d08; box-shadow: 0 2px 8px rgba(43, 13, 8, .25); }
+.admin-hero-btn--primary:hover { background: #f6c76a; border-color: #f6c76a; }
+.admin-hero-btn--ghost { background: rgba(250, 246, 242, .1); border: 1px solid rgba(250, 246, 242, .5); color: #faf6f2; }
+.admin-hero-btn--ghost:hover { background: rgba(250, 246, 242, .2); border-color: rgba(250, 246, 242, .8); }

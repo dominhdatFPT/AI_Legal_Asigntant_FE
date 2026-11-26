@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Ngày thống nhất đất nước, 1975">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#57312b"/><stop offset="1" stop-color="#d18548"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#sky)"/><circle cx="514" cy="83" r="42" fill="#f1c476" opacity=".82"/><path d="M0 263h640v97H0z" fill="#30201c"/><path d="M79 246V112h390v134" fill="#5b2923" stroke="#e3b472" stroke-width="7"/><path d="M104 137h340M104 160h340" stroke="#dda764" stroke-width="4" opacity=".72"/><path d="M277 246v-77h83v77" fill="#261617" stroke="#e3b472" stroke-width="5"/><path d="M316 170V53" stroke="#e3c17e" stroke-width="5"/><path d="M320 58h90l-17 25 17 25h-90z" fill="#bd1d28"/><path d="m364 62 5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#f3cc55"/>
+  <path d="M0 270h640" stroke="#e2b472" stroke-width="5" opacity=".42"/><g fill="#1c1313"><path d="M18 245h95l21 15H10z"/><circle cx="39" cy="263" r="13"/><circle cx="101" cy="263" r="13"/><path d="M36 219h54v28H36z"/><path d="m34 218 30-20 30 20z"/></g>
+  <g fill="#251817"><circle cx="512" cy="229" r="9"/><path d="M504 239h17l7 42h-31z"/><circle cx="550" cy="236" r="8"/><path d="M543 245h15l6 39h-27z"/><circle cx="586" cy="227" r="9"/><path d="M578 237h16l7 45h-30z"/></g>
+</svg>

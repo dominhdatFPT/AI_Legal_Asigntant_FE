@@ -16,7 +16,7 @@ const MASTER_PROCEDURES = [
   // Doanh nghiệp & Hộ kinh doanh
   { code: 'HKD-001', name: 'Đăng ký thành lập hộ kinh doanh', domain: 'business' },
   { code: 'HKD-002', name: 'Thay đổi nội dung đăng ký hộ kinh doanh', domain: 'business' },
-  { code: 'HKD-003', name: 'Thông báo lập Địa điểm kinh doanh của Hộ kinh doanh', domain: 'business' },
+  { code: 'HKD-003', name: 'Cấp lại Giấy chứng nhận đăng ký hộ kinh doanh', domain: 'business' },
   { code: 'DN-001', name: 'Thủ tục ủy quyền thực hiện thủ tục đăng ký doanh nghiệp', domain: 'business' },
   { code: 'DN-002', name: 'Thủ tục đề nghị cấp lại Giấy chứng nhận đăng ký doanh nghiệp', domain: 'business' },
   { code: 'DN-003', name: 'Thủ tục đăng ký thành lập Công ty Cổ phần', domain: 'business' },
@@ -28,6 +28,9 @@ const MASTER_PROCEDURES = [
   { code: 'DN-009', name: 'Thủ tục đăng ký giải thể doanh nghiệp', domain: 'business' },
   { code: 'DN-010', name: 'Thủ tục thông báo tạm ngừng / Cấp đổi thông tin ĐKDN', domain: 'business' },
   { code: 'DN-011', name: 'Thủ tục đăng ký thay đổi nội dung Đăng ký doanh nghiệp', domain: 'business' },
+  { code: 'DN-012', name: 'Kê khai thuế giá trị gia tăng theo phương pháp khấu trừ (Mẫu 01/GTGT)', domain: 'business' },
+  { code: 'HTX-001', name: 'Đăng ký chi nhánh, văn phòng đại diện hoặc địa điểm kinh doanh của hợp tác xã', domain: 'business' },
+  { code: 'BHXH-001', name: 'Ủy quyền thực hiện thủ tục bảo hiểm xã hội (Mẫu 13-HSB)', domain: 'business' },
 
   // Đất đai & Bất động sản
   { code: 'DD-001', name: 'Đăng ký biến động quyền sử dụng đất do chuyển nhượng', domain: 'land' },
@@ -42,8 +45,16 @@ const MASTER_PROCEDURES = [
   { code: 'DD-010', name: 'Thủ tục đăng ký thế chấp quyền sử dụng đất, tài sản gắn liền với đất', domain: 'land' },
   { code: 'DD-011', name: 'Thủ tục xóa đăng ký thế chấp quyền sử dụng đất (Giải chấp Sổ đỏ)', domain: 'land' },
   { code: 'DD-012', name: 'Thủ tục cung cấp thông tin, dữ liệu đất đai, trích lục bản đồ địa chính', domain: 'land' },
-  { code: 'DD-013', name: 'Thủ tục giao đất, cho thuê đất', domain: 'land' },
-  { code: 'DD-014', name: 'Thủ tục hòa giải tranh chấp đất đai', domain: 'land' },
+  { code: 'DD-013', name: 'Giao đất, thuê đất, chuyển mục đích sử dụng đất', domain: 'land' },
+  { code: 'DD-014', name: 'Hòa giải tranh chấp đất đai', domain: 'land' },
+  { code: 'DD-015', name: 'Yêu cầu đo đạc địa chính, tách thửa phục vụ đăng ký đất đai', domain: 'land' },
+  { code: 'DD-016', name: 'Xác nhận lại thời hạn sử dụng đất nông nghiệp của hộ gia đình, cá nhân', domain: 'land' },
+  { code: 'DD-017', name: 'Chuyển hình thức giao đất, cho thuê đất', domain: 'land' },
+  { code: 'DD-018', name: 'Thủ tục cấp Giấy phép xây dựng mới đối với nhà ở riêng lẻ', domain: 'land' },
+  { code: 'DD-019', name: 'Thủ tục cấp Giấy phép sửa chữa, cải tạo công trình nhà ở riêng lẻ', domain: 'land' },
+  { code: 'DD-020', name: '38. Mẫu biên bản nghiệm thu công việc xây dựng', domain: 'land' },
+  { code: 'DD-021', name: '37.Mẫu đơn Giấy phép sửa chữa, cải tạo công trình', domain: 'land' },
+  { code: 'DD-022', name: 'Phương án sử dụng tầng đất mặt', domain: 'land' },
 ];
 
 let rawForms = [];
@@ -56,6 +67,7 @@ let apiBaseUrl = '';
 const buttonClasses = {
   pdf: 'shrink-0 h-10 px-space-md flex items-center gap-space-xs rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all shadow-[0_2px_8px_rgba(185,28,28,0.25)]',
   word: 'shrink-0 h-10 px-space-md flex items-center gap-space-xs rounded-xl bg-blue-700 text-white font-label-lg text-label-lg hover:bg-blue-800 transition-all shadow-[0_2px_8px_rgba(29,78,216,0.25)]',
+  create: 'shrink-0 h-10 px-space-md flex items-center gap-space-xs rounded-xl border border-primary text-primary bg-white font-label-lg text-label-lg hover:bg-primary/10 transition-all',
 };
 
 // Bỏ dấu tiếng Việt để tìm kiếm không phân biệt dấu.
@@ -257,8 +269,65 @@ function createFormCard(group) {
     createLink('Tải file Word (.docx)', 'download', wordLinkUrl, buttonClasses.word, `Tải về file Word (.docx) của ${group.name}`)
   );
 
+  // 3. Nút Tạo hồ sơ (chuyển sang trang điền hồ sơ trực tuyến cho thủ tục tương ứng)
+  if (group.procedure_code) {
+    const createLinkEl = createLink(
+      'Tạo hồ sơ',
+      'edit_document',
+      `/application-submission?procedure=${encodeURIComponent(group.procedure_code)}&templateName=${encodeURIComponent(group.name)}`,
+      buttonClasses.create,
+      `Tạo hồ sơ trực tuyến cho ${group.name}`
+    );
+    createLinkEl.removeAttribute('target');
+    createLinkEl.removeAttribute('rel');
+    actionsBox.append(createLinkEl);
+  }
+
+  // "Báo mẫu lỗi" (thiết kế report, bảng 5.2): report-ui.js mở hộp báo cáo, chỉ hiện khi đã đăng nhập.
+  const report = document.createElement('button');
+  report.type = 'button';
+  report.className = 'rui-link text-on-surface-variant';
+  report.textContent = 'Báo mẫu lỗi';
+  report.setAttribute('aria-label', `Báo mẫu lỗi: ${group.name}`);
+  Object.assign(report.dataset, { report: 'ticket', reportCategory: 'PROCEDURE', reportReasons: 'PRO_FORM_TEMPLATE_WRONG,PRO_MISSING_FIELD', reportTargetType: 'form_template', reportTargetId: String(group.wordItem?.id || group.pdfItem?.id || group.procedure_code || group.name) });
+  actionsBox.append(report);
+
   item.appendChild(actionsBox);
   return item;
+}
+
+let currentVisible = [];
+let renderedCount = 0;
+const RENDER_CHUNK_SIZE = 12;
+let loadMoreBtn = null;
+
+function ensureLoadMoreButton() {
+  if (loadMoreBtn || !formListEl?.parentElement) return loadMoreBtn;
+  loadMoreBtn = document.createElement('button');
+  loadMoreBtn.type = 'button';
+  loadMoreBtn.id = 'form-load-more';
+  loadMoreBtn.className = 'hidden mx-auto mt-space-md h-11 px-space-lg rounded-xl border border-primary/40 bg-surface-container-lowest text-primary font-title-sm text-title-sm hover:bg-primary/5 transition-colors';
+  loadMoreBtn.addEventListener('click', () => appendNextChunk());
+  formListEl.insertAdjacentElement('afterend', loadMoreBtn);
+  return loadMoreBtn;
+}
+
+function appendNextChunk() {
+  const nextSlice = currentVisible.slice(renderedCount, renderedCount + RENDER_CHUNK_SIZE);
+  if (nextSlice.length) {
+    const frag = document.createDocumentFragment();
+    nextSlice.forEach((g) => frag.append(createFormCard(g)));
+    formListEl.append(frag);
+    renderedCount += nextSlice.length;
+  }
+  const btn = ensureLoadMoreButton();
+  if (btn) {
+    const remaining = currentVisible.length - renderedCount;
+    btn.classList.toggle('hidden', remaining <= 0);
+    if (remaining > 0) {
+      btn.textContent = `Xem thêm biểu mẫu (còn ${remaining})`;
+    }
+  }
 }
 
 function renderForms() {
@@ -266,7 +335,7 @@ function renderForms() {
   const targetDomain = selectDomainEl ? selectDomainEl.value : ALL_OPTION;
   const targetProcCode = selectProcedureEl ? selectProcedureEl.value : ALL_OPTION;
 
-  const visible = groupedForms.filter((group) => {
+  currentVisible = groupedForms.filter((group) => {
     // Lọc theo Lĩnh vực (Domain)
     if (targetDomain !== ALL_OPTION && group.domain !== targetDomain) {
       return false;
@@ -287,21 +356,23 @@ function renderForms() {
     return true;
   });
 
-  formListEl.replaceChildren(...visible.map(createFormCard));
+  renderedCount = 0;
+  formListEl.replaceChildren();
+  appendNextChunk();
 
   if (targetProcCode !== ALL_OPTION) {
     const selectedProcObj = allProcedures.find((p) => p.code === targetProcCode);
     const procNameDisplay = selectedProcObj ? selectedProcObj.name : targetProcCode;
-    formCountEl.innerHTML = `<span class="font-semibold text-primary">Thủ tục [${targetProcCode}]: ${procNameDisplay}</span> — Hiển thị ${visible.length} biểu mẫu`;
+    formCountEl.innerHTML = `<span class="font-semibold text-primary">Thủ tục [${targetProcCode}]: ${procNameDisplay}</span> — Hiển thị ${currentVisible.length} biểu mẫu`;
   } else if (targetDomain !== ALL_OPTION) {
     const domainText = targetDomain === 'land' ? 'Đất đai & Bất động sản' : 'Doanh nghiệp & Hộ kinh doanh';
-    formCountEl.innerHTML = `<span class="font-semibold text-primary">Lĩnh vực: ${domainText}</span> — Hiển thị ${visible.length} biểu mẫu`;
+    formCountEl.innerHTML = `<span class="font-semibold text-primary">Lĩnh vực: ${domainText}</span> — Hiển thị ${currentVisible.length} biểu mẫu`;
   } else {
-    formCountEl.textContent = `Hiển thị ${visible.length} biểu mẫu`;
+    formCountEl.textContent = `Hiển thị ${currentVisible.length} biểu mẫu`;
   }
 
   formEmptyEl.textContent = 'Không tìm thấy mẫu đơn phù hợp với lựa chọn của bạn.';
-  formEmptyEl.classList.toggle('hidden', visible.length > 0);
+  formEmptyEl.classList.toggle('hidden', currentVisible.length > 0);
 }
 
 function renderError(error) {

@@ -46,25 +46,41 @@
     const s = k * k * (3 - 2 * k);
     return ca.map((v, j) => Math.round(v + (cb[j] - v) * s));
   };
-  const tintDrum = (img) => {
+  // Nhường main thread giữa các lát việc nặng để không tạo long task (TBT) lúc tải trang
+  const yieldToMain = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
+  // Màu chỉ phụ thuộc bán kính: tính sẵn một lần thay vì gọi drumColor (findIndex + map) cho 2,56 triệu pixel
+  const LUT_STEPS = 1024;
+  const colorLut = new Uint8Array((LUT_STEPS + 1) * 3);
+  for (let k = 0; k <= LUT_STEPS; k++) colorLut.set(drumColor((k / LUT_STEPS) * 0.9), k * 3);
+  const tintDrum = async (img) => {
     const off = document.createElement('canvas');
     off.width = off.height = PATTERN_SIZE;
     const ctx = off.getContext('2d', { willReadFrequently: true });
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, PATTERN_SIZE, PATTERN_SIZE);
+    await yieldToMain();
     const pixels = ctx.getImageData(0, 0, PATTERN_SIZE, PATTERN_SIZE);
     const data = pixels.data;
+    let sliceStart = performance.now();
     for (let y = 0; y < PATTERN_SIZE; y++) {
+      const ny = (y / PATTERN_SIZE) * 2 - 1;
+      const ny2 = ny * ny;
       for (let x = 0; x < PATTERN_SIZE; x++) {
         const i = (y * PATTERN_SIZE + x) * 4;
-        const r = Math.hypot((x / PATTERN_SIZE) * 2 - 1, (y / PATTERN_SIZE) * 2 - 1);
+        const nx = (x / PATTERN_SIZE) * 2 - 1;
+        const r = Math.sqrt(nx * nx + ny2);
         // Vành ngoài cùng của ảnh là mảng đặc: bỏ, thay bằng hai đường tròn nét liền vẽ sau
         const a = r > 0.9 ? 0 : Math.min(255, Math.max(0, (data[i + 3] - 110) * 2.6));
-        const [cr, cg, cb] = drumColor(r);
-        data[i] = cr;
-        data[i + 1] = cg;
-        data[i + 2] = cb;
         data[i + 3] = a;
+        if (!a) continue; // trong suốt hoàn toàn: màu không ảnh hưởng kết quả
+        const l = Math.round((r / 0.9) * LUT_STEPS) * 3;
+        data[i] = colorLut[l];
+        data[i + 1] = colorLut[l + 1];
+        data[i + 2] = colorLut[l + 2];
+      }
+      if (y % 16 === 15 && performance.now() - sliceStart > 12) {
+        await yieldToMain();
+        sliceStart = performance.now();
       }
     }
     ctx.putImageData(pixels, 0, 0);
@@ -91,8 +107,10 @@
     if (!ctx) return;
     const img = await drumReady;
     const pattern = await drumPattern;
+    await yieldToMain();
     const source = img ? sampleDrum(img) : proceduralDrum();
     if (!source.length) return;
+    await yieldToMain();
 
     const factor = window.innerWidth < 640 ? 0.6 : 1;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -190,6 +208,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderLayer();
     };
+    await yieldToMain(); // dựng hạt xong thì nhường main thread trước khi vẽ lớp tĩnh (đổ bóng + dán ảnh lớn)
     resize();
     new ResizeObserver(() => {
       if (canvas.clientWidth === width && canvas.clientHeight === height) return;

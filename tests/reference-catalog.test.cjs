@@ -79,7 +79,8 @@ test('all 30 sources and 114 pages are packaged, immutable and classified by act
   assert.equal(filterReferences(catalog.items, { domain: 'business' }).length, 10);
   assert.equal(filterReferences(catalog.items, { status: 'needs_review' }).length, 2);
   assert.equal(filterReferences(catalog.items, { status: 'specific_case' }).length, 2);
-  assert.equal(filterReferences(catalog.items, { procedure: 'DD-008' }).length, 4);
+  assert.equal(filterReferences(catalog.items, { procedure: 'DD-008' }).length, 3);
+  assert.equal(filterReferences(catalog.items, { procedure: 'DD-022' }).length, 1);
   assert.equal(filterReferences(catalog.items, { procedure: 'DD-006' }).length, 4);
 });
 
@@ -108,7 +109,7 @@ test('HTTP serves the public catalogue and all document pages with no backend, a
       // Footer chung cũng được server chèn vào chỗ đánh dấu nên kiểm tra từng đoạn quanh nó.
       assert.ok(body.split('<!-- user-footer -->').every((part) => served.includes(part)));
     }
-    const viewer = await (await fetch(`${base}/xem-mau-don`)).text();
+    const viewer = await (await fetch(`${base}/document-viewer`)).text();
     assert.doesNotMatch(viewer, /<form|<input|<textarea|contenteditable|data-action=/i);
     const index = await (await fetch(`${base}/reference-templates/catalog.json`)).json();
     const fallback = await fetch(`${base}/api/reference-catalog`);
@@ -121,7 +122,10 @@ test('HTTP serves the public catalogue and all document pages with no backend, a
     }
     const redirect = await fetch(`${base}/dien-mau-don?template=test`, { redirect: 'manual' });
     assert.equal(redirect.status, 302);
-    assert.equal(redirect.headers.get('location'), '/xem-mau-don?template=test');
+    assert.equal(redirect.headers.get('location'), '/document-viewer?template=test');
+    const renamed = await fetch(`${base}/xem-mau-don?template=test`, { redirect: 'manual' });
+    assert.equal(renamed.status, 301);
+    assert.equal(renamed.headers.get('location'), '/document-viewer?template=test');
     assert.equal((await fetch(`${base}/contract-template.js`)).status, 404);
   } finally {
     if (previousBackend === undefined) delete process.env.BACKEND_URL; else process.env.BACKEND_URL = previousBackend;

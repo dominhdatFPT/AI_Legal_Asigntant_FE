@@ -75,13 +75,15 @@ export const BLOCKS = [
   { block_key: FREE_BLOCK_KEY, name: 'Trường tự do', fields: [f('value', '', 'text', false)] }
 ];
 
-// Keep legacy grouped blocks readable, but offer one field per library card.
-export const BLOCK_LIBRARY = [...new Map(BLOCKS.filter((block) => block.block_key !== FREE_BLOCK_KEY)
+// Keep saved grouped blocks and single-field cards readable.
+const FIELD_BLOCKS = [...new Map(BLOCKS.filter((block) => block.block_key !== FREE_BLOCK_KEY)
   .flatMap((block) => block.fields.map((field) => [field.key, {
     block_key: `field_${field.key}`, name: field.label, fields: [structuredClone(field)]
   }]))).values()];
 
-export const blockByKey = (key) => BLOCKS.find((block) => block.block_key === key) || BLOCK_LIBRARY.find((block) => block.block_key === key);
+export const BLOCK_LIBRARY = FIELD_BLOCKS.filter((block) => block.block_key !== 'field_receiving_agency');
+
+export const blockByKey = (key) => BLOCKS.find((block) => block.block_key === key) || FIELD_BLOCKS.find((block) => block.block_key === key);
 
 // Bản chụp trường cho một instance mới. instance_id = <block_key>_<n> (trường tự do: free_<n>), n tăng dần trong mẫu.
 export function snapshotBlock(blockKey, usedIds, free = {}) {
@@ -148,6 +150,35 @@ export function checkValues(content, values) {
     });
   }));
   return { errors, values: clean };
+}
+
+export function checkCitizenValues(content, raw) {
+  const checked = checkValues(content, raw);
+  const fields = new Map(content.sections.flatMap((section) => section.blocks
+    .filter((block) => block.block_key !== 'repeat_group')
+    .flatMap((block) => block.fields.map((field) => [`${block.instance_id}.${field.key}`, field]))));
+
+  // Compare the same normalized strings that will be sent to the API.
+  const matches = (condition) => {
+    const seen = new Set();
+    while (condition) {
+      const { field, equals } = condition;
+      if (seen.has(field) || !fields.has(field) || !Object.hasOwn(checked.values, field)
+          || checked.values[field] !== equals) return false;
+      seen.add(field);
+      condition = fields.get(field).condition;
+    }
+    return true;
+  };
+
+  const visibleFields = new Set([...fields].filter(([, field]) => matches(field.condition)).map(([path]) => path));
+  const visibleGroups = new Set((content.repeat_groups || []).filter((group) => matches(group.condition)).map(({ key }) => key));
+  return {
+    visibleFields,
+    visibleGroups,
+    errors: Object.fromEntries(Object.entries(checked.errors).filter(([path]) => visibleFields.has(path))),
+    values: Object.fromEntries(Object.entries(checked.values).filter(([path]) => visibleFields.has(path)))
+  };
 }
 
 {

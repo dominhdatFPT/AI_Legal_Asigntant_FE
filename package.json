@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node AI_Legal/src/index.js",
     "dev": "node --watch AI_Legal/src/index.js",
-    "test": "node --check AI_Legal/src/index.js",
+    "test": "node --check AI_Legal/src/index.js && node --test tests/auth-session.test.cjs tests/ai-field-check.test.mjs tests/proxy-security.test.cjs tests/submission-recipient.test.mjs tests/notification-loading.test.cjs tests/agent-chat-sse.test.mjs tests/agent-chat-session.test.mjs tests/lazy-load-performance.test.cjs",
     "smoke": "node -e \"const app=require('./AI_Legal/src/index.js'); console.log(typeof app);\"",
     "css:build": "tailwindcss -i ./AI_Legal/src/tailwind.css -o ./AI_Legal/public/tailwind.css",
     "css:watch": "npm run css:build -- --watch",
@@ -15,8 +15,7 @@
     "css:build:admin": "tailwindcss -c tailwind.admin.config.js -i ./AI_Legal/src/tailwind.css -o ./AI_Legal/public/tailwind-admin.css --minify"
   },
   "dependencies": {
-    "express": "^5.1.0",
-    "firebase": "^12.19.0"
+    "express": "^5.1.0"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17"

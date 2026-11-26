@@ -10,7 +10,7 @@
       ]
     },
     {
-      "source": "/reference-templates/(.*)\\.(png|pdf)",
+      "source": "/reference-templates/(.*)\\.(png|pdf|webp)",
       "headers": [
         {
           "key": "Cache-Control",

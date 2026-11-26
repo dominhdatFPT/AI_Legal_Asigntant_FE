@@ -307,11 +307,23 @@ import {
       if (reviewing && review.state === 'idle') loadApplications();
     }
 
+    // Lazy-load: khi mới mở trang chỉ lấy tổng số (page_size=1) để hiển thị badge; chỉ tải toàn bộ hồ sơ khi bấm tab "Chờ xác thực".
+    async function loadPendingCountOnly() {
+      if (review.state !== 'idle') return;
+      try {
+        const data = await fetchPendingLawyerApplications({ page: 1, pageSize: 1 });
+        const total = data?.pagination?.total;
+        setPendingCount(typeof total === 'number' ? total : (data?.items?.length || 0));
+      } catch {
+        setPendingCount(null);
+      }
+    }
+
     // =========================================================================
     // KHỞI TẠO
     // =========================================================================
     export function initLawyerReview() {
-      window.addEventListener('admin-auth-ready', loadApplications, { once: true });
+      window.addEventListener('admin-auth-ready', loadPendingCountOnly, { once: true });
       onFilterTabChange(syncReviewView);
     }
 

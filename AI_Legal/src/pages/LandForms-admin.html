@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <meta content="web_dashboard" name="shell-type">
+  <title>Mẫu đơn đất đai | AI Legal</title>
   
   <!-- Cập nhật bộ icon để đồng bộ -->
   <!-- Material Symbols: chỉ tải các icon có trong icon_names (~26 KB thay vì ~4 MB). Dùng icon mới thì thêm tên vào icon_names (giữ thứ tự a→z) ở MỌI trang, nếu không icon sẽ hiện thành chữ. -->
@@ -28,7 +29,30 @@
     [hidden] { display: none !important; }
     .drawer-panel { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
     .drawer-backdrop { transition: opacity 180ms ease-out; }
-  </style>
+      /* Khối "Mẫu đơn dựng từ thư viện thẻ": nút cùng kiểu với trang Quản lý người dùng.
+       Nút "+ Thêm mẫu đơn" của khối đã chuyển lên thanh tiêu đề (#add-template-card). */
+    #ft-app [data-act="new"] { display: none; }
+    #ft-app .ft-btn { border-radius: .75rem; border: 1px solid #d6d3d1; background: #faf6f2; color: #292524; font-weight: 600; transition: background-color .15s, border-color .15s; }
+    #ft-app .ft-btn:hover { background: #fffbeb; border-color: #fbbf24; }
+    #ft-app .ft-btn--primary { background: linear-gradient(90deg, #fbbf24, #f59e0b); border-color: transparent; color: #0c0a09; font-weight: 700; }
+    #ft-app .ft-btn--primary:hover { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    #ft-app .ft-btn--danger { color: #b91c1c; border-color: #fecaca; }
+    #ft-app .ft-btn--danger:hover { background: #fef2f2; border-color: #f87171; }
+    #ft-app th { text-transform: none; letter-spacing: 0; }
+    #ft-app select { border-radius: .75rem; border: 1px solid #d6d3d1; background-color: #faf8f6; font-size: 14px; font-weight: 500; color: #292524; }
+    #ft-app select:focus { outline: none; border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15); }
+    /* Cỡ chữ đồng bộ trang Quản lý người dùng: chữ trong bảng 14px, tiêu đề cột 11px đậm, tiêu đề khối 16px đậm */
+    #ft-app h2 { font-size: 16px; line-height: 24px; font-weight: 700; color: #292524; letter-spacing: 0; }
+    #ft-app .ft-muted { font-size: 13px; line-height: 20px; }
+    #ft-app label { font-size: 13px; }
+    #ft-app th, [data-reference-table] th { font-size: 11px; line-height: 14px; font-weight: 800; letter-spacing: .05em; color: #292524; }
+    #ft-app td, [data-reference-table] td { font-size: 14px; line-height: 20px; }
+    [data-reference-table] td:nth-child(2) .text-sm { font-size: 13px; line-height: 18px; margin-top: 2px; }
+    #template-total-label { font-size: 12px; }
+    /* Tiêu đề cột và các cột ngắn (mã, loại, định dạng) không xuống dòng; bảng đã cuộn ngang khi hẹp */
+    [data-reference-table] th, [data-reference-table] td:nth-child(1), [data-reference-table] td:nth-child(3), [data-reference-table] td:nth-child(4) { white-space: nowrap; }
+    #ft-app table { min-width: 760px; }
+</style>
 </head>
 
 <!-- THÊM CLASS ĐỒNG BỘ BODY TỪ DASHBOARD -->
@@ -41,101 +65,60 @@
     <main class="admin-main">
       <div class="admin-content">
       <div class="flex flex-col w-full">
-        <!-- Header & Page Actions - RE-STYLED TO MATCH REFERENCE IMAGE -->
-        <div class="relative overflow-hidden bg-gradient-to-r from-[#9e3b2d] to-[#b74f3b] rounded-2xl p-8 mb-space-lg shadow-lg border border-white/5">
-          <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-            <div class="flex flex-col gap-2">
-              <h1 class="font-headline-lg text-4xl text-white tracking-tight font-bold">Kho lưu trữ hồ sơ đất đai</h1>
-            </div>
-
-            <!-- Main Command Buttons -->
-            <div class="flex flex-wrap items-center gap-3">
-              <button id="reload-btn" type="button" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold shadow-lg transition-all active:scale-[0.98]">
-                <span class="material-symbols-outlined text-[22px]">sync</span>
-                <span>Tải lại danh sách</span>
-              </button>
-            </div>
+        <!-- 1. Thanh tiêu đề & nút chính (cùng kiểu nút với trang Quản lý người dùng) -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-gradient-to-r from-[#9e3b2d] via-[#a8442f] to-[#b74f3b] p-6 rounded-2xl shadow-md border border-red-900/50 mb-6">
+          <div class="space-y-1">
+            <h1 class="font-headline-lg text-headline-lg text-white font-extrabold tracking-tight mt-1">Kho lưu trữ hồ sơ đất đai</h1>
+            <p class="admin-hero-desc font-body-md text-body-md text-red-100">Quản lý mẫu đơn dựng từ thư viện thẻ và file PDF tham khảo của các thủ tục đất đai.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Mở trình tạo mẫu (form-templates-admin.js gắn sự kiện theo id add-template-card) -->
+            <button id="add-template-card" type="button" class="admin-hero-btn admin-hero-btn--primary">
+              <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+              <span>Thêm mẫu đơn</span>
+            </button>
+            <button id="add-pdf-template-card" type="button" class="admin-hero-btn admin-hero-btn--ghost">
+              <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+              <span>Thêm thủ tục (PDF)</span>
+            </button>
           </div>
         </div>
 
-        <!-- Search & Quick Stats Section -->
-        <div class="flex flex-col xl:flex-row items-stretch gap-4 mb-8">
-          <!-- Refined Search Bar matching the reference image -->
-          <div class="flex-1 bg-[#f8f2ee] border border-amber-400 rounded-2xl p-2 shadow-lg flex flex-col md:flex-row items-center gap-2">
-            <!-- Left: Category Selector -->
-            <div class="flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 rounded-xl w-full md:w-auto shrink-0">
-              <span class="material-symbols-outlined text-amber-600 text-[22px]">folder</span>
-              <select data-template-filter class="bg-transparent outline-none font-bold text-stone-800 text-sm cursor-pointer pr-2 border-none ring-0">
-                <option value="">Tất cả mẫu đơn</option>
-                <option value="Mẫu PDF tải lên">Mẫu PDF tải lên</option>
-                <option value="Tài liệu nguồn">Mẫu có sẵn</option>
-              </select>
+        <!-- 2. Tìm kiếm & lọc (lọc ngay khi gõ; Ctrl+K để nhảy tới ô tìm) -->
+        <div class="bg-white rounded-2xl p-5 shadow-md border border-stone-300/80 mb-6">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" style="font-size:18px" aria-hidden="true">search</span>
+              <input id="main-search-input" type="search" aria-label="Tìm mẫu đơn" class="w-full pl-9 pr-4 py-2 bg-stone-50 rounded-xl border border-stone-300 text-body-md font-body-md text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-red-600/20 focus:border-red-600 transition-all font-medium" placeholder="Tìm theo mã thủ tục hoặc tên biểu mẫu (Ctrl+K)">
             </div>
-            
-            <!-- Middle: Input Field -->
-            <div class="flex-1 flex items-center px-4 w-full">
-              <span class="material-symbols-outlined text-red-600 text-[24px] mr-3">search</span>
-              <input id="main-search-input" class="w-full bg-transparent border-none outline-none focus:ring-0 font-medium text-stone-600 placeholder:text-stone-400 text-[15px]" 
-                     placeholder="Nhập mã hồ sơ, số CCCD/CMND, tên hộ kinh doanh hoặc thửa đất (ví dụ: HS-2024-8891, Nguyễn Thị Mai)..." type="text">
-            </div>
-            
-            <!-- Right: Ctrl+K & Search Button -->
-            <div class="flex items-center gap-4 w-full md:w-auto px-2">
-              <div class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded bg-amber-50 text-amber-700 font-bold text-[11px] border border-amber-200 shadow-sm">
-                <span>Ctrl</span>
-                <span>+</span>
-                <span>K</span>
-              </div>
-              <button id="search-button-main" class="flex items-center gap-2 px-8 py-2.5 rounded-xl bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white font-bold shadow-md transition-all active:scale-[0.95] shrink-0">
-                <span>Tìm kiếm</span>
-              </button>
+            <div class="md:flex-none" style="min-width:220px">
+              <select data-template-filter aria-label="Lọc theo loại mẫu" class="w-full px-3 py-2 bg-stone-50 rounded-xl border border-stone-300 text-body-md font-body-md text-stone-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-red-600/20 focus:border-red-600 cursor-pointer font-medium"><option value="">Tất cả mẫu đơn</option> <option value="Mẫu PDF tải lên">Mẫu PDF tải lên</option> <option value="Tài liệu nguồn">Mẫu có sẵn</option></select>
             </div>
           </div>
-
-          <!-- Thẻ hành động: thêm mẫu PDF tải lên. Mẫu dựng từ thư viện thẻ đã có nút riêng trong #ft-app. -->
-          <button id="add-pdf-template-card" type="button" class="group cursor-pointer flex items-center justify-between p-4 rounded-2xl bg-amber-50 border border-amber-300 hover:bg-amber-100 transition-all shadow-md min-w-[220px] text-left">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform">
-                <span class="material-symbols-outlined text-[22px]">upload_file</span>
-              </div>
-              <div>
-                <p class="text-[11px] font-bold text-amber-900/60 uppercase tracking-wider">Kho biểu mẫu</p>
-                <p class="text-lg font-extrabold text-amber-800 leading-none mt-1">Thêm thủ tục</p>
-              </div>
-            </div>
-            <span class="material-symbols-outlined text-amber-500 group-hover:text-amber-700 transition-colors ml-4">arrow_forward_ios</span>
-          </button>
         </div>
-
 
         <!-- Shared form builder from develop; PDF reference files stay in their own table. -->
         <section id="ft-app" class="mb-8"></section>
 
-        <!-- Main Data Section: Template Repository Table -->
-        <div class="rounded-2xl bg-stone-50 shadow-md overflow-hidden flex flex-col mb-space-lg border border-stone-200">
-          <!-- Header bar - THEMATICALLY STYLED "CLOSED BOX" -->
-          <div class="px-space-md py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-gradient-to-r from-[#9e3b2d] to-[#b74f3b] border-b border-red-900/30">
-            <div class="flex items-center gap-space-sm">
-              <div class="w-1.5 h-7 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(209,160,141,0.55)]"></div>
-              <div class="flex items-center gap-space-xs">
-                <h2 class="font-headline-sm text-headline-sm text-white font-extrabold tracking-tight">Danh sách mẫu đơn đất đai trong kho lưu trữ</h2>
-                <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-amber-300 font-label-sm text-xs font-bold flex items-center gap-1.5 border border-white/10 shadow-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                  <span id="template-total-label">Đang tải biểu mẫu…</span>
-                </span>
-              </div>
-            </div>
+        <!-- 3. Danh sách mẫu PDF tham khảo -->
+        <div class="bg-white rounded-2xl shadow-md border border-stone-300/80 overflow-hidden flex flex-col mb-space-lg">
+          <div class="px-5 py-3.5 bg-gradient-to-r from-amber-50/70 to-stone-100 flex flex-wrap items-center justify-between gap-3 text-xs border-b border-stone-200">
+            <h2 class="flex items-center gap-2 text-stone-800 font-label-sm font-bold">
+              <span class="material-symbols-outlined text-red-600" style="font-size:17px" aria-hidden="true">folder_open</span>
+              <span>Danh sách mẫu đơn đất đai trong kho lưu trữ</span>
+            </h2>
+            <span id="template-total-label" class="text-stone-600 font-semibold">Đang tải biểu mẫu…</span>
           </div>
           <!-- Interactive Data Table of Form Templates -->
           <div class="w-full overflow-x-auto">
             <table data-reference-table class="w-full text-left font-body-sm text-body-sm">
               <thead>
-                <tr class="bg-stone-100 text-stone-600 font-label-sm text-[11px] uppercase tracking-widest border-b border-stone-200">
-                  <th class="py-3 px-space-md font-semibold">Mã thủ tục</th>
-                  <th class="py-3 px-space-md font-semibold min-w-[240px]">Tên biểu mẫu &amp; Phạm vi áp dụng</th>
-                  <th class="py-3 px-space-md font-semibold">Loại mẫu</th>
-                  <th class="py-3 px-space-md font-semibold">Định dạng / Số trang</th>
-                  <th class="py-3 px-space-md text-right font-semibold min-w-[190px]">Thao tác</th>
+                <tr class="bg-gradient-to-r from-amber-50 to-amber-100/50 text-stone-800 font-label-sm text-label-sm border-b border-amber-200">
+                  <th class="py-3.5 px-space-md font-extrabold">Mã thủ tục</th>
+                  <th class="py-3.5 px-space-md font-extrabold min-w-[240px]">Tên biểu mẫu &amp; Phạm vi áp dụng</th>
+                  <th class="py-3.5 px-space-md font-extrabold">Loại mẫu</th>
+                  <th class="py-3.5 px-space-md font-extrabold">Định dạng / Số trang</th>
+                  <th class="py-3.5 px-space-md text-right font-extrabold min-w-[190px]">Thao tác</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-surface-container-high/40"></tbody>
@@ -432,7 +415,7 @@
 
       async function showView(row) {
         if (row.dataset.referenceId) {
-          window.location.href = `/xem-mau-don?template=${encodeURIComponent(row.dataset.referenceId)}&from=land-forms`;
+          window.location.href = `/document-viewer?template=${encodeURIComponent(row.dataset.referenceId)}&from=landforms`;
           return;
         }
         const cells = row.querySelectorAll('td');
@@ -523,25 +506,92 @@
       }
 
       function confirmDelete(row) {
-        const name = row.querySelectorAll('td')[1]?.querySelector('span')?.textContent.trim() || 'hồ sơ này';
-        const modal = createModal('landform-delete-modal', 'Xác nhận xóa hồ sơ', `
-          <p class="text-stone-700">Bạn có chắc chắn muốn xóa <strong>${name}</strong> không? Thao tác này chỉ xóa hồ sơ khỏi danh sách hiện tại.</p>
-          <div class="mt-6 flex justify-end gap-2"><button type="button" data-modal-close class="rounded-lg border border-stone-300 px-4 py-2 font-semibold text-stone-700 hover:bg-stone-100">Hủy</button><button type="button" data-confirm-delete class="rounded-lg bg-error px-4 py-2 font-semibold text-white hover:opacity-90">Xóa hồ sơ</button></div>`);
-        modal.querySelector('[data-confirm-delete]').addEventListener('click', () => {
-          row.remove();
-          closeModal(modal);
-          applyFilters();
+        const code = (row.dataset.procedureCode || '').trim();
+        const id = (row.dataset.procedureId || '').trim();
+        const identifier = code || id;
+        const name = row.dataset.name || row.querySelectorAll('td')[1]?.querySelector('span')?.textContent.trim() || 'thủ tục này';
+        if (!identifier) {
+          toast('Không xác định được mã hoặc ID thủ tục cần xóa.', 'error');
+          return;
+        }
+        const modal = createModal('landform-delete-modal', 'Xác nhận xóa vĩnh viễn thủ tục', `
+          <p class="text-stone-700">Bạn có chắc chắn muốn xóa vĩnh viễn <strong>${escapeHtml(name)}</strong>?</p>
+          <p class="mt-3 text-sm text-error">Toàn bộ hồ sơ, mẫu đơn, tệp Word/PDF và tệp đính kèm liên quan sẽ bị xóa khỏi hệ thống. Thao tác này không thể hoàn tác.</p>
+          <div class="mt-6 flex justify-end gap-2"><button type="button" data-modal-close class="rounded-lg border border-stone-300 px-4 py-2 font-semibold text-stone-700 hover:bg-stone-100">Hủy</button><button type="button" data-confirm-delete class="rounded-lg bg-error px-4 py-2 font-semibold text-white hover:opacity-90">Xóa vĩnh viễn</button></div>`);
+        const button = modal.querySelector('[data-confirm-delete]');
+        button.addEventListener('click', async () => {
+          if (button.disabled) return;
+          button.disabled = true;
+          button.textContent = 'Đang xóa…';
+          try {
+            if (!authModule?.authRequest) {
+              throw new Error('Chưa kết nối được dịch vụ xác thực. Vui lòng tải lại trang.');
+            }
+            const res = await authModule.authRequest(
+              '/api/procedures/admin/' + encodeURIComponent(identifier),
+              { method: 'DELETE' }
+            );
+            const payload = await res.json().catch(() => null);
+            if (!res.ok || !['success', 'partial_success'].includes(payload?.status)) {
+              throw new Error(
+                payload?.error?.message
+                || (typeof payload?.detail === 'string' ? payload.detail : '')
+                || `Không thể xóa thủ tục. Máy chủ trả lỗi ${res.status}.`
+              );
+            }
+
+            const removedIds = new Set([row.dataset.referenceId]);
+            row.remove();
+            rows().forEach((candidate) => {
+              const sameCode = row.dataset.procedureCode
+                && candidate.dataset.procedureCode === row.dataset.procedureCode;
+              const sameId = id && candidate.dataset.procedureId === id;
+              if (sameCode || sameId) {
+                removedIds.add(candidate.dataset.referenceId);
+                candidate.remove();
+              }
+            });
+            currentTemplates = currentTemplates.filter(
+              (template) => !removedIds.has(String(template.id))
+            );
+            const totalLabel = document.getElementById('template-total-label');
+            if (totalLabel) totalLabel.textContent = `${currentTemplates.length} biểu mẫu`;
+            closeModal(modal);
+            const cleanup = payload?.data?.contract_cleanup;
+            const warning = payload?.status === 'partial_success'
+              || cleanup?.status === 'skipped';
+            toast(
+              payload?.message || 'Đã xóa vĩnh viễn thủ tục và các tệp đính kèm khỏi hệ thống.',
+              warning ? 'warning' : 'success'
+            );
+            applyFilters();
+
+            try {
+              sessionStorage.removeItem('reference_catalog_cache');
+              sessionStorage.removeItem('custom_templates_cache');
+              authModule.invalidateProcedureCaches?.();
+              const catalogModule = await import('/reference-catalog.mjs');
+              catalogModule.invalidateReferenceCatalogCache();
+            } catch {}
+            matchupTemplatesCache = null;
+            matchupTemplatesCacheAt = 0;
+          } catch (error) {
+            toast(error?.message || 'Không thể xóa thủ tục. Vui lòng thử lại.', 'error');
+          } finally {
+            button.disabled = false;
+            button.textContent = 'Xóa vĩnh viễn';
+          }
         });
       }
 
       function databaseRow(template) {
-        const code = template.procedure_code || template.procedure_name || 'Biểu mẫu PDF';
-        return `<tr data-reference-id="${escapeHtml(template.id)}" class="hover:bg-surface-container-low/60 transition-colors group">
-          <td class="py-3.5 px-space-md"><span class="font-bold text-primary">${escapeHtml(code)}</span></td>
-          <td class="py-3.5 px-space-md"><div class="flex flex-col"><span class="font-bold">${escapeHtml(template.name)}</span><span class="text-sm text-on-surface-variant">${escapeHtml(template.procedure_name)}</span></div></td>
+        const code = template.procedure_code || template.procedures?.[0]?.code || '';
+        return `<tr data-reference-id="${escapeHtml(template.id)}" data-procedure-code="${escapeHtml(code)}" data-procedure-id="${escapeHtml(template.procedure_id || '')}" data-name="${escapeHtml(template.name)}" class="hover:bg-surface-container-low/60 transition-colors group">
+          <td class="py-3.5 px-space-md"><span class="font-bold text-primary">${escapeHtml(code || template.procedure_name || 'Biểu mẫu PDF')}</span></td>
+          <td class="py-3.5 px-space-md"><div class="flex flex-col"><span class="font-bold">${escapeHtml(template.name)}</span><span class="text-sm text-on-surface-variant">${escapeHtml(template.procedure_name || '')}</span></div></td>
           <td class="py-3.5 px-space-md">${template.uploaded ? 'Mẫu PDF tải lên' : 'Tài liệu nguồn'}</td>
           <td class="py-3.5 px-space-md">PDF · ${Number(template.page_count)} trang</td>
-          <td class="py-3.5 px-space-md text-right"><div class="flex items-center justify-end gap-1"><button type="button" data-action="view" class="p-1.5 rounded-lg hover:bg-surface-container text-secondary" title="Xem mẫu PDF"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button type="button" data-action="download" class="p-1.5 rounded-lg hover:bg-surface-container text-primary" title="Tải mẫu PDF về máy"><span class="material-symbols-outlined text-[18px]">download</span></button></div></td>
+          <td class="py-3.5 px-space-md text-right"><div class="flex items-center justify-end gap-1"><button type="button" data-action="view" class="p-1.5 rounded-lg hover:bg-surface-container text-secondary" title="Xem mẫu PDF"><span class="material-symbols-outlined text-[18px]">visibility</span></button><button type="button" data-action="download" class="p-1.5 rounded-lg hover:bg-surface-container text-primary" title="Tải mẫu PDF về máy"><span class="material-symbols-outlined text-[18px]">download</span></button><button type="button" data-action="delete" data-procedure-code="${escapeHtml(code)}" data-procedure-id="${escapeHtml(template.procedure_id || '')}" data-name="${escapeHtml(template.name)}" class="p-1.5 rounded-lg hover:bg-error-container/20 text-error" title="Xóa vĩnh viễn thủ tục và tệp đính kèm" aria-label="${escapeHtml('Xóa vĩnh viễn thủ tục ' + template.name)}"><span class="material-symbols-outlined text-[18px]">delete</span></button></div></td>
         </tr>`;
       }
 
@@ -586,13 +636,15 @@
       }
 
       function toast(message, kind = 'success') {
-        const colors = { success: 'bg-stone-900 text-white', error: 'bg-red-800 text-white' };
-        const icons = { success: 'check_circle', error: 'error' };
+        const colors = { success: 'bg-stone-900 text-white', error: 'bg-red-800 text-white', warning: 'text-white' };
+        const icons = { success: 'check_circle', error: 'error', warning: 'warning' };
         const el = document.createElement('div');
         el.className = `pointer-events-auto flex items-center gap-2 rounded-xl px-4 py-3 shadow-xl text-body-md font-semibold max-w-sm ${colors[kind]}`;
+        if (kind === 'warning') el.style.backgroundColor = '#9a3412';
+        el.setAttribute('role', kind === 'warning' ? 'alert' : 'status');
         el.innerHTML = `<span class="material-symbols-outlined text-[20px]">${icons[kind]}</span><span>${escapeHtml(message)}</span>`;
         document.getElementById('toasts')?.append(el);
-        setTimeout(() => el.remove(), 3800);
+        setTimeout(() => el.remove(), kind === 'warning' ? 12000 : 3800);
       }
 
       // Tải danh mục mẫu đơn điền trực tuyến để match-up với thủ tục
@@ -799,7 +851,6 @@
       filterSelects.forEach((select) => select.addEventListener('change', refilter));
       pageSizeSelect?.addEventListener('change', refilter);
       document.getElementById('add-pdf-template-card')?.addEventListener('click', openTemplateDrawer);
-      document.getElementById('reload-btn')?.addEventListener('click', () => loadDatabaseForms(true));
       document.addEventListener('keydown', (event) => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
           event.preventDefault();

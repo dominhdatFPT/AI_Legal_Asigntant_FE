@@ -53,7 +53,29 @@ const real = {
   remove: (id) => api(`${ADMIN}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   restore: (id) => post(`${ADMIN}/${encodeURIComponent(id)}/restore`),
   listPublished: ({ domain, procedureId } = {}) => api(`${PUBLIC}${query({ domain, procedure_id: procedureId })}`),
-  getPublished: (id) => api(`${PUBLIC}/${encodeURIComponent(id)}`)
+  getPublished: (id) => {
+    // Nhớ 5 phút (bộ nhớ + sessionStorage): trang Xem mẫu đã tải thì trang Tạo hồ sơ dùng lại,
+    // lần tải sớm (user-dashboard-navigation.js) và lần mở form dùng chung 1 request.
+    const key = String(id);
+    if (!publishedMemo.has(key)) {
+      const stored = readPublished(key);
+      publishedMemo.set(key, stored ? Promise.resolve(stored) : api(`${PUBLIC}/${encodeURIComponent(id)}`)
+        .then((template) => { writePublished(key, template); return template; })
+        .catch((error) => { publishedMemo.delete(key); throw error; }));
+    }
+    return publishedMemo.get(key).then((template) => structuredClone(template));
+  }
+};
+const publishedMemo = new Map();
+const PUBLISHED_TTL_MS = 5 * 60 * 1000;
+const readPublished = (key) => {
+  try {
+    const entry = JSON.parse(sessionStorage.getItem(`ai_legal_tpl_${key}`));
+    return entry && Date.now() - entry.at < PUBLISHED_TTL_MS ? entry.template : null;
+  } catch { return null; }
+};
+const writePublished = (key, template) => {
+  try { sessionStorage.setItem(`ai_legal_tpl_${key}`, JSON.stringify({ at: Date.now(), template })); } catch { /* đầy hoặc bị chặn: bỏ qua */ }
 };
 
 // ===== Mock: cùng quy tắc trạng thái/phiên bản như hợp đồng API =====
