@@ -148,7 +148,7 @@ test('User pages enforce lazy-load facades, bundled FX, subsetted icon fonts, AP
   const dashHtml = dash.buffer.toString('utf8');
   assert.match(dashHtml, /globalThis\.__API_BASE_URL__="http:\/\/127\.0\.0\.1:8080"/);
   assert.match(dashHtml, /src="\/bundles\/user-shell-chat\.[0-9a-f]{10}\.js"/);
-  assert.doesNotMatch(dashHtml, /href="\/admin-ai-chat\.css"/);
+  assert.doesNotMatch(dashHtml, /href="\/admin-ai-chat\.css(?:\?src=[^"]*)?"/);
   assert.doesNotMatch(dashHtml, /src="\/admin-ai-chat\.js"/);
   assert.doesNotMatch(dashHtml, /src="\/report-ui\.js"/);
   assert.doesNotMatch(dashHtml, /src="\/notification-bell\.js"/);
@@ -158,7 +158,7 @@ test('User pages enforce lazy-load facades, bundled FX, subsetted icon fonts, AP
   const formLib = await rawRequest(server, '/form-library');
   const formLibHtml = formLib.buffer.toString('utf8');
   assert.doesNotMatch(formLibHtml, /fonts\.googleapis\.com/);
-  assert.match(formLibHtml, /href="\/_assets\/form-library\.[0-9a-f]{10}\.css"/);
+  assert.match(formLibHtml, /href="\/_assets\/form-library\.[0-9a-f]{10}\.css(?:\?src=[^"]*)?"/);
   assert.match(formLibHtml, /src="\/bundles\/page-form-library\.[0-9a-f]{10}\.js"/);
 
   const jsRes = await rawRequest(server, '/ai-chat-launcher.js');
@@ -175,7 +175,7 @@ test('User pages enforce lazy-load facades, bundled FX, subsetted icon fonts, AP
   assert.match(legalHtml, /<link rel="icon" href="\/images\/national-service-logo\.webp"/);
   const cssLinks = [...legalHtml.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(cssLinks.length, 1);
-  assert.match(cssLinks[0], /^\/_assets\/admin-legal-documents\.[0-9a-f]{10}\.css$/);
+  assert.match(cssLinks[0], /^\/_assets\/admin-legal-documents\.[0-9a-f]{10}\.css(?:\?src=[^"]*)?$/);
   const scriptSrcs = [...legalHtml.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(scriptSrcs.length, 1);
   assert.match(scriptSrcs[0], /^\/bundles\/page-admin-legal-documents\.[0-9a-f]{10}\.js$/);
@@ -223,7 +223,7 @@ test('User pages enforce lazy-load facades, bundled FX, subsetted icon fonts, AP
     assert.match(body, /<link rel="icon" href="\/images\/national-service-logo\.webp"/, `Missing local favicon on ${route}`);
     const links = [...body.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(links.length, 1, `Expected 1 CSS bundle on ${route}, got ${links.length}`);
-    assert.match(links[0], /^\/_assets\/[a-z0-9-]+\.[0-9a-f]{10}\.css$/, `Non-immutable CSS on ${route}`);
+    assert.match(links[0], /^\/_assets\/[a-z0-9-]+\.[0-9a-f]{10}\.css(?:\?src=[^"]*)?$/, `Non-immutable CSS on ${route}`);
     const scripts = [...body.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map((m) => m[1]);
     assert.ok(scripts.length <= 2, `Too many static <script src> tags on ${route}: ${scripts.join(', ')}`);
     for (const s of scripts) {

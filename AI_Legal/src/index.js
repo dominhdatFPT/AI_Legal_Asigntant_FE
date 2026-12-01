@@ -239,7 +239,8 @@ const getCssBundle = (slug, hrefs) => {
   const hash = crypto.createHash('sha256').update(utf8).digest('hex').slice(0, 10);
   const fileName = `${safeSlug}.${hash}.css`;
   const entry = {
-    url: `/_assets/${fileName}`,
+    // Serverless (Vercel): request CSS có thể rơi vào instance khác chưa có bundle trong RAM, nên gắn danh sách file nguồn để dựng lại.
+    url: `/_assets/${fileName}?src=${encodeURIComponent(hrefs.map((h) => String(h).split('?')[0]).filter((h) => safePublicFile(h)).join(','))}`,
     fileName,
     utf8,
     gzip: zlib.gzipSync(utf8, { level: 6 }),
@@ -261,7 +262,13 @@ const getCssBundle = (slug, hrefs) => {
 app.get('/_assets/:file', (req, res) => {
   const fileName = String(req.params.file || '');
   if (!/^[a-z0-9-]+\.[0-9a-f]{10}\.css$/i.test(fileName)) return res.sendStatus(404);
-  const entry = cssBundleByFile.get(fileName);
+  let entry = cssBundleByFile.get(fileName);
+  // Instance mới (cold start) chưa có bundle: dựng lại từ ?src=, chỉ phục vụ khi hash khớp đúng tên file.
+  const src = req.query.src;
+  if (!entry && typeof src === 'string' && src.length <= 4000) {
+    const rebuilt = getCssBundle(fileName.split('.')[0], src.split(',').slice(0, 50));
+    if (rebuilt && rebuilt.fileName === fileName) entry = rebuilt;
+  }
   if (!entry) return res.sendStatus(404);
   res.setHeader('Content-Type', 'text/css; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
