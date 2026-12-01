@@ -1,7 +1,7 @@
 // Trang Báo cáo & Hỗ trợ (/admin-reports): admin lọc, xem chi tiết (ngữ cảnh lỗi, ảnh, lịch sử) và xử lý báo cáo
 // theo vòng đời PHẦN 6: Nhận xử lý → Chấp nhận / Từ chối → Đã khắc phục; gửi kèm version để chống 2 admin xử lý đè (409).
 // Dữ liệu người dùng gửi chỉ render bằng textContent / createElement.
-import { protectPage } from '/auth-api.js';
+import { formatUpperFullName, protectPage } from '/auth-api.js';
 import { actOnReport, fetchAdminReport, fetchAdminReports, fetchReportSummary, openAttachment } from '/support-api.js';
 import { FEATURES, KIND_LABELS, PRIORITY_LABELS, REJECT_BY_CODE, REJECT_REASONS, ROLE_LABELS, STATUS_LABELS, TICKET_CATEGORIES, categoryName, reasonName } from '/support-catalog.js';
 
@@ -31,7 +31,7 @@ const toast = (message) => {
 
 const pill = (status) => el('span', `as-pill as-pill--${status}`, STATUS_LABELS[status] || status);
 const priorityTag = (priority) => el('span', `as-priority as-priority--${priority}`, PRIORITY_LABELS[priority] || priority);
-const reporterText = (r) => `${ROLE_LABELS[r.reporter_role] || r.reporter_role} · ${r.reporter_name || `mã ${String(r.reporter_id).slice(0, 8)}`}`;
+const reporterText = (r) => `${ROLE_LABELS[r.reporter_role] || r.reporter_role} · ${formatUpperFullName(r.reporter_name) || `mã ${String(r.reporter_id).slice(0, 8)}`}`;
 const titleOf = (r) => reasonName(r.reason_code) || r.title;
 
 // ---------------------------------------------------------------- Số liệu + danh sách

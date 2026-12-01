@@ -528,3 +528,38 @@ test('support-api preserves structured 503 messages and openAttachment avoids du
     URL.revokeObjectURL = origRevoke;
   }
 });
+
+test('notification-bell uses report_summary bundled inside /api/notifications for admin and skips /api/admin/reports/summary', async () => {
+  const badgeNode = createNode('span');
+  badgeNode.hidden = true;
+  const { root, requests, bellUrl } = setupDomAndFetch({
+    fetchOverride: async (parsed) => {
+      if (parsed.pathname === '/api/users/me') {
+        return json({ id: 'admin-1', role: 'admin', full_name: 'Admin' });
+      }
+      if (parsed.pathname === '/api/notifications') {
+        return json({
+          items: [],
+          has_more: false,
+          unread_count: 0,
+          report_summary: { pending: 2, in_review: 3, critical_open: 0 }
+        });
+      }
+      return null;
+    }
+  });
+  const origQueryAll = document.querySelectorAll;
+  document.querySelectorAll = (selector) => {
+    if (selector === '[data-report-badge]') return [badgeNode];
+    return origQueryAll(selector);
+  };
+  root.dataset.role = 'admin';
+
+  await import(bellUrl);
+  await globalThis.__bellReady;
+  await pause(40);
+
+  assert.equal(badgeNode.hidden, false);
+  assert.equal(badgeNode.textContent, '5');
+  assert.equal(requests.filter((r) => r.pathname === '/api/admin/reports/summary').length, 0);
+});

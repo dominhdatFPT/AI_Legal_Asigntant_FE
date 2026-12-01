@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -126,13 +127,20 @@ const USER_NAV_ACTIVE = {
 };
 // Trang xem được khi chưa đăng nhập: user-header.js tự điền người dùng hoặc hiện nút Đăng nhập.
 const PUBLIC_USER_PAGES = new Set(['/document-viewer']);
-const USER_FONT_LINK = '<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">';
+const publicDirectory = path.join(__dirname, '..', 'public');
+const bundlesManifestFile = path.join(publicDirectory, 'bundles', 'manifest.json');
+const hasLocalFontsCss = fs.existsSync(path.join(publicDirectory, 'fonts.css'));
+// Font nội bộ (gộp vào 1 bundle CSS của trang, không gọi Google Fonts ngoài).
+const USER_FONT_LINK = hasLocalFontsCss
+  ? '<link rel="stylesheet" href="/fonts.css">'
+  : '<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">'
+    + '<noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet"></noscript>';
 // Chọn hướng chuyển động theo thứ tự mục trên navbar user, trên cả hai đầu của MPA transition.
 const USER_PAGE_TRANSITION = `<script>
 (() => {
   const order = {
     '/user-dashboard': 0,
-    '/document-storages': 1, '/form-library': 1, '/xem-mau-don': 1, '/application-submission': 1,
+    '/document-storages': 1, '/form-library': 1, '/document-viewer': 1, '/xem-mau-don': 1, '/application-submission': 1,
     '/location-search': 2,
     '/lawyer-registration': 3,
     '/chatbox': 4,
@@ -190,12 +198,312 @@ const USER_HEADER_CORE = '<link rel="stylesheet" href="/user-header.css">'
   + '<style>html.has-user body{visibility:visible!important}</style>'
   + '<script>try{if(sessionStorage.getItem("ai_legal_user"))document.documentElement.classList.add("has-user")}catch(e){}</script>';
 
-// Trang Tạo hồ sơ: tải sớm nội dung form và các module form ngay khi trình duyệt đọc <head>,
-// thay vì đợi user-dashboard-navigation.js chạy sau khi phân tích xong trang.
-const PAGE_PRELOADS = {
-  '/application-submission': '<link rel="preload" href="/api/application-submission-view" as="fetch" crossorigin>'
-    + ['/form-template-service.js', '/form-renderer.js', '/form-blocks.js', '/field-rules.js', '/admin-api.js']
-      .map((href) => `<link rel="modulepreload" href="${href}">`).join('')
+// Gộp toàn bộ CSS cục bộ của mỗi trang thành 1 file gắn content hash (/_assets/<slug>.<hash>.css, immutable)
+// và trỏ JS sang bundle ESM nén (/bundles/*.<hash>.js, immutable) → triệt tiêu chuỗi waterfall & 304 SWR thừa.
+const MAX_CSS_BUNDLES = 64;
+const cssBundleByKey = new Map();
+const cssBundleByFile = new Map();
+
+const safePublicFile = (hrefPath) => {
+  if (typeof hrefPath !== 'string' || !hrefPath.startsWith('/')) return null;
+  const clean = hrefPath.split('?')[0].split('#')[0];
+  if (!clean.endsWith('.css') || clean.includes('..') || clean.includes('\\')) return null;
+  const resolved = path.resolve(publicDirectory, clean.slice(1));
+  if (!resolved.startsWith(publicDirectory + path.sep)) return null;
+  return fs.existsSync(resolved) ? resolved : null;
+};
+
+const getCssBundle = (slug, hrefs) => {
+  const safeSlug = String(slug || 'page').replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+  const resolvedFiles = [];
+  const seen = new Set();
+  for (const href of hrefs) {
+    const file = safePublicFile(href);
+    if (file && !seen.has(file)) {
+      seen.add(file);
+      resolvedFiles.push(file);
+    }
+  }
+  if (!resolvedFiles.length) return null;
+
+  const cacheKey = `${safeSlug}|${resolvedFiles.join('|')}`;
+  const isProd = process.env.NODE_ENV === 'production';
+  const existing = cssBundleByKey.get(cacheKey);
+  if (isProd && existing) return existing;
+
+  const mtimeSig = isProd ? 'prod' : resolvedFiles.map((f) => fs.statSync(f).mtimeMs).join('|');
+  if (existing && existing.mtimeSig === mtimeSig) return existing;
+
+  const combined = resolvedFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  const utf8 = Buffer.from(combined, 'utf8');
+  const hash = crypto.createHash('sha256').update(utf8).digest('hex').slice(0, 10);
+  const fileName = `${safeSlug}.${hash}.css`;
+  const entry = {
+    url: `/_assets/${fileName}`,
+    fileName,
+    utf8,
+    gzip: zlib.gzipSync(utf8, { level: 6 }),
+    mtimeSig
+  };
+
+  if (existing && existing.fileName !== fileName) {
+    cssBundleByFile.delete(existing.fileName);
+  }
+  if (cssBundleByFile.size >= MAX_CSS_BUNDLES && !cssBundleByFile.has(fileName)) {
+    const oldest = cssBundleByFile.keys().next().value;
+    if (oldest) cssBundleByFile.delete(oldest);
+  }
+  cssBundleByKey.set(cacheKey, entry);
+  cssBundleByFile.set(fileName, entry);
+  return entry;
+};
+
+app.get('/_assets/:file', (req, res) => {
+  const fileName = String(req.params.file || '');
+  if (!/^[a-z0-9-]+\.[0-9a-f]{10}\.css$/i.test(fileName)) return res.sendStatus(404);
+  const entry = cssBundleByFile.get(fileName);
+  if (!entry) return res.sendStatus(404);
+  res.setHeader('Content-Type', 'text/css; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('Vary', 'Accept-Encoding');
+  if (/\bgzip\b/i.test(req.headers['accept-encoding'] || '')) {
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Content-Length', entry.gzip.length);
+    return res.end(entry.gzip);
+  }
+  res.setHeader('Content-Length', entry.utf8.length);
+  return res.end(entry.utf8);
+});
+
+let jsManifestCache = null;
+let jsManifestMtime = 0;
+let jsRebuildInFlight = false;
+let jsLastFreshCheck = 0;
+
+const readJsManifest = () => {
+  const isProd = process.env.NODE_ENV === 'production';
+  if (isProd && jsManifestCache) return jsManifestCache;
+  try {
+    const stat = fs.statSync(bundlesManifestFile);
+    if (!jsManifestCache || stat.mtimeMs !== jsManifestMtime) {
+      jsManifestCache = JSON.parse(fs.readFileSync(bundlesManifestFile, 'utf8'));
+      jsManifestMtime = stat.mtimeMs;
+    }
+    // Dev mode: nếu lập trình viên vừa sửa file .js/.mjs nguồn, tự rebuild nền để không bao giờ dính bundle cũ.
+    if (!isProd && !jsRebuildInFlight && (Date.now() - jsLastFreshCheck) > 1500) {
+      jsLastFreshCheck = Date.now();
+      let newestSrc = 0;
+      for (const name of fs.readdirSync(publicDirectory)) {
+        if (name.endsWith('.js') || name.endsWith('.mjs')) {
+          const m = fs.statSync(path.join(publicDirectory, name)).mtimeMs;
+          if (m > newestSrc) newestSrc = m;
+        }
+      }
+      if (newestSrc > jsManifestMtime + 500) {
+        jsRebuildInFlight = true;
+        try {
+          const { buildBundles } = require('./bundle-builder.cjs');
+          Promise.resolve(buildBundles({ silent: true }))
+            .then((nextManifest) => {
+              jsManifestCache = nextManifest;
+              jsManifestMtime = fs.statSync(bundlesManifestFile).mtimeMs;
+            })
+            .catch(() => {})
+            .finally(() => { jsRebuildInFlight = false; });
+        } catch {
+          jsRebuildInFlight = false;
+        }
+      }
+    }
+    return jsManifestCache;
+  } catch {
+    return null;
+  }
+};
+
+const FAVICON_TAG = '<link rel="icon" href="/images/national-service-logo.webp" type="image/webp">';
+const CSS_PLACEHOLDER = '<!--__AI_LEGAL_CSS_BUNDLE__-->';
+
+const optimizePageHtml = (rawHtml, { slug, reqPath = '', isAdmin = false, isUser = false } = {}) => {
+  let html = rawHtml;
+
+  // 1. Gắn favicon tái sử dụng đúng logo WebP cục bộ (0 request /favicon.ico 204 thừa).
+  if (!/<link\b[^>]*\brel=['"][^'"]*\bicon\b/i.test(html)) {
+    html = html.replace('</head>', () => `${FAVICON_TAG}</head>`);
+  }
+
+  // 2. Thay Google Fonts ngoài (2 CSS + tới 12 woff2 tách subset) bằng fonts.css cục bộ (immutable, gộp vào CSS bundle).
+  const hadGoogleFonts = /fonts\.googleapis\.com/i.test(html);
+  if (hasLocalFontsCss && (hadGoogleFonts || isAdmin || isUser)) {
+    html = html
+      .replace(/<noscript>\s*<link\b[^>]*fonts\.googleapis\.com[^>]*>\s*<\/noscript>/gi, '')
+      .replace(/<link\b[^>]*fonts\.googleapis\.com[^>]*>/gi, '')
+      .replace(/<link\b[^>]*fonts\.gstatic\.com[^>]*>/gi, '');
+  }
+
+  // 3. Gộp mọi stylesheet cục bộ thành 1 request /_assets/<slug>.<hash>.css duy nhất (immutable).
+  // Tạm tách <noscript> để không gom nhầm thẻ dự phòng (nhưng bỏ <noscript> trùng với stylesheet đã gộp).
+  const cssHrefs = hasLocalFontsCss && (hadGoogleFonts || isAdmin || isUser) ? ['/fonts.css'] : [];
+  let insertedPlaceholder = false;
+  const noscriptBlocks = [];
+  html = html.replace(/<noscript>[\s\S]*?<\/noscript>/gi, (block) => {
+    const idx = noscriptBlocks.length;
+    noscriptBlocks.push(block);
+    return `<!--__NS_${idx}__-->`;
+  });
+
+  html = html.replace(/<link\b[^>]*>/gi, (tag) => {
+    if (!/\brel=['"]stylesheet['"]/i.test(tag)) return tag;
+    const hrefMatch = tag.match(/\bhref=['"]([^'"]+)['"]/i);
+    if (!hrefMatch) return tag;
+    const href = hrefMatch[1];
+    if (!safePublicFile(href)) return tag;
+    cssHrefs.push(href);
+    if (!insertedPlaceholder) {
+      insertedPlaceholder = true;
+      return CSS_PLACEHOLDER;
+    }
+    return '';
+  });
+
+  const bundledSet = new Set(cssHrefs.map((h) => h.split('?')[0]));
+  html = html.replace(/<!--__NS_(\d+)__-->/g, (_m, idx) => {
+    const block = noscriptBlocks[Number(idx)] || '';
+    const hrefMatch = block.match(/<noscript>\s*<link\b[^>]*\bhref=['"]([^'"]+)['"][^>]*>\s*<\/noscript>/i);
+    if (hrefMatch && bundledSet.has(hrefMatch[1].split('?')[0])) return '';
+    return block;
+  });
+
+  const cssBundle = getCssBundle(slug, cssHrefs);
+  if (cssBundle) {
+    const linkTag = `<link rel="stylesheet" href="${cssBundle.url}">`;
+    if (insertedPlaceholder) {
+      html = html.replace(CSS_PLACEHOLDER, () => linkTag);
+    } else {
+      html = html.replace('</head>', () => `${linkTag}</head>`);
+    }
+  } else if (insertedPlaceholder) {
+    html = html.replace(CSS_PLACEHOLDER, '');
+  }
+
+  // 4. Trỏ module JS sang bundle ESM gắn content hash (immutable) + importmap chia sẻ singleton auth-core.
+  const manifest = readJsManifest();
+  const b = manifest?.bundles;
+  if (b) {
+    let needsImportMap = false;
+    const importMapOverrides = {};
+    const removeScript = (src) => {
+      const esc = src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      html = html.replace(new RegExp(`<script\\b[^>]*\\bsrc=['"]${esc}['"][^>]*>\\s*<\\/script>`, 'gi'), '');
+    };
+    const replaceScript = (src, target) => {
+      if (!target) return;
+      const esc = src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      html = html.replace(new RegExp(`(<script\\b[^>]*\\bsrc=['"])${esc}(['"][^>]*>)`, 'gi'), `$1${target}$2`);
+    };
+    const replaceUserShell = (target, { dropChat = true, dropTheme = true } = {}) => {
+      if (!target) return;
+      replaceScript('/user-header.js', target);
+      removeScript('/pill-nav.js');
+      removeScript('/ghost-fibers.js');
+      removeScript('/line-waves.js');
+      if (dropChat) removeScript('/ai-chat-launcher.js');
+      if (dropTheme) removeScript('/user-page-theme.js');
+    };
+
+    if (reqPath === '/admin-legal-documents' && b['page-admin-legal-documents']) {
+      removeScript('/notification-bell.js');
+      replaceScript('/admin-legal-documents.js', b['page-admin-legal-documents']);
+    } else if (reqPath === '/forgot-password' && b['page-forgot-password']) {
+      replaceScript('/forgot-password.js', b['page-forgot-password']);
+    } else if (reqPath === '/' && b['page-welcome']) {
+      replaceScript('/drum-constellation.js', b['page-welcome']);
+      removeScript('/legal-markdown.js');
+    } else if (slug === 'not-found' && b['page-not-found']) {
+      replaceScript('/faulty-terminal.js', b['page-not-found']);
+      removeScript('/fuzzy-text.js');
+      removeScript('/glitch-text.js');
+    } else if ((reqPath === '/login' || reqPath === '/signup') && b['auth-fx'] && b['page-auth']) {
+      replaceScript('/auth-showcase.js', b['auth-fx']);
+      for (const s of ['/auth-motion.js', '/drum-constellation.js', '/auth-decor.js', '/split-flap-text.js', '/auth-deck.js', '/gooey-nav.js']) {
+        removeScript(s);
+      }
+      removeScript('/spring-check.js');
+      replaceScript('/signup-auth.js', b['page-auth']);
+      needsImportMap = true;
+    } else if (reqPath === '/admin-reports' && b['page-admin-reports']) {
+      removeScript('/notification-bell.js');
+      removeScript('/ai-chat-launcher.js');
+      replaceScript('/admin-reports.js', b['page-admin-reports']);
+      needsImportMap = true;
+    } else if (reqPath === '/admin-broadcasts' && b['page-admin-broadcasts']) {
+      removeScript('/notification-bell.js');
+      removeScript('/ai-chat-launcher.js');
+      replaceScript('/admin-broadcasts.js', b['page-admin-broadcasts']);
+      needsImportMap = true;
+    } else if (reqPath === '/dashboard' && b['page-admin-dashboard']) {
+      removeScript('/notification-bell.js');
+      removeScript('/ai-chat-launcher.js');
+      html = html.replace(/<script\s+type=['"]module['"]>\s*import\s*\{\s*protectPage\s*\}\s*from\s*['"]\/auth-api\.js['"];\s*await\s+protectPage\(\['admin'\]\);\s*await\s+import\(['"]\/admin-dashboard-data\.js['"]\);\s*<\/script>/i, '');
+      replaceScript('/admin-reports-widget.js', b['page-admin-dashboard']);
+      needsImportMap = true;
+    } else if ((reqPath === '/land-form-templates' || reqPath === '/business-form-templates' || reqPath === '/form-template-editor') && b['page-admin-forms']) {
+      removeScript('/notification-bell.js');
+      removeScript('/ai-chat-launcher.js');
+      replaceScript('/form-templates-admin.js', b['page-admin-forms']);
+      needsImportMap = true;
+    } else if (reqPath === '/user-management' && b['page-user-management']) {
+      removeScript('/notification-bell.js');
+      removeScript('/ai-chat-launcher.js');
+      importMapOverrides['/admin-users.js'] = b['page-user-management'];
+      importMapOverrides['/admin-lawyer-review.js'] = b['page-user-management'];
+      needsImportMap = true;
+    } else if (isAdmin) {
+      replaceScript('/notification-bell.js', b['admin-bell']);
+      needsImportMap = true;
+    } else if (isUser) {
+      if (reqPath === '/document-storages' && b['page-document-storages']) {
+        replaceUserShell(b['page-document-storages']);
+        importMapOverrides['/contract-catalog.js'] = b['page-document-storages'];
+      } else if (reqPath === '/document-viewer' && b['page-document-viewer']) {
+        replaceUserShell(b['page-document-viewer'], { dropChat: false, dropTheme: false });
+        removeScript('/contract-viewer.js');
+      } else if (reqPath === '/form-library' && b['page-form-library']) {
+        replaceUserShell(b['page-form-library']);
+        removeScript('/form-library.js');
+      } else if (reqPath === '/chatbox' && b['page-chatbox']) {
+        replaceUserShell(b['page-chatbox']);
+        importMapOverrides['/chatbox.js'] = b['page-chatbox'];
+      } else if (reqPath === '/support' && b['page-support']) {
+        replaceUserShell(b['page-support']);
+        removeScript('/support-page.js');
+      } else if (reqPath === '/detail-information' && b['user-shell']) {
+        replaceUserShell(b['user-shell'], { dropChat: false, dropTheme: false });
+      } else if (b['user-shell-chat']) {
+        replaceUserShell(b['user-shell-chat']);
+      }
+      needsImportMap = true;
+    }
+
+    if (needsImportMap && manifest.importMap) {
+      const mergedImports = { ...manifest.importMap, ...importMapOverrides };
+      const importMapJson = JSON.stringify({ imports: mergedImports }).replace(/</g, '\\u003c');
+      html = html.replace('<head>', () => `<head><script type="importmap">${importMapJson}</script>`);
+    }
+  }
+
+  return html;
+};
+
+// Trang Tạo hồ sơ: tải sớm nội dung form và 1 bundle submission-kit duy nhất ngay khi đọc <head>.
+const getPagePreloads = (reqPath) => {
+  if (reqPath !== '/application-submission') return '';
+  const kit = readJsManifest()?.bundles?.['submission-kit'];
+  const modulePreloads = kit
+    ? `<link rel="modulepreload" href="${kit}">`
+    : ['/form-template-service.js', '/form-renderer.js', '/form-blocks.js', '/field-rules.js', '/admin-api.js']
+      .map((href) => `<link rel="modulepreload" href="${href}">`).join('');
+  return `<link rel="preload" href="/api/application-submission-view" as="fetch" crossorigin>${modulePreloads}`;
 };
 
 const sendUserPage = (fileName) => (req, res, next) => {
@@ -209,23 +517,23 @@ const sendUserPage = (fileName) => (req, res, next) => {
       ? USER_HEADER_CORE
       : `${USER_FONT_LINK}${USER_HEADER_CORE}`;
     const page = rawPage
-      .replace('</head>', `${PAGE_PRELOADS[req.path] || ''}${headSnippet}</head>`)
+      .replace('</head>', `${getPagePreloads(req.path)}${headSnippet}</head>`)
       .replace('<!-- user-header -->', header)
       .replace('<!-- user-footer -->', readPageFile(userFooterFile));
-    res.type('html').send(withApiBase(page, req));
+    const slug = path.basename(fileName, '.html');
+    res.type('html').send(withApiBase(optimizePageHtml(page, { slug, reqPath: req.path, isUser: true }), req));
   } catch (error) {
     next(error);
   }
 };
 
-const publicDirectory = path.join(__dirname, '..', 'public');
-// Cache dài (immutable) cho ảnh, thumbnail WebP và PNG/PDF mẫu. JS/CSS dùng max-age + stale-while-revalidate
-// để chuyển trang dùng disk cache ngay (0 request 304 thừa) mà vẫn cập nhật mượt sau deploy.
-const LONG_CACHE_STATIC = /^(?:images\/|reference-templates\/(?:thumbs\/.+\.webp|.+\.(?:png|pdf))$)/;
+// Cache dài (immutable) cho ảnh, font, bundle gắn hash, thumbnail WebP và PNG/PDF mẫu.
+// Các file tĩnh không gắn hash vẫn dùng max-age + stale-while-revalidate.
+const LONG_CACHE_STATIC = /^(?:images\/|fonts\/|bundles\/|reference-templates\/(?:thumbs\/.+\.webp|.+\.(?:png|pdf))$)/;
 const ASSET_CACHE_STATIC = /\.(?:css|js|mjs|lottie)$/i;
 const ASSET_CACHE_HEADER = process.env.NODE_ENV === 'production'
   ? 'public, max-age=3600, stale-while-revalidate=86400'
-  : 'public, max-age=60, stale-while-revalidate=300';
+  : 'public, max-age=300, stale-while-revalidate=60';
 app.use(express.static(publicDirectory, {
   setHeaders: (res, filePath) => {
     const rel = path.relative(publicDirectory, filePath).split(path.sep).join('/');
@@ -244,12 +552,10 @@ const adminSidebarFile = path.join(__dirname, 'partials', 'admin-sidebar.html');
 const adminTopbarFile = path.join(__dirname, 'partials', 'admin-topbar.html');
 const ADMIN_NAV_ACTIVE = {
   '/dashboard': 'tong-quan',
-  '/landforms': 'ho-so-dat-dai',
-  '/land-forms': 'ho-so-dat-dai',
-  '/businessforms': 'ho-so-ho-kinh-doanh',
+  '/land-form-templates': 'ho-so-dat-dai',
   '/business-form-templates': 'ho-so-ho-kinh-doanh',
   '/user-management': 'quan-ly-nguoi-dung',
-  '/lawyer-management': 'quan-ly-luat-su',
+  '/admin-legal-documents': 'quan-ly-van-ban-luat',
   '/admin-reports': 'bao-cao-ho-tro',
   '/admin-broadcasts': 'thong-bao-he-thong'
 };
@@ -263,7 +569,18 @@ const sendAdminPage = (fileName) => (req, res, next) => {
     const page = readPageFile(path.join(pagesDirectory, fileName))
       .replace('<!-- admin-sidebar -->', sidebar)
       .replace('<!-- admin-topbar -->', topbar);
-    res.type('html').send(withApiBase(page, req));
+    const slug = path.basename(fileName, '.html');
+    res.type('html').send(withApiBase(optimizePageHtml(page, { slug, reqPath: req.path, isAdmin: true }), req));
+  } catch (error) {
+    next(error);
+  }
+};
+
+const sendStaticPage = (fileName) => (req, res, next) => {
+  try {
+    const page = readPageFile(path.join(pagesDirectory, fileName));
+    const slug = path.basename(fileName, '.html');
+    res.type('html').send(withApiBase(optimizePageHtml(page, { slug, reqPath: req.path }), req));
   } catch (error) {
     next(error);
   }
@@ -799,23 +1116,15 @@ app.use('/api/procedures', proxyApi('procedure', () => {
   invalidateCatalogMemory({ custom: true });
 }));
 
-app.get('/', (req, res) => {
-  res.sendFile(path.join(pagesDirectory, 'welcome.html'));
-});
+app.get('/', sendStaticPage('welcome.html'));
 
 // Đăng nhập và Đăng ký là hai khung trên cùng một trang; đường dẫn quyết định khung nào nằm trước.
-app.get(['/login', '/signup'], (req, res) => {
-  res.sendFile(path.join(pagesDirectory, 'auth.html'));
-});
+app.get(['/login', '/signup'], sendStaticPage('auth.html'));
 
 // Điều khoản sử dụng & Chính sách bảo vệ dữ liệu cá nhân (link từ trang Đăng ký).
-app.get('/dieu-khoan', (req, res) => {
-  res.sendFile(path.join(pagesDirectory, 'dieu-khoan.html'));
-});
+app.get('/terms', sendStaticPage('dieu-khoan.html'));
 
-app.get('/forgot-password', (req, res) => {
-  res.sendFile(path.join(pagesDirectory, 'forgot-password.html'));
-});
+app.get('/forgot-password', sendStaticPage('forgot-password.html'));
 
 // Bộ nhớ đệm (in-memory cache) cấu hình Firebase để tránh đọc đĩa và parse regex mỗi request
 let cachedFirebaseConfig = null;
@@ -882,13 +1191,12 @@ app.get('/api/firebase-config', (req, res) => {
 
 app.get('/dashboard', sendAdminPage('dashboard.html'));
 
-app.get('/landforms', sendAdminPage('LandForms-admin.html'));
-app.get('/land-forms', (req, res) => res.redirect(301, '/landforms'));
+app.get('/land-form-templates', sendAdminPage('LandForms-admin.html'));
 
 app.get('/detail-information', sendUserPage('detail-information.html'));
 
 app.get('/user-management', sendAdminPage('user-management.html'));
-app.get('/lawyer-management', sendAdminPage('lawyer-management.html'));
+app.get('/admin-legal-documents', sendAdminPage('admin-legal-documents.html'));
 app.get('/admin-reports', sendAdminPage('admin-reports.html'));
 app.get('/admin-broadcasts', sendAdminPage('admin-broadcasts.html'));
 // Đường dẫn cũ / đường dẫn trong notification DB chuyển về route FE hiện hành
@@ -906,11 +1214,10 @@ app.get('/lawyer/dashboard', (req, res) => res.redirect(302, '/user-dashboard'))
 // Keep the existing Procedure library available on its own route.
 app.get('/form-library', sendUserPage('form-library.html'));
 
-app.get('/businessforms', sendAdminPage('business-form-templates.html'));
-app.get('/business-form-templates', (req, res) => res.redirect(301, '/businessforms'));
+app.get('/business-form-templates', sendAdminPage('business-form-templates.html'));
 
 // Trang Thêm/Sửa mẫu đơn dùng chung cho Hồ sơ đất đai và Hồ sơ hộ kinh doanh.
-app.get('/form-templates/editor', sendAdminPage('form-template-editor.html'));
+app.get('/form-template-editor', sendAdminPage('form-template-editor.html'));
 
 app.get('/user-dashboard', sendUserPage('user-dashboard.html'));
 
@@ -951,8 +1258,11 @@ const renamedPaths = {
   '/applicationSubmission': '/application-submission',
   '/kho-mau-don-tham-khao': '/document-storages',
   '/document-templates': '/document-storages',
-  '/land-forms': '/landforms',
-  '/business-form-templates': '/businessforms',
+  '/dieu-khoan': '/terms',
+  '/landforms': '/land-form-templates',
+  '/land-forms': '/land-form-templates',
+  '/businessforms': '/business-form-templates',
+  '/form-templates/editor': '/form-template-editor',
   '/xem-mau-don': '/document-viewer'
 };
 Object.entries(renamedPaths).forEach(([oldPath, newPath]) => {
@@ -964,7 +1274,8 @@ Object.entries(renamedPaths).forEach(([oldPath, newPath]) => {
 // Trang 404 cho mọi đường dẫn không khớp ở trên; đường dẫn /api/ trả JSON.
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ message: 'Không tìm thấy' });
-  res.status(404).sendFile(path.join(pagesDirectory, 'not-found.html'));
+  const html = optimizePageHtml(readPageFile(path.join(pagesDirectory, 'not-found.html')), { slug: 'not-found', reqPath: req.path });
+  res.status(404).type('html').send(html);
 });
 
 // Bắt đầu lắng nghe các kết nối

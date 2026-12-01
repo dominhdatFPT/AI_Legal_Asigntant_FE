@@ -37,6 +37,9 @@ export const api = async (path, options) => {
 export const fetchUsersPage = ({ page = 1, pageSize = 100, deleted = false } = {}) =>
   api(`/api/users?page=${page}&page_size=${pageSize}&deleted=${deleted}`);
 
+export const fetchUserSummary = ({ includeProfiles = true } = {}) =>
+  api(includeProfiles ? '/api/users/summary?include_profiles=true' : '/api/users/summary');
+
 export const fetchUserCitizenProfile = (userId) =>
   api(`/api/users/${encodeURIComponent(userId)}/citizen-profile`);
 

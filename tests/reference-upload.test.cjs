@@ -149,7 +149,7 @@ test('FE proxies every catalog page and public assets without forwarding authent
     invalidType = true;
     assert.equal((await fetch(base + reference.pages[0])).status, 503);
     assert.equal((await fetch(base + '/api/reference-assets/private.pem')).status, 404);
-    for (const route of ['/landforms', '/business-form-templates']) {
+    for (const route of ['/land-form-templates', '/business-form-templates']) {
       const html = await (await fetch(base + route)).text();
       assert.match(html, /accept="\.pdf,application\/pdf"/);
       assert.match(html, /\/api\/contracts\/reference-catalog/);

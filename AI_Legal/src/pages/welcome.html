@@ -238,6 +238,15 @@
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 80px -30px rgba(0, 0, 0, 0.9);
     }
 
+    /* Đồng bộ với khung chat các trang khác (admin-ai-chat.css) nhưng giữ nền tối của trang Welcome */
+    .chat-send { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: #B4161B; color: #fff; cursor: pointer; transition: background 0.15s ease, transform 0.15s ease; }
+    .chat-send:hover:not(:disabled) { background: #C9221F; transform: translateY(-1px); }
+    .chat-send svg { width: 20px; height: 20px; }
+    .chat-robot { position: relative; display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; padding: 0; color: #93000b; background: linear-gradient(145deg, #fffaf5 4%, #f4e3d7 100%); border: 1px solid rgba(147, 0, 11, 0.2); border-radius: 50%; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .chat-robot:hover { transform: translateY(-3px) scale(1.035); }
+    .chat-robot dotlottie-wc { display: block; width: 64px; height: 64px; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .chat-robot { transition: none; } }
+
     .chat-panel.is-open {
       opacity: 1;
       transform: none;
@@ -269,11 +278,19 @@
     }
     .chat-panel.is-zoomed-2x .bubble-bot,
     .chat-panel.is-zoomed-2x .bubble-user {
-      padding: 1.1rem 1.4rem !important;
-      font-size: 1.35rem !important;
-      line-height: 2.1rem !important;
-      border-radius: 20px !important;
-      max-width: 90% !important;
+      padding: 1.05rem 1.3rem !important;
+      font-size: 1.125rem !important;
+      line-height: 1.68 !important;
+      border-radius: 18px !important;
+      max-width: 96% !important;
+    }
+    .chat-panel.is-zoomed-2x .bubble-bot:has(.legal-sources-bar, .legal-md-table-wrap, .legal-md-h2) {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    .chat-panel.is-zoomed-2x .chat-bot-copy {
+      font-size: 0.85rem !important;
+      padding: 0.3rem 0.7rem !important;
     }
     .chat-panel.is-zoomed-2x #chat-input {
       min-height: 3.5rem !important;
@@ -283,10 +300,8 @@
       padding-right: 1.5rem !important;
     }
     .chat-panel.is-zoomed-2x #chat-send {
-      min-height: 3.5rem !important;
-      padding-left: 1.75rem !important;
-      padding-right: 1.75rem !important;
-      font-size: 1.15rem !important;
+      width: 3.5rem !important;
+      height: 3.5rem !important;
     }
     .chat-panel.is-zoomed-2x .suggested-pill {
       font-size: 1.1rem !important;
@@ -310,20 +325,59 @@
     }
 
     .bubble-bot {
-      background: rgba(255, 255, 255, 0.06);
-      color: #F3E9E6;
-      border-radius: 6px 18px 18px 18px;
+      max-width: 96%;
+      padding: 13px 15px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.045));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.6);
+      color: #F5ECE8;
+      border-radius: 6px 16px 16px 16px;
+    }
+    .bubble-bot:has(.legal-sources-bar, .legal-md-table-wrap, .legal-md-h2) {
+      width: 100%;
+      max-width: 100%;
+    }
+    .chat-bot-turn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .chat-bot-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #CDBCB6;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .chat-bot-copy:hover {
+      background: rgba(242, 181, 68, 0.14);
+      border-color: rgba(242, 181, 68, 0.4);
+      color: #F6C768;
+    }
+    .chat-bot-copy.is-copied {
+      background: rgba(63, 191, 127, 0.16);
+      border-color: rgba(63, 191, 127, 0.45);
+      color: #6EE7B7;
     }
 
     .bubble-user {
       background: var(--son);
       color: #fff;
-      border-radius: 18px 6px 18px 18px;
+      border-radius: 16px 6px 16px 16px;
+      box-shadow: 0 6px 18px -10px rgba(180, 22, 27, 0.65);
     }
 
     .bubble-bot,
     .bubble-user {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
 
     .chat-scroll {
@@ -794,6 +848,41 @@
         transition: none;
       }
     }
+    /* ===== Khung chat: đồng bộ y hệt khung chat các trang khác (giá trị lấy từ admin-ai-chat.css) ===== */
+    #chat-panel { background: #faf5f3; color: #51332d; border: 1px solid #d9b8ae; border-radius: 18px; box-shadow: 0 24px 70px rgba(110, 56, 43, .16), 0 6px 18px rgba(110, 56, 43, .08); }
+    #chat-panel > div:first-child { padding: 0 0 10px; background: #faf5f3; border-bottom: 1px solid #e3ccc3; }
+    #chat-panel .chat-head { margin: 0 0 10px; padding: 17px 16px; gap: 11px; color: #faf6f2; background: linear-gradient(120deg, #760c16, #a5111d 68%, #bd1824); }
+    #chat-panel .chat-head > div:first-child { gap: 11px; min-width: 0; }
+    #chat-panel .chat-head-icon { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; color: #fff0e7; background: rgba(250, 246, 242, .12); border: 1px solid rgba(250, 246, 242, .18); border-radius: 12px; }
+    #chat-panel .chat-head-icon svg, #chat-panel .chat-msg-icon svg { width: 20px; height: 20px; }
+    #chat-panel #chat-title { font-size: 14px; line-height: 19px; font-weight: 600; letter-spacing: 0; }
+    #chat-panel .chat-head p { margin-top: 3px; color: rgba(255, 248, 245, .78); font-size: 12px; line-height: 16px; }
+    #chat-panel .chat-head button { width: 34px; height: 34px; margin: 0; color: #fcf5f2; background: rgba(250, 246, 242, .12); border: 1px solid rgba(250, 246, 242, .18); border-radius: 10px; }
+    #chat-panel .chat-head button:hover { background: rgba(250, 246, 242, .24); border-color: rgba(250, 246, 242, .35); }
+    #chat-panel .chat-head button svg { width: 17px; height: 17px; }
+    #chat-panel #topic-tabs { margin: 0; padding: 0 15px; }
+    #chat-panel .topic-tab { color: #8a6258; background: #fcf5f2; border: 1px solid #dfc7bd; }
+    #chat-panel .topic-tab:hover { background: #fff4f2; border-color: #d99593; }
+    #chat-panel .topic-tab[aria-selected="true"] { color: #fcf5f2; background: linear-gradient(135deg, #a64031, #b8503c); border-color: #bc705c; }
+    #chat-panel #chat-messages { padding: 18px 15px 12px; background: linear-gradient(#faf5f3, #f8efea); scrollbar-color: #bb9c92 transparent; }
+    #chat-panel .chat-welcome { align-items: flex-start; gap: 9px; }
+    #chat-panel .chat-msg-icon { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; color: #a64031; background: #f2dfd8; border-radius: 9px; }
+    #chat-panel .chat-msg-icon svg { width: 17px; height: 17px; }
+    #chat-panel .bubble-bot { max-width: 88%; padding: 11px 12px; color: #51332d; background: #faf6f2; border: 1px solid #e3d2ca; border-radius: 4px 13px 13px 13px; font-size: 13px; line-height: 1.55; font-weight: 400; }
+    #chat-panel .bubble-user { max-width: 88%; padding: 11px 12px; color: #fcf5f2; background: linear-gradient(135deg, #a64031, #b8503c); border: 1px solid #bc705c; border-radius: 13px 4px 13px 13px; font-size: 13px; line-height: 1.55; }
+    #chat-panel #typing-indicator { color: #8e6b63; }
+    #chat-panel #typing-indicator .typing-dot { background: #ad8040; }
+    #chat-panel > div:last-child { padding: 11px 13px 13px; background: #faf6f2; border-top: 1px solid #e3ccc3; }
+    #chat-panel #suggested-buttons { gap: 7px; padding: 0 0 10px; }
+    #chat-panel .sample-query { min-height: 34px; padding: 7px 10px; color: #8a6258; background: #fcf5f2; border: 1px solid #dfc7bd; border-radius: 999px; font-size: 12.5px; line-height: 16px; font-weight: 400; }
+    #chat-panel .sample-query:hover { background: #fff4f2; border-color: #d99593; }
+    #chat-panel #chat-form { align-items: flex-end; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid #dcc3b9; border-radius: 12px; background: #faf6f2; transition: border-color .15s ease, box-shadow .15s ease; }
+    #chat-panel #chat-form:focus-within { border-color: #b85e4d; box-shadow: 0 0 0 3px rgba(166, 64, 49, .12); }
+    #chat-panel #chat-input { min-height: 38px; max-height: 86px; padding: 9px 0; border: 0; border-radius: 0; background: transparent; color: #51332d; font-size: 13px; line-height: 20px; }
+    #chat-panel #chat-input::placeholder { color: #ab8a80; }
+    #chat-panel .chat-send { width: 40px; height: 40px; border-radius: 10px; background: #a64031; color: #fcf5f2; }
+    #chat-panel .chat-send:hover:not(:disabled) { background: #812f24; }
+    #chat-panel .chat-footnote { margin: 8px 2px 0; color: #9e8078; font-size: 11.5px; line-height: 15px; }
   </style>
 </head>
 
@@ -807,7 +896,7 @@
     <div class="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 sm:h-[76px] flex items-center justify-between gap-6">
       <a class="flex items-center gap-3 shrink-0" href="#top" aria-label="AI Legal Assistant, về đầu trang">
         <img alt="" class="w-9 h-9 rounded-[10px] object-cover" width="36" height="36"
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnlkQoeQ9cz3O0zHezfnJW4i8PbOqNuqCM_y55TX3U1BXwu363H9aKum-CzoC6jH3E8KgRmTnjg6ahp1_0U4Uu7KlgoL-NddAXz2D2XhnbRhUHSynxMXspIRWCp6gO9GfE0mPu7xSV2yXkstnSI-UqyLL9cUZYchWEE_xXHwAcKYC8mOAVROpEiOiEoUh4IIBkqehqRVdGI1SJcTeCy9fwRTkBk3nvQPwTzqMV5ckvIWSpXGRWVNBSEZ2AgnWqrWF4-gE">
+          src="/images/national-service-logo.webp">
         <span class="brand-name text-[15px] font-normal tracking-[-0.01em] text-white" translate="no">AI Legal Assistant</span>
       </a>
 
@@ -1218,7 +1307,7 @@
       <div class="lg:col-span-5">
         <a class="inline-flex items-center gap-3" href="#top">
           <img alt="" class="w-9 h-9 rounded-[10px] object-cover" width="36" height="36" loading="lazy"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSTtZViAPrdvLgwlXrraqYyxYu77OyhJx-IxvOSeX3LOh_zSt4tL2eWmLFqogC6qDfMKw22GeoLNnkUa0kq4rIK7tHqFND_BwUtMQKmVH4s7hCcToCkvmOHKFoyr8jgRAeJcAAWsPke34s3eEZVKdV-vuXYuIflXO0soosD0ZsEhpNIbD4VBvmAWGk5t_iPdCtV7mfYrRSHSGTo7AmmWs5Mbo6lWqJurbEeDOYo5XhHJF09xpEAeH1KNIk-HUGmmzWk50">
+            src="/images/themes/welcome-badge.webp">
           <span class="text-[15px] text-white" translate="no">AI Legal Assistant</span>
         </a>
         <p class="mt-5 max-w-sm font-light leading-relaxed">
@@ -1248,8 +1337,8 @@
         <ul class="mt-4 space-y-2.5 font-light">
           <li><a class="hover:text-white" href="mailto:support@legalai.vn">support@legalai.vn</a></li>
           <li><a class="hover:text-white" href="tel:19001234">Hotline 1900 1234</a></li>
-          <li><a class="hover:text-white" href="/dieu-khoan#dieu-khoan-su-dung">Điều khoản sử dụng</a></li>
-          <li><a class="hover:text-white" href="/dieu-khoan#bao-ve-du-lieu">Chính sách bảo mật</a></li>
+          <li><a class="hover:text-white" href="/terms#terms-of-use">Điều khoản sử dụng</a></li>
+          <li><a class="hover:text-white" href="/terms#data-protection">Chính sách bảo mật</a></li>
         </ul>
       </div>
     </div>
@@ -1270,19 +1359,12 @@
       class="chat-panel w-[calc(100vw-2rem)] sm:w-[390px] h-[min(580px,calc(100dvh-6.5rem))] bg-[#1F0809] text-white rounded-[24px] overflow-hidden flex flex-col"
       id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title">
       <div class="px-5 pt-5 pb-4">
-        <div class="flex items-start justify-between gap-3">
+        <div class="chat-head flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <span class="lotus-avatar" aria-hidden="true">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 4.5c2.1 2.2 3.1 4.6 3.1 7.1 0 2.6-1 4.8-3.1 6.4-2.1-1.6-3.1-3.8-3.1-6.4 0-2.5 1-4.9 3.1-7.1Z"></path>
-                <path d="M8.9 9.4C6.9 8.8 4.9 9 3 9.8c.7 4 3.9 7.5 9 8.2"></path>
-                <path d="M15.1 9.4c2-.6 4-.4 5.9.4-.7 4-3.9 7.5-9 8.2"></path>
-                <path d="M5.5 20.5c4-1.2 9-1.2 13 0"></path>
-              </svg>
-            </span>
+            <span class="chat-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z M8 9h8M8 12h5"></path></svg></span>
             <div>
-            <h2 class="text-[1.375rem] font-normal tracking-[-0.02em] text-white" id="chat-title">Trợ lý AI pháp lý</h2>
-            <p class="flex items-center gap-1.5 text-xs text-[#A8948F] mt-1">
+            <h2 class="text-[15px] font-semibold leading-tight text-white" id="chat-title">Trợ lý AI pháp lý</h2>
+            <p class="flex items-center gap-1.5 text-xs text-[#F4DCD6] mt-1">
               <span class="w-2 h-2 rounded-[999px] bg-[#3FBF7F]" aria-hidden="true"></span>
               Không cần đăng nhập
             </p>
@@ -1315,7 +1397,8 @@
 
       <div class="chat-scroll flex-1 overflow-y-auto overscroll-contain px-5 py-2 space-y-3 text-sm leading-relaxed"
         id="chat-messages" role="log" aria-live="polite" aria-label="Hội thoại với trợ lý AI">
-        <div class="flex">
+        <div class="flex chat-welcome">
+          <span class="chat-msg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1 M9 12h6m-3-3v6"></path></svg></span>
           <div class="bubble-bot px-3.5 py-2.5 max-w-[92%] font-light">
             Xin chào! Hãy cho tôi biết bạn đang cần làm thủ tục <strong class="font-semibold">đất đai</strong>, <strong class="font-semibold">hộ kinh doanh</strong>
             hay <strong class="font-semibold">doanh nghiệp</strong>, tôi sẽ hướng dẫn từng bước.
@@ -1338,31 +1421,32 @@
           <textarea
             class="flex-1 min-w-0 min-h-[44px] max-h-[140px] rounded-[18px] border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-[#A8948F] focus:outline-none focus:border-[#F2B544] resize-none overflow-y-auto leading-relaxed custom-scrollbar"
             id="chat-input" name="message" placeholder="Nhập câu hỏi của bạn… (Shift+Enter để xuống dòng)" rows="1"></textarea>
-          <button class="btn-pill !min-h-[44px] !px-5 shrink-0 disabled:opacity-60 self-end" id="chat-send" type="submit">Gửi</button>
+          <button class="chat-send shrink-0 disabled:opacity-60 self-end" id="chat-send" type="submit" aria-label="Gửi câu hỏi" title="Gửi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </form>
+        <p class="chat-footnote">Câu trả lời do AI tổng hợp để tham khảo. Vui lòng đối chiếu yêu cầu của cơ quan tiếp nhận hồ sơ.</p>
       </div>
     </section>
 
-    <button
-      class="inline-flex items-center justify-center gap-2 w-14 h-14 sm:w-auto sm:px-5 rounded-[999px] bg-[#B4161B] hover:bg-[#C9221F] text-white text-sm font-semibold uppercase tracking-[0.04em] shadow-[0_16px_40px_-14px_rgba(0,0,0,0.9)] transition-colors"
-      type="button" id="chat-launcher" aria-expanded="false" aria-controls="chat-panel" aria-label="Mở trợ lý AI">
-      <span data-launcher-icon="open">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 4.5c2.1 2.2 3.1 4.6 3.1 7.1 0 2.6-1 4.8-3.1 6.4-2.1-1.6-3.1-3.8-3.1-6.4 0-2.5 1-4.9 3.1-7.1Z"></path>
-          <path d="M8.9 9.4C6.9 8.8 4.9 9 3 9.8c.7 4 3.9 7.5 9 8.2"></path>
-          <path d="M15.1 9.4c2-.6 4-.4 5.9.4-.7 4-3.9 7.5-9 8.2"></path>
-          <path d="M5.5 20.5c4-1.2 9-1.2 13 0"></path>
-        </svg>
-      </span>
-      <span class="hidden" data-launcher-icon="close">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </span>
-      <span class="hidden sm:inline" data-launcher-label aria-hidden="true">Hỏi trợ lý AI</span>
-    </button>
+    <!-- Nút mở chat: robot động giống nút chat ở các trang đã đăng nhập (ai-chat-launcher.js) -->
+    <button class="chat-robot" type="button" id="chat-launcher" aria-expanded="false" aria-controls="chat-panel" aria-label="Mở trợ lý AI" title="Trợ lý AI pháp lý"></button>
   </div>
 
+  <script type="module">
+    // Robot động cho nút chat (cùng tệp /ai-robot.lottie và dotlottie trong vendor như ai-chat-launcher.js)
+    const robotButton = document.getElementById('chat-launcher');
+    import('/vendor/dotlottie/dotlottie-wc.js')
+      .then(({ setWasmUrl }) => { setWasmUrl('/vendor/dotlottie/dotlottie-player.wasm'); return customElements.whenDefined('dotlottie-wc'); })
+      .then(() => {
+        const player = document.createElement('dotlottie-wc');
+        player.setAttribute('src', '/ai-robot.lottie');
+        player.setAttribute('loop', '');
+        player.setAttribute('speed', '0.48');
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) player.setAttribute('autoplay', '');
+        player.setAttribute('aria-hidden', 'true');
+        robotButton?.append(player);
+      })
+      .catch(() => {});
+  </script>
   <script src="/drum-constellation.js"></script>
   <script src="/legal-markdown.js"></script>
   <script>
@@ -1594,9 +1678,6 @@
     const setChat = (open, { returnFocus = true } = {}) => {
       chatPanel.classList.toggle('is-open', open);
       launcher.setAttribute('aria-expanded', String(open));
-      launcher.querySelector('[data-launcher-icon="open"]').classList.toggle('hidden', open);
-      launcher.querySelector('[data-launcher-icon="close"]').classList.toggle('hidden', !open);
-      launcher.querySelector('[data-launcher-label]').textContent = open ? 'Đóng' : 'Hỏi trợ lý AI';
       launcher.setAttribute('aria-label', open ? 'Đóng trợ lý AI' : 'Mở trợ lý AI');
       if (open) {
         // Đợi panel hiện (visibility) rồi mới đặt con trỏ vào ô nhập
@@ -1733,14 +1814,52 @@
 
     const appendBubble = (kind) => {
       const row = document.createElement('div');
-      row.className = kind === 'user' ? 'flex justify-end' : 'flex';
+      row.className = kind === 'user' ? 'flex justify-end' : 'chat-bot-turn';
       const bubble = document.createElement('div');
       bubble.className = kind === 'user'
         ? 'bubble-user px-3.5 py-2 max-w-[85%] whitespace-pre-wrap'
-        : 'bubble-bot px-3.5 py-2.5 max-w-[92%] whitespace-pre-wrap font-light';
+        : 'bubble-bot admin-ai-bubble whitespace-pre-wrap';
       row.append(bubble);
       chatMessages.insertBefore(row, typingIndicator);
       return bubble;
+    };
+
+    const addWelcomeCopyAction = (bubble, rawText) => {
+      const turn = bubble?.parentElement;
+      if (!turn || !rawText) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chat-bot-copy';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '13');
+      svg.setAttribute('height', '13');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.8');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', 'M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1');
+      svg.append(p);
+      const label = document.createElement('span');
+      label.textContent = 'Sao chép';
+      btn.append(svg, label);
+      let timer = 0;
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(String(rawText));
+          window.clearTimeout(timer);
+          btn.classList.add('is-copied');
+          label.textContent = 'Đã sao chép';
+          timer = window.setTimeout(() => {
+            btn.classList.remove('is-copied');
+            label.textContent = 'Sao chép';
+          }, 1800);
+        } catch {}
+      });
+      turn.append(btn);
     };
 
     const scrollChat = () => { chatMessages.scrollTop = chatMessages.scrollHeight; };
@@ -1812,7 +1931,9 @@
             : (error?.fromServer ? error.message : 'Hiện chưa kết nối được máy chủ. Vui lòng thử lại sau.');
         } finally {
           if (typingIndicator) typingIndicator.classList.add('hidden');
-          renderAnswer(appendBubble('bot'), reply, replySources);
+          const botBubble = appendBubble('bot');
+          renderAnswer(botBubble, reply, replySources);
+          addWelcomeCopyAction(botBubble, reply);
           delete chatForm.dataset.busy;
           if (chatSend) chatSend.disabled = false;
           if (chatIsOpen()) chatInput.focus({ preventScroll: true });

@@ -57,11 +57,33 @@ const paged = async (path, params = {}) => {
 let summaryInFlight = null;
 let summaryCache = null;
 let summaryCachedAt = 0;
+let pendingSeedSummary = null;
 const SUMMARY_COALESCE_MS = 2000;
 
 export const invalidateReportSummaryCache = () => {
   summaryCache = null;
   summaryCachedAt = 0;
+  pendingSeedSummary = null;
+};
+
+export const seedReportSummaryCache = (data) => {
+  if (!data || typeof data !== 'object') return;
+  summaryCache = data;
+  summaryCachedAt = Date.now();
+};
+
+export const setPendingReportSummary = (promise) => {
+  if (!promise || typeof promise.then !== 'function') return;
+  const wrapped = Promise.resolve(promise)
+    .then((data) => {
+      if (data && typeof data === 'object') seedReportSummaryCache(data);
+      return data || null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      if (pendingSeedSummary === wrapped) pendingSeedSummary = null;
+    });
+  pendingSeedSummary = wrapped;
 };
 
 if (typeof window !== 'undefined' && window.addEventListener) {
@@ -90,6 +112,12 @@ export const fetchReportSummary = async ({ force = false } = {}) => {
   const now = Date.now();
   if (!force && summaryCache && (now - summaryCachedAt) < SUMMARY_COALESCE_MS) return summaryCache;
   if (!force && summaryInFlight) return summaryInFlight;
+  if (!force && pendingSeedSummary) {
+    const seeded = await pendingSeedSummary;
+    if (seeded) return seeded;
+    if (summaryCache && (Date.now() - summaryCachedAt) < SUMMARY_COALESCE_MS) return summaryCache;
+    if (summaryInFlight) return summaryInFlight;
+  }
   const req = apiRequest('GET', '/api/admin/reports/summary').then((data) => {
     summaryCache = data;
     summaryCachedAt = Date.now();

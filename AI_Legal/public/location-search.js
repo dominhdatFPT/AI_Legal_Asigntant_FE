@@ -233,13 +233,7 @@ const renderOffice = (item, index) => {
     rank.append(symbol('check_circle'), document.createTextNode('Gần nhất trong kết quả'));
     headingWrap.append(rank);
   }
-  const distance = element('div', 'office-distance');
-  distance.append(element('small', '', 'Khoảng cách'));
-  const km = element('strong', '', Number.isFinite(item.distance_meters)
-    ? (item.distance_meters / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '?');
-  km.append(element('span', '', 'km'));
-  distance.append(km);
-  top.append(headingWrap, distance);
+  top.append(headingWrap);
   const facts = element('div', 'office-facts');
   const identity = officeMapIdentity(item);
   addFact(facts, 'location_on', 'Địa chỉ', item.address);
@@ -260,31 +254,16 @@ const renderOffice = (item, index) => {
     addFact(facts, 'call', item.contact_label || 'Liên hệ', contact);
   }
   const actions = element('div', 'office-actions');
-  const href = identity && safeDirections(item.directions_url) ? identity.directionsUrl : null;
-  if (href) {
-    const link = externalLink(href, '', 'primary-button');
-    link.append(symbol('directions'), document.createTextNode('Chỉ đường'));
-    actions.append(link);
-  }
-  if (identity && !identity.reviewed) {
-    const webLink = externalLink(identity.webSearchUrl, '', 'secondary-button');
-    webLink.append(symbol('search'), document.createTextNode('Tìm trên web'));
-    actions.append(webLink);
-  }
   const websiteUrl = safeOfficialSource(item.website_url);
   if (websiteUrl) actions.append(externalLink(websiteUrl, 'Website cơ quan', 'secondary-button'));
   const onlineServiceUrl = safeOfficialSource(item.online_service_url);
   if (onlineServiceUrl) actions.append(externalLink(onlineServiceUrl, 'Nộp hồ sơ trực tuyến', 'secondary-button'));
+  // Thẻ chỉ còn nút "Xem Google Maps", đặt cuối hàng (căn phải).
   if (identity) {
-    const mapLink = externalLink(identity.mapsUrl, '', 'secondary-button');
+    const mapLink = externalLink(identity.mapsUrl, '', 'secondary-button office-map-link');
     mapLink.append(symbol('map'), document.createTextNode('Xem Google Maps'));
     actions.append(mapLink);
   }
-  // Báo sai địa chỉ / giờ làm việc (thiết kế report, bảng 5.2); report-ui.js mở hộp báo cáo, chỉ hiện khi đã đăng nhập.
-  const report = element('button', 'rui-link office-report', 'Báo sai thông tin');
-  report.type = 'button';
-  Object.assign(report.dataset, { report: 'ticket', reportCategory: 'LOCATION', reportReasons: 'LOC_WRONG_ADDRESS', reportTargetType: 'office', reportTargetId: String(item.place_id || item.name || '') });
-  actions.append(report);
   info.append(top, facts, actions);
   if (photoUrl) card.append(media);
   card.append(info);
@@ -313,14 +292,9 @@ const renderResults = (data) => {
   }
   status.textContent = `${items.length} địa điểm phù hợp, xếp từ gần đến xa trong dữ liệu hiện có.`;
   items.forEach((item, index) => results.append(renderOffice(item, index)));
-  // Thẻ trượt lên lần lượt theo thứ tự gần đến xa, cùng nhịp với số km đếm lên.
+  // Thẻ trượt lên lần lượt theo thứ tự gần đến xa.
   animateIn(results.children, { distance: 28, duration: 0.7, ease: 'power3.out', blur: 4, stagger: 0.08 });
   playPrep(); // có kết quả rồi thì nhắc lại danh sách giấy tờ cần mang
-  // Khoảng cách trên từng thẻ đếm lên một lần, lệch nhịp theo thứ tự thẻ.
-  results.querySelectorAll('.office-distance strong').forEach((km, index) => {
-    const meters = items[index]?.distance_meters;
-    if (Number.isFinite(meters) && km.firstChild) countUp(km.firstChild, meters / 1000, { decimals: 1, duration: 0.9, delay: 0.15 + index * 0.08 });
-  });
 };
 
 // Viên trạng thái cho bước tra thêm liên hệ chạy nền, đặt ngay dưới địa chỉ đã xác định.
@@ -428,7 +402,13 @@ form.addEventListener('submit', async (event) => {
 });
 
 // Tỉnh/Thành và Xã/Phường dùng Glide Select có ô tìm (gõ không dấu cũng được); select gốc vẫn giữ giá trị và phát change.
-for (const select of [province, ward]) mountGlideSelect(select, { search: true, emptyIsPlaceholder: true });
+for (const select of [province, ward]) {
+  mountGlideSelect(select, {
+    search: true,
+    emptyIsPlaceholder: true,
+    searchPlaceholder: select === province ? 'Tìm tỉnh / thành phố…' : 'Tìm xã / phường…'
+  });
+}
 // "Chuẩn bị trước khi đến": cột trái trên desktop không cuộn. Không đủ chỗ thì thu thành một dòng, bấm mở thì danh sách nổi lên trên form.
 const prep = document.querySelector('.prep-box');
 const sidebar = document.querySelector('.search-sidebar');

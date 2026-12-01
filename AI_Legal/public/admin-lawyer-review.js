@@ -6,7 +6,7 @@
 //   POST /api/lawyers/{lawyer_id}/reject  { reason }        -> từ chối, người gửi thấy lý do
 // Mở giấy tờ: GET /api/lawyers/{lawyer_id}/credentials/{document_id} (Lawyer Service đọc file từ Document Service).
 // =============================================================================
-import { escapeHtml } from '/auth-api.js';
+import { escapeHtml, formatUpperFullName } from '/auth-api.js';
 import {
   fetchPendingLawyerApplications,
   lawyerCredentialUrl,
@@ -99,7 +99,7 @@ import {
       }
       const rows = visibleApplications();
       reviewList.innerHTML = rows.length ? rows.map(a => {
-        const name = a.full_name || 'Chưa có tên';
+        const name = formatUpperFullName(a.full_name) || 'Chưa có tên';
         const active = a.id === review.selectedId;
         return `<li>
           <button type="button" data-review-id="${escapeHtml(a.id)}" aria-current="${active ? 'true' : 'false'}"
@@ -135,7 +135,7 @@ import {
     }
 
     function renderApplication(a) {
-      const name = a.full_name || 'Chưa có tên';
+      const name = formatUpperFullName(a.full_name) || 'Chưa có tên';
       const account = getUsersData().find(u => u.id === a.user_id);
       const field = (label, value) => `<div><dt class="text-[12px] font-semibold text-stone-500">${label}</dt><dd class="mt-0.5 text-body-md text-stone-900 break-words">${value}</dd></div>`;
       const credentials = (a.credentials || []).map((c, i) => `
@@ -255,7 +255,7 @@ import {
         review.action = null;
         setPendingCount(review.items.length);
         showToast(kind === 'approve' ? 'Đã duyệt hồ sơ' : 'Đã từ chối hồ sơ',
-          kind === 'approve' ? `${a.full_name || 'Người dùng'} đã trở thành luật sư.` : `Đã gửi lý do từ chối cho ${a.full_name || 'người dùng'}.`);
+          kind === 'approve' ? `${formatUpperFullName(a.full_name) || 'Người dùng'} đã trở thành luật sư.` : `Đã gửi lý do từ chối cho ${formatUpperFullName(a.full_name) || 'người dùng'}.`);
         if (kind === 'approve') loadUsers(); // vai trò đã đổi sang luật sư
       } catch (e) {
         showToast(kind === 'approve' ? 'Chưa duyệt được hồ sơ' : 'Chưa từ chối được hồ sơ', e.message, true);

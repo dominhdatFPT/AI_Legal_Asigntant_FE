@@ -1,4 +1,4 @@
-import { domainLabels, downloadReferencePdf, proceduresOf, procedureText, repeatsName } from './reference-catalog.mjs';
+import { domainLabels, proceduresOf, procedureText, repeatsName } from './reference-catalog.mjs';
 import { mountGlideSelect } from '/glide-select.js';
 
 const byId = (id) => document.getElementById(id);
@@ -218,60 +218,20 @@ function renderCards(data, shouldScroll = false) {
     meta.textContent = [domainLabels[item.domain] || 'Biểu mẫu', procedureText(proceduresOf(item)[0], item.name)].filter(Boolean).join(' · ');
     const description = document.createElement('p'); description.className = 'card-description'; description.textContent = item.description;
     description.hidden = repeatsName(item.description, item.name);
-    const bottom = document.createElement('div'); bottom.className = 'card-bottom';
-    const actions = document.createElement('div'); actions.className = 'card-actions';
-
-    // Link "Xem mẫu" mang theo tham số trang và bộ lọc để khi quay lại vẫn giữ đúng vị trí
-    const link = document.createElement('a'); link.className = 'view-button';
+    // Không còn nút "Xem mẫu" / "Tải PDF" trên thẻ: tên mẫu là link, ::after phủ cả thẻ nên bấm đâu cũng mở trang xem mẫu.
+    // Nút tải PDF vẫn có ở trang xem mẫu. Link mang theo trang và bộ lọc để khi quay lại vẫn đúng vị trí.
+    const link = document.createElement('a'); link.className = 'card-title-link';
     const linkParams = new URLSearchParams();
     linkParams.set('template', item.id);
     if (page > 1) linkParams.set('from_page', page);
     if (domain.value) linkParams.set('domain', domain.value);
     if (procedure.value) linkParams.set('procedure', procedure.value);
     if (search.value.trim()) linkParams.set('q', search.value.trim());
-
     link.href = `/document-viewer?${linkParams.toString()}`;
-    link.textContent = 'Xem mẫu';
-    link.setAttribute('aria-label', `Xem mẫu: ${item.name}`);
+    link.textContent = item.name;
     link.addEventListener('click', () => { syncState(true); });
-
-    const dlBtn = document.createElement('button');
-    dlBtn.type = 'button';
-    dlBtn.className = 'card-download-btn';
-    dlBtn.setAttribute('aria-label', `Tải PDF mẫu: ${item.name}`);
-    dlBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Tải PDF</span>';
-    dlBtn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      dlBtn.disabled = true;
-      const oldHtml = dlBtn.innerHTML;
-      dlBtn.textContent = 'Đang tải…';
-      try {
-        if (item.is_custom_form && item.pdf) {
-          const res = await fetch(item.pdf);
-          if (!res.ok) throw new Error('Chưa thể tải file biểu mẫu.');
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `${item.name.replace(/[^\w\s\u00C0-\u024F\u1EA0-\u1EF9-]/gi, '').trim().replace(/\s+/g, '_') || 'mau-don'}.pdf`;
-          a.click();
-          URL.revokeObjectURL(url);
-        } else {
-          await downloadReferencePdf(item);
-        }
-        motion().then(({ sparkAt }) => sparkAt(dlBtn)).catch(() => {});
-      } catch (err) {
-        // report-ui.js nạp lười (develop) nên chỉ import lúc cần báo lỗi.
-        import('/report-ui.js').then(({ showToast }) => showToast(err.message || 'Không thể tải tệp PDF.', { tone: 'error' })).catch(() => alert(err.message || 'Không thể tải tệp PDF.'));
-      } finally {
-        dlBtn.disabled = false;
-        dlBtn.innerHTML = oldHtml;
-      }
-    });
-
-    actions.append(link, dlBtn);
-    bottom.append(actions);
-    content.append(title, meta, description, bottom);
+    title.replaceChildren(link);
+    content.append(title, meta, description);
     card.append(preview, content);
     fragment.append(card);
   });

@@ -5,9 +5,11 @@ import {
   escapeHtml,
   fetchAllApplications,
   fetchApplicationSummary,
-  formatDate
+  formatDate,
+  formatUpperFullName,
+  protectPage
 } from '/auth-api.js';
-import { fetchPendingLawyerApplications, fetchUsersPage } from '/admin-api.js';
+import { fetchPendingLawyerApplications, fetchUsersPage, fetchUserSummary } from '/admin-api.js';
 
 const PAGE_SIZE = 10;
 const LAWYER_APPLICATIONS_PAGE_SIZE = 5;
@@ -104,11 +106,19 @@ async function renderSummary() {
 
 async function renderUserMetrics() {
   const counts = { citizenVerified: 0, lawyers: 0, pending: 0 };
-  const pageSize = 100;
-  let page = 1;
-  let totalPages = 1;
-
   try {
+    const summary = await fetchUserSummary({ includeProfiles: true }).catch(() => null);
+    if (summary && typeof summary.citizen_with_profile === 'number' && summary.by_role) {
+      counts.lawyers = Number(summary.by_role.lawyer) || 0;
+      counts.citizenVerified = Number(summary.citizen_with_profile) || 0;
+      counts.pending = Math.max(0, (Number(summary.by_role.citizen) || 0) - counts.citizenVerified);
+      renderPieChart('#admin-users-chart', counts, 'Phân bổ người dùng theo vai trò và hồ sơ CCCD');
+      return;
+    }
+
+    const pageSize = 100;
+    let page = 1;
+    let totalPages = 1;
     do {
       const result = await fetchUsersPage({ page, pageSize });
       (result?.items || []).forEach((user) => {
@@ -222,7 +232,7 @@ async function renderPendingLawyerApplications() {
     body.innerHTML = items.length
       ? items.map((item) => `
         <tr>
-          <td><div class="admin-table__primary">${escapeHtml(item.full_name || 'Chưa có tên')}</div><span class="admin-table__secondary">Số thẻ: ${escapeHtml(item.bar_card_number || '—')}</span></td>
+          <td><div class="admin-table__primary">${escapeHtml(formatUpperFullName(item.full_name) || 'Chưa có tên')}</div><span class="admin-table__secondary">Số thẻ: ${escapeHtml(item.bar_card_number || '—')}</span></td>
           <td><div class="admin-table__primary">${escapeHtml(item.law_firm || 'Hành nghề cá nhân')}</div></td>
           <td>${(item.specializations || []).map((specialization) => escapeHtml(specialization.name)).join(', ') || '—'}</td>
           <td>${formatDate(item.created_at)}</td>
@@ -242,8 +252,11 @@ $('#admin-lawyer-applications-body').addEventListener('click', (event) => {
 $('#admin-applications-prev').addEventListener('click', () => { state.page -= 1; renderTable(); });
 $('#admin-applications-next').addEventListener('click', () => { state.page += 1; renderTable(); });
 
-renderSummary();
-renderUserMetrics();
-renderWeeklySubmissions();
-renderTable();
-renderPendingLawyerApplications();
+const admin = await protectPage(['admin']);
+if (admin) {
+  renderSummary();
+  renderUserMetrics();
+  renderWeeklySubmissions();
+  renderTable();
+  renderPendingLawyerApplications();
+}

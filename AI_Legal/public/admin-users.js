@@ -2,7 +2,7 @@
 // QUẢN LÝ NGƯỜI DÙNG (tách từ user-management.html)
 // Bảng người dùng, bộ lọc, thống kê, modal hồ sơ/tạo mới/xóa mềm, xuất CSV.
 // =============================================================================
-import { escapeHtml } from '/auth-api.js';
+import { bindUppercaseNameInput, escapeHtml, formatUpperFullName } from '/auth-api.js';
 import {
   createUser,
   deleteUser,
@@ -71,7 +71,7 @@ import { PAGE_SIZE, clampPage, pageSlice, renderPager } from '/admin-pager.js';
     }
 
     function toViewUser(u) {
-      const name = u.full_name || u.username || u.email;
+      const name = formatUpperFullName(u.full_name) || u.username || u.email;
       let status = 'active';
       if (u.status === 'suspended' || u.is_deleted || u.deleted_at) {
         status = 'suspended';
@@ -112,7 +112,9 @@ import { PAGE_SIZE, clampPage, pageSlice, renderPager } from '/admin-pager.js';
       if (!p) return;
       const perm = p.permanent_address || {};
       const curr = p.current_same_as_permanent ? perm : (p.current_address || {});
+      const profileName = p.full_name ? formatUpperFullName(p.full_name) : '';
       Object.assign(user, {
+        ...(profileName ? { name: profileName, initials: initialsOf(profileName) } : {}),
         cccd: p.id_number,
         dob: fmtDay(p.date_of_birth),
         gender: p.gender,
@@ -904,7 +906,7 @@ import { PAGE_SIZE, clampPage, pageSlice, renderPager } from '/admin-pager.js';
     }
 
     async function submitCreateUser() {
-      const name = document.getElementById('create-user-name').value.trim();
+      const name = formatUpperFullName(document.getElementById('create-user-name').value);
       const email = document.getElementById('create-user-email').value.trim();
       const phone = document.getElementById('create-user-phone').value.trim();
       const type = document.getElementById('create-user-type').value;
@@ -1041,6 +1043,7 @@ import { PAGE_SIZE, clampPage, pageSlice, renderPager } from '/admin-pager.js';
         bindModalDismiss(userModal);
 
         document.getElementById('btn-open-create-modal')?.addEventListener('click', () => openModal(createUserModal));
+        bindUppercaseNameInput(document.getElementById('create-user-name'));
         document.getElementById('btn-close-create-modal')?.addEventListener('click', () => closeModal(createUserModal));
         document.getElementById('btn-cancel-create')?.addEventListener('click', () => closeModal(createUserModal));
         document.getElementById('btn-submit-create-user')?.addEventListener('click', submitCreateUser);

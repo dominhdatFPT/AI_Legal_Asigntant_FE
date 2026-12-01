@@ -44,11 +44,12 @@ test('contract-viewer.html and contract-viewer.js have one download button and w
   assert.match(js, /viewer-download-btn/);
 });
 
-test('contract-catalog.js includes download button on each template card', () => {
+test('contract-catalog.js: template card has no buttons, the title links to the viewer', () => {
   const js = fs.readFileSync(path.join(root, 'public/contract-catalog.js'), 'utf8');
-  assert.match(js, /card-download-btn/);
-  assert.match(js, /downloadReferencePdf/);
-  assert.match(js, /Tải PDF/);
+  assert.doesNotMatch(js, /card-download-btn/);
+  assert.doesNotMatch(js, /'Xem mẫu'/);
+  assert.match(js, /card-title-link/);
+  assert.match(js, /\/document-viewer\?/);
 });
 
 test('LandForms-admin and business-form-templates have download action buttons in tables', () => {

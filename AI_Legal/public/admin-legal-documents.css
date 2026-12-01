@@ -1,0 +1,522 @@
+/* ── Trang Quản lý văn bản luật · nền kem ấm / đỏ đất (đồng bộ admin-dashboard.css) ───────────── */
+.legal-corpus [hidden], .legal-dialog [hidden] { display: none !important; }
+.legal-corpus {
+  --legal-tint: #f3e4dd;
+  --legal-hover: rgba(166, 64, 49, .05);
+  --legal-focus-ring: 0 0 0 3px rgba(166, 64, 49, .16);
+  display: grid; gap: 1.25rem;
+}
+.legal-dialog {
+  --legal-tint: #f3e4dd;
+  --legal-focus-ring: 0 0 0 3px rgba(166, 64, 49, .16);
+}
+
+/* ── Header trang ─────────────────────────────────────────────────────────────────────────────── */
+.legal-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; flex-wrap: wrap; }
+.legal-heading h1, .legal-heading h2, .legal-dialog h3 { margin: 0; color: var(--admin-ink); font-weight: 700; letter-spacing: -.02em; }
+.legal-heading h1 { font-size: clamp(1.45rem, 3.2vw, 2rem); line-height: 1.2; letter-spacing: -.03em; }
+.legal-heading p { margin: .35rem 0 0; max-width: 62ch; color: var(--admin-muted); font-size: .9rem; line-height: 1.55; }
+.legal-dialog h2 { font-size: 1.25rem; line-height: 1.3; }
+.legal-dialog h3 { font-size: 1.05rem; }
+.legal-corpus > .legal-heading { padding: .15rem .1rem 0; }
+
+/* ── Khung nội dung ───────────────────────────────────────────────────────────────────────────── */
+.legal-panel {
+  container-type: inline-size; display: grid; gap: 1rem; min-width: 0; padding: clamp(.9rem, 2vw, 1.35rem);
+  background: var(--admin-surface); border: 1px solid var(--admin-line); border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(110, 56, 43, .07);
+}
+.legal-panel > * { min-width: 0; }
+
+/* ── Điều khiển cơ bản (nút, ô nhập, select) ──────────────────────────────────────────────────── */
+.legal-corpus button, .legal-corpus select, .legal-dialog button, .legal-dialog input, .legal-dialog select, .legal-dialog textarea {
+  padding: .5rem .8rem; border: 1px solid var(--admin-line-strong); border-radius: 10px;
+  color: var(--admin-ink); background-color: var(--admin-surface-raised); font: inherit; font-size: .88rem;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease, transform .15s ease;
+}
+.legal-corpus select:not([multiple]), .legal-dialog select:not([multiple]) {
+  appearance: none; -webkit-appearance: none; min-height: 40px; padding-right: 2rem; cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #8e6b63 50%),
+    linear-gradient(135deg, #8e6b63 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position: right calc(.75rem + 4px) center, right .75rem center;
+  background-size: 5px 5px, 5px 5px;
+}
+.legal-dialog input, .legal-dialog select:not([multiple]) { min-height: 40px; }
+.legal-dialog select[multiple] { padding: .35rem; }
+.legal-dialog select[multiple] option { padding: .3rem .5rem; border-radius: 6px; }
+.legal-corpus select:hover, .legal-dialog input:hover, .legal-dialog select:hover, .legal-dialog textarea:hover { border-color: #c79c90; }
+.legal-corpus select:focus, .legal-dialog input:focus, .legal-dialog select:focus, .legal-dialog textarea:focus {
+  border-color: var(--admin-red); box-shadow: var(--legal-focus-ring);
+}
+.legal-corpus button, .legal-dialog button { cursor: pointer; font-weight: 600; }
+.legal-corpus button:hover:not(:disabled), .legal-dialog button:hover:not(:disabled) { border-color: #c79c90; background-color: #f2e4dd; }
+.legal-corpus button:disabled, .legal-dialog button:disabled { opacity: .5; cursor: not-allowed; }
+.legal-dialog input[type="checkbox"], .legal-dialog input[type="radio"] { min-height: 0; accent-color: var(--admin-red); }
+
+.legal-corpus button.legal-primary, .legal-dialog button.legal-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 40px; padding: .5rem 1.1rem;
+  border-color: var(--admin-red-dark); background: linear-gradient(180deg, #b24a39 0%, var(--admin-red) 100%); color: #fff7f1;
+  font-weight: 700; letter-spacing: .005em; white-space: nowrap; box-shadow: 0 6px 14px rgba(129, 47, 36, .22), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.legal-corpus button.legal-primary:hover:not(:disabled), .legal-dialog button.legal-primary:hover:not(:disabled) {
+  border-color: var(--admin-red-dark); background: linear-gradient(180deg, var(--admin-red) 0%, var(--admin-red-dark) 100%); transform: translateY(-1px);
+  box-shadow: 0 9px 18px rgba(129, 47, 36, .26), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.legal-corpus button.legal-primary:active:not(:disabled), .legal-dialog button.legal-primary:active:not(:disabled) { transform: none; box-shadow: 0 3px 8px rgba(129, 47, 36, .2); }
+.legal-primary .material-symbols-outlined { font-size: 20px; line-height: 1; }
+
+/* ── Hàng 1: tab dạng segmented · Hàng 2: bộ lọc dạng lưới ────────────────────────────────────── */
+.legal-controls { display: grid; gap: .85rem; }
+.legal-tabs {
+  display: flex; flex-wrap: wrap; gap: .25rem; width: fit-content; max-width: 100%; padding: .25rem;
+  border: 1px solid var(--admin-line); border-radius: 12px; background: var(--admin-surface-deep);
+}
+.legal-corpus .legal-tabs button {
+  min-height: 36px; padding: .4rem .95rem; border-color: transparent; border-radius: 9px; background: transparent;
+  color: var(--admin-muted); font-size: .86rem; font-weight: 600; white-space: nowrap;
+}
+.legal-corpus .legal-tabs button:hover:not(:disabled):not([aria-pressed="true"]) { border-color: transparent; background: rgba(166, 64, 49, .08); color: var(--admin-ink); }
+.legal-corpus button[aria-pressed="true"], .legal-corpus button[aria-current="page"],
+.legal-dialog button[aria-pressed="true"] {
+  border-color: var(--admin-red-dark); background: var(--admin-red); color: #fff7f1; font-weight: 700;
+}
+.legal-corpus .legal-tabs button[aria-pressed="true"] { box-shadow: 0 4px 10px rgba(129, 47, 36, .24); }
+.legal-corpus button[aria-pressed="true"]:hover:not(:disabled) { background: var(--admin-red-dark); border-color: var(--admin-red-dark); }
+
+.legal-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.legal-filters:not(:has(> label:not([hidden]))) { display: none; }
+.legal-filters label { display: grid; align-content: start; gap: .3rem; min-width: 0; color: var(--admin-muted); font-size: .76rem; font-weight: 700; letter-spacing: .02em; }
+.legal-filters select { width: 100%; min-width: 0; }
+@container (max-width: 760px) { .legal-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 340px) { .legal-filters { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bộ lọc thay đổi trong hộp thoại so sánh */
+.legal-toolbar, .legal-pager { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.legal-toolbar button { min-height: 34px; padding: .3rem .8rem; border-radius: 999px; font-size: .82rem; }
+
+/* ── Trạng thái danh sách (đang tải / rỗng / lỗi) ─────────────────────────────────────────────── */
+#legal-list-status, #legal-relation-status {
+  margin: 0; padding: .7rem .9rem; border: 1px dashed var(--admin-line-strong); border-radius: 10px;
+  background: var(--admin-surface-raised); color: var(--admin-muted); font-size: .88rem; text-align: center;
+}
+#legal-list-status:empty, #legal-relation-status:empty { display: none; }
+#legal-relation-status.legal-error { border-style: solid; border-color: #ebc3ba; background: #f9e6e1; color: #812f24; text-align: left; }
+/* Kết quả thao tác trên bảng (xóa văn bản...): viền liền, căn trái, lỗi tô đỏ. */
+#legal-page-status {
+  margin: 0; padding: .6rem .9rem; border: 1px solid var(--admin-line-strong); border-radius: 10px;
+  background: var(--admin-surface-raised); color: var(--admin-ink); font-size: .88rem;
+}
+#legal-page-status:empty { display: none; }
+#legal-page-status.legal-error { border-color: #ebc3ba; background: #f9e6e1; color: #812f24; }
+
+/* ── Bảng ─────────────────────────────────────────────────────────────────────────────────────── */
+.legal-table-wrap {
+  overflow-x: auto; max-width: 100%; border: 1px solid var(--admin-line); border-radius: 12px; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: #cfa89d transparent;
+  /* bóng mờ hai mép báo hiệu bảng còn cuộn ngang được */
+  background:
+    linear-gradient(to right, var(--admin-surface-raised) 30%, rgba(247, 240, 235, 0)) left center / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--admin-surface-raised) 30%, rgba(247, 240, 235, 0)) right center / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(110, 56, 43, .2), rgba(110, 56, 43, 0)) left center / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(110, 56, 43, .2), rgba(110, 56, 43, 0)) right center / 12px 100% no-repeat scroll,
+    var(--admin-surface-raised);
+}
+.legal-table-wrap::-webkit-scrollbar { height: 8px; }
+.legal-table-wrap::-webkit-scrollbar-track { background: transparent; }
+.legal-table-wrap::-webkit-scrollbar-thumb { border-radius: 999px; background: #d3b0a5; }
+.legal-table-wrap::-webkit-scrollbar-thumb:hover { background: #b98a7d; }
+.legal-table-wrap table { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 0; text-align: left; font-size: .875rem; }
+#legal-main-table-wrap table { min-width: 1000px; }
+#legal-relations-panel .legal-table-wrap table { min-width: 940px; }
+.legal-dialog .legal-table-wrap table { min-width: 760px; }
+.legal-table-wrap th {
+  padding: .7rem .85rem; border-bottom: 1px solid var(--admin-line-strong); background: var(--legal-tint); color: #856359;
+  font-size: .78rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
+}
+.legal-table-wrap td { padding: .8rem .85rem; border-bottom: 1px solid var(--admin-line); color: var(--admin-ink); line-height: 1.45; vertical-align: top; }
+.legal-table-wrap tbody tr { transition: background-color .15s ease; }
+.legal-table-wrap tbody tr:hover { background: var(--legal-hover); }
+.legal-table-wrap tbody tr:last-child td { border-bottom: 0; }
+.legal-table-wrap td strong { display: block; color: #4a2b25; font-weight: 650; line-height: 1.4; }
+.legal-table-wrap small { display: block; margin-top: .25rem; color: var(--admin-muted); font-size: .78rem; line-height: 1.4; }
+
+/* Độ rộng & kiểu từng loại cột */
+.legal-col-title { min-width: 300px; width: 32%; }
+.legal-col-body { min-width: 150px; overflow-wrap: break-word; }
+.legal-col-nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.legal-col-num { width: 1%; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.legal-col-status { min-width: 150px; }
+.legal-col-actions { width: 1%; min-width: 130px; }
+.legal-col-actor { min-width: 170px; color: var(--admin-ink); font-weight: 500; }
+.legal-col-id { min-width: 120px; max-width: 200px; overflow-wrap: anywhere; color: var(--admin-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; }
+.legal-table-wrap td.legal-col-title strong { overflow-wrap: break-word; }
+
+/* Chip số hiệu / siêu dữ liệu dưới tiêu đề */
+.legal-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .4rem; }
+.legal-chip {
+  display: inline-block; max-width: 100%; padding: .1rem .5rem; border: 1px solid var(--admin-line); border-radius: 6px;
+  background: var(--admin-surface); color: var(--admin-muted); font-size: .74rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere;
+}
+.legal-chip-code { border-color: #e4c9c0; background: #f8e9e3; color: var(--admin-red-dark); font-variant-numeric: tabular-nums; }
+
+/* ── Badge trạng thái ─────────────────────────────────────────────────────────────────────────── */
+.legal-badges { display: flex; flex-wrap: wrap; gap: .3rem; }
+.legal-badge {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border: 1px solid transparent; border-radius: 999px;
+  font-size: .75rem; font-weight: 700; line-height: 1.45; white-space: nowrap;
+}
+.legal-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
+.legal-tone-ok, .legal-badge-effective { background: #edf6ef; color: #2f6a3c; border-color: #cfe5d3; }
+.legal-tone-info, .legal-badge-pending_effect { background: #eaf0f4; color: #2f5d7c; border-color: #cddde8; }
+.legal-tone-warn, .legal-badge-partially_expired { background: #fbf1df; color: #7a4f0c; border-color: #ecd5a8; }
+.legal-tone-danger, .legal-badge-expired, .legal-badge-repealed { background: #f9e6e1; color: var(--admin-red-dark); border-color: #ebc3ba; }
+.legal-tone-muted, .legal-badge-draft { background: #f1e8e3; color: #7a5d55; border-color: #e3d3cb; }
+.legal-badge-unverified { background: transparent; color: #8e6b63; border: 1px dashed #c9aba1; }
+.legal-ingest { color: var(--admin-muted); }
+.legal-ingest-failed { color: var(--admin-red-dark); font-weight: 650; }
+.legal-ingest-processing { color: #2f5d7c; font-weight: 650; }
+
+/* ── Nút thao tác trong bảng (compact / ghost) ────────────────────────────────────────────────── */
+.legal-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.legal-table-wrap button {
+  min-height: 30px; padding: .2rem .65rem; border-color: var(--admin-line-strong); border-radius: 8px; background: transparent;
+  color: var(--admin-red-dark); font-size: .78rem; font-weight: 650; line-height: 1.3; white-space: nowrap;
+}
+.legal-table-wrap button:hover:not(:disabled) { border-color: var(--admin-red); background: rgba(166, 64, 49, .09); color: var(--admin-red-dark); }
+/* Thao tác không hoàn tác được (xóa vĩnh viễn): viền đỏ để tách khỏi các nút thường. */
+.legal-table-wrap button.legal-danger { border-color: #e0b3a8; color: #9b2c1f; }
+.legal-table-wrap button.legal-danger:hover:not(:disabled) { border-color: #9b2c1f; background: #f9e6e1; color: #7a1f14; }
+
+/* ── Phân trang ───────────────────────────────────────────────────────────────────────────────── */
+.legal-pager { margin-top: .1rem; justify-content: flex-end; gap: .3rem; }
+.legal-pager:empty { display: none; }
+.legal-corpus .legal-pager button {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 1px solid var(--admin-line-strong);
+  border-radius: 9px; background: var(--admin-surface-raised) none; color: var(--admin-ink); font-size: .82rem; font-weight: 600;
+}
+.legal-corpus .legal-pager button:hover:not(:disabled):not([aria-current]) { border-color: var(--admin-red); background: rgba(166, 64, 49, .09); color: var(--admin-red-dark); }
+.legal-corpus .legal-pager button[aria-current="page"] {
+  border-color: var(--admin-red-dark); background: var(--admin-red); color: #fff7f1; font-weight: 700; box-shadow: 0 3px 8px rgba(129, 47, 36, .22);
+}
+.legal-corpus .legal-pager button:disabled { opacity: .4; }
+.legal-pager .material-symbols-outlined { font-size: 18px; }
+.legal-pager > span { padding: 0 .2rem; color: var(--admin-faint); font-size: .82rem; }
+.legal-dialog .legal-pager button { min-height: 34px; padding: .3rem .8rem; }
+
+/* ── Tab Quan hệ & Lịch hiệu lực ──────────────────────────────────────────────────────────────── */
+.legal-subpanels { display: grid; gap: 1rem; margin-top: .1rem; }
+.legal-subpanel { display: grid; gap: .85rem; min-width: 0; padding: 1rem; border: 1px solid var(--admin-line); border-radius: 14px; background: var(--admin-surface-raised); }
+.legal-subpanel h3 { margin: 0; padding-left: .65rem; border-left: 3px solid var(--admin-red); color: var(--admin-ink); font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.legal-subpanel .legal-fields { align-items: end; padding: .85rem; border: 1px solid var(--admin-line); border-radius: 12px; background: var(--admin-surface); }
+.legal-subpanel .legal-fields > button.legal-primary { justify-self: start; align-self: end; }
+.legal-subpanel .legal-table-wrap { background-color: var(--admin-surface); }
+.legal-check { display: flex; align-items: center; gap: .5rem; align-self: center; color: var(--admin-ink); font-size: .86rem; font-weight: 500; }
+.legal-check input { width: 16px; height: 16px; accent-color: var(--admin-red); }
+.legal-corpus input:not([type="checkbox"]) {
+  min-height: 40px; padding: .5rem .8rem; border: 1px solid var(--admin-line-strong); border-radius: 10px;
+  color: var(--admin-ink); background-color: var(--admin-surface-raised); font: inherit; font-size: .88rem;
+}
+.legal-corpus input:not([type="checkbox"]):hover { border-color: #c79c90; }
+.legal-corpus input:not([type="checkbox"]):focus { border-color: var(--admin-red); box-shadow: var(--legal-focus-ring); outline: none; }
+.legal-wide { grid-column: 1 / -1; }
+#legal-relation-form { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+#legal-relation-form .legal-span-8 { grid-column: span 8; }
+#legal-relation-form .legal-span-4 { grid-column: span 4; }
+@media (max-width: 640px) { #legal-relation-form .legal-span-8, #legal-relation-form .legal-span-4 { grid-column: 1 / -1; } }
+.legal-picker-item span { flex: 1; min-width: 0; }
+.legal-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+.legal-picker { display: grid; gap: .5rem; padding: .6rem; border: 1px solid var(--admin-line-strong); border-radius: 12px; background: var(--admin-surface-raised); }
+.legal-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.legal-picker-bar input { flex: 1 1 240px; min-width: 0; }
+.legal-picker-bar span { color: var(--admin-red-dark); font-size: .82rem; font-weight: 700; }
+.legal-picker-list { display: grid; max-height: 260px; overflow-y: auto; border: 1px solid var(--admin-line); border-radius: 10px; background: var(--admin-surface); scrollbar-width: thin; }
+.legal-picker-item { display: flex; align-items: flex-start; gap: .6rem; padding: .5rem .7rem; border-bottom: 1px solid var(--admin-line); color: var(--admin-ink); font-size: .86rem; font-weight: 500; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.legal-picker-item:last-child { border-bottom: 0; }
+.legal-picker-item:hover, .legal-picker-item:has(input:checked) { background: var(--legal-tint, #f2e4dd); }
+.legal-picker-item input { flex: 0 0 auto; width: 16px; height: 16px; margin-top: .2rem; accent-color: var(--admin-red); }
+.legal-picker-empty { padding: .8rem; color: var(--admin-muted); font-size: .84rem; }
+
+/* ── Form: nhãn + ô nhập ──────────────────────────────────────────────────────────────────────── */
+.legal-field, .legal-fields { display: grid; gap: .4rem; }
+.legal-field { align-content: start; color: var(--admin-muted); font-size: .78rem; font-weight: 700; letter-spacing: .01em; }
+.legal-fields { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: .8rem; }
+.legal-field > * { min-width: 0; }
+.legal-field input:not([type="checkbox"]), .legal-field select, .legal-field textarea { width: 100%; font-weight: 500; }
+.legal-field.legal-check { font-size: .86rem; }
+.legal-dialog .legal-field, .legal-fields { width: 100%; }
+
+/* ── Hộp thoại ────────────────────────────────────────────────────────────────────────────────── */
+.legal-dialog {
+  width: min(820px, calc(100% - 1.5rem)); max-height: 92dvh; padding: 0; color: var(--admin-ink); background: var(--admin-surface);
+  border: 1px solid var(--admin-line-strong); border-radius: 18px; box-shadow: 0 24px 60px rgba(81, 51, 45, .35);
+  scrollbar-width: thin; scrollbar-color: #cfa89d transparent;
+}
+.legal-dialog::backdrop { background: rgba(58, 30, 26, .55); backdrop-filter: blur(2px); }
+.legal-dialog-body { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 1.6rem); font-size: .9rem; line-height: 1.55; }
+.legal-dialog .legal-heading { flex-wrap: nowrap; padding-bottom: .85rem; border-bottom: 1px solid var(--admin-line); }
+.legal-dialog .legal-heading button { flex: 0 0 auto; min-height: 34px; padding: .3rem .85rem; background: transparent; color: var(--admin-muted); font-size: .82rem; }
+.legal-dialog form, .legal-dialog section { display: grid; gap: .8rem; justify-items: start; }
+.legal-dialog form.legal-fields { justify-items: stretch; }
+.legal-dialog form.legal-fields > button { justify-self: start; }
+.legal-dialog #legal-plan { padding: 1rem; border: 1px solid var(--admin-line); border-radius: 14px; background: var(--admin-surface-raised); }
+.legal-dialog p { margin: 0; color: var(--admin-muted); }
+.legal-dialog form > p { font-size: .82rem; }
+.legal-dialog textarea { width: 100%; min-height: 9rem; resize: vertical; font-size: .84rem; line-height: 1.55; }
+.legal-dialog input[type="file"] { padding: .45rem .6rem; background: var(--admin-surface); cursor: pointer; }
+.legal-dialog details { width: 100%; padding: .55rem .8rem; border: 1px solid var(--admin-line); border-radius: 10px; background: var(--admin-surface-raised); }
+.legal-dialog summary { cursor: pointer; color: var(--admin-ink); font-weight: 650; }
+.legal-dialog details[open] > summary { margin-bottom: .5rem; }
+.legal-dialog #legal-action-status, .legal-dialog #legal-history-status, .legal-dialog #legal-meta-status,
+.legal-dialog #legal-extraction, .legal-dialog #legal-plan-counts { color: var(--admin-ink); }
+.legal-dialog #legal-extraction, .legal-dialog #legal-plan-counts { font-weight: 600; }
+.legal-dialog #legal-action-status, .legal-dialog #legal-history-status, .legal-dialog #legal-meta-status {
+  padding: .55rem .8rem; border: 1px solid var(--admin-line-strong); border-radius: 10px; background: var(--admin-surface-raised); font-weight: 500;
+}
+.legal-dialog #legal-action-status.legal-error, .legal-dialog #legal-history-status.legal-error, .legal-dialog #legal-meta-status.legal-error { border-color: #ebc3ba; }
+
+.legal-warnings, .legal-error { color: #812f24; background: #f9e6e1; padding: .5rem .75rem; border-radius: 10px; }
+.legal-warnings:empty, #legal-action-status:empty, #legal-history-status:empty, #legal-meta-status:empty,
+#legal-diff-empty:empty, #legal-relation-status:empty { display: none; }
+ul.legal-warnings { padding-left: 1.7rem; list-style: disc; }
+.legal-outline { max-height: 12rem; overflow: auto; padding: .4rem 1.5rem; list-style: decimal; }
+.legal-dialog pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--admin-line-strong); padding-left: .7rem; font-size: .82rem; }
+
+/* Mỗi đoạn chunk là một khối riêng, có tiêu đề và đường viền, để admin thấy rõ ranh giới giữa các đoạn. */
+.legal-chunks { display: grid; gap: .7rem; width: 100%; }
+#legal-samples { display: grid; gap: .6rem; }
+.legal-chunk { display: grid; gap: .4rem; padding: .7rem .85rem; border: 1px solid var(--admin-line-strong); border-radius: 12px; background: var(--admin-surface); }
+.legal-chunk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
+.legal-chunk-head small { color: var(--admin-muted); font-weight: 600; }
+#legal-view-status { padding: .55rem .8rem; border: 1px solid var(--admin-line-strong); border-radius: 10px; background: var(--admin-surface-raised); color: var(--admin-ink); font-weight: 500; }
+#legal-view-status:empty { display: none; }
+
+/* ── So sánh bản đang dùng / bản tải lên ──────────────────────────────────────────────────────── */
+.legal-dialog .legal-diff { width: 100%; }
+.legal-bar { width: 100%; padding: .6rem .8rem; border-radius: 10px; font-weight: 650; font-size: .86rem; border: 1px solid; }
+.legal-bar-legal { background: #f9e6e1; border-color: #e0b3a8; color: #5c2118; }
+.legal-bar-vector { background: #eaf0f4; border-color: #bdd0de; color: #1d3f57; }
+.legal-diff-list { width: 100%; max-height: 22rem; overflow: auto; display: grid; gap: .55rem; padding: 0; margin: 0; list-style: none; scrollbar-width: thin; }
+.legal-diff-item { display: grid; gap: .3rem; padding: .65rem .8rem; border: 1px solid var(--admin-line); border-radius: 10px; }
+.legal-diff-modified { border-color: #e1c28b; background: #fbf3e4; }
+.legal-diff-added { border-color: #b7d8bd; background: #eaf5ec; }
+.legal-diff-removed { border-color: #e0b3a8; background: #f9ebe8; }
+.legal-diff-renumbered { border-color: #bdd0de; background: #e9f0f5; }
+.legal-diff-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.legal-diff-item small { color: var(--admin-muted); }
+.legal-diff-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.legal-diff-text del { background: #f7d4cf; color: #6e1d14; text-decoration: line-through; }
+.legal-diff-text ins { background: #d3ecd6; color: #17451f; text-decoration: none; font-weight: 650; }
+.legal-risk { padding: .1rem .5rem; border-radius: 999px; background: var(--admin-red); color: #fff7f1; font-size: .76rem; font-weight: 750; }
+.legal-decision { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: .5rem .7rem; border: 1px dashed var(--admin-red); border-radius: 10px; }
+.legal-decision legend { padding: 0 .3rem; font-weight: 650; }
+.legal-decision label { display: inline-flex; align-items: center; gap: .3rem; }
+
+@media (max-width: 640px) {
+  .legal-tabs { width: 100%; }
+  .legal-corpus .legal-tabs button { flex: 1 1 auto; padding-inline: .7rem; }
+  .legal-heading-actions { width: 100%; }
+  .legal-heading-actions > button { flex: 1 1 100%; }
+  .legal-pager { justify-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) { .legal-diff-list { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) {
+  .legal-corpus *, .legal-dialog * { transition: none !important; }
+}
+
+/* ══ Hướng dẫn sử dụng: nút mở, khung nổi, thẻ nội dung ═════════════════════════════════════════ */
+.legal-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.legal-corpus button.legal-guide-trigger {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 40px; padding: .5rem 1rem;
+  border: 1px solid #d9b1a6; background: #fbf4f0; color: var(--admin-red-dark); font-weight: 700; white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(110, 56, 43, .08);
+}
+.legal-guide-trigger .material-symbols-outlined { color: var(--admin-red); font-size: 20px; }
+.legal-corpus button.legal-guide-trigger:hover:not(:disabled) {
+  border-color: var(--admin-red); background: #f6e5de; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(129, 47, 36, .14);
+}
+.legal-subpanel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
+.legal-subpanel-head h3 { flex: 1 1 260px; min-width: 0; }
+
+/* Nút "? Xem hướng dẫn" nhỏ gọn (dùng cả ngoài trang và liên kết chéo trong khung) */
+.legal-corpus button.legal-guide-link, .legal-guide-dialog button.legal-guide-link {
+  display: inline-flex; align-items: center; gap: .3rem; min-height: 30px; padding: .15rem .7rem; border: 1px solid #e4c9c0; border-radius: 999px;
+  background: #f8e9e3; color: var(--admin-red-dark); font-size: .78rem; font-weight: 700; line-height: 1.4; white-space: nowrap;
+}
+.legal-guide-link .material-symbols-outlined { font-size: 16px; }
+.legal-corpus button.legal-guide-link:hover:not(:disabled), .legal-guide-dialog button.legal-guide-link:hover:not(:disabled) {
+  border-color: var(--admin-red); background: #f3dcd4; color: var(--admin-red-dark);
+}
+.legal-guide-dialog p button.legal-guide-link { min-height: 24px; padding: 0 .55rem; vertical-align: baseline; }
+.legal-guide-dialog button:focus-visible { outline: 2px solid var(--admin-red); outline-offset: 2px; }
+
+/* Khung nổi: tiêu đề + thanh mục cố định, chỉ phần nội dung cuộn */
+.legal-guide-dialog { width: min(940px, calc(100% - 1.5rem)); height: min(800px, 90dvh); max-height: 90dvh; overflow: hidden; }
+.legal-guide-dialog[open] { display: flex; flex-direction: column; }
+.legal-guide-shell { container: guide / inline-size; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; width: 100%; }
+@keyframes legal-guide-pop { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+@media (prefers-reduced-motion: no-preference) { .legal-guide-dialog[open] { animation: legal-guide-pop .22s ease-out; } }
+.legal-guide-head {
+  display: flex; flex: 0 0 auto; align-items: center; gap: .9rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--admin-line);
+  background: linear-gradient(180deg, var(--admin-surface-raised), var(--admin-surface));
+}
+.legal-guide-dialog .legal-guide-badge {
+  display: grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 14px; background: #f3dcd4; color: var(--admin-red);
+  font-size: 26px; font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; box-shadow: inset 0 0 0 1px #e4c9c0;
+}
+.legal-guide-titles { flex: 1 1 auto; min-width: 0; }
+.legal-guide-dialog .legal-guide-titles h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.02em; }
+.legal-guide-dialog .legal-guide-titles p { margin: .15rem 0 0; font-size: .84rem; line-height: 1.45; }
+.legal-guide-dialog button.legal-guide-close {
+  display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; min-height: 0; padding: 0; border-color: var(--admin-line-strong);
+  border-radius: 50%; background: transparent; color: var(--admin-muted);
+}
+.legal-guide-dialog button.legal-guide-close:hover:not(:disabled) { border-color: var(--admin-red); background: rgba(166, 64, 49, .09); color: var(--admin-red-dark); }
+.legal-guide-close .material-symbols-outlined { font-size: 22px; }
+
+.legal-guide-tabs {
+  display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: .35rem;
+  padding: .65rem 1.25rem; overflow: visible; border-bottom: 1px solid var(--admin-line); background: var(--admin-surface);
+}
+.legal-guide-dialog button.legal-guide-tab {
+  display: inline-flex; align-items: center; gap: .4rem; flex: 0 0 auto; min-height: 38px; padding: .4rem .82rem; border: 1px solid transparent; border-radius: 999px;
+  background: transparent; color: var(--admin-muted); font-size: .84rem; font-weight: 650; white-space: nowrap;
+}
+.legal-guide-tab .material-symbols-outlined { font-size: 19px; }
+.legal-guide-dialog button.legal-guide-tab:hover:not(:disabled) { border-color: transparent; background: rgba(166, 64, 49, .08); color: var(--admin-ink); }
+.legal-guide-dialog button.legal-guide-tab[aria-selected="true"],
+.legal-guide-dialog button.legal-guide-tab[aria-selected="true"]:hover:not(:disabled) {
+  border-color: var(--admin-red-dark); background: var(--admin-red); color: #fff7f1; box-shadow: 0 4px 10px rgba(129, 47, 36, .24);
+}
+@container guide (max-width: 860px) {
+  .legal-guide-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .legal-guide-dialog button.legal-guide-tab { justify-content: flex-start; border-radius: 12px; white-space: normal; text-align: left; line-height: 1.3; }
+}
+@container guide (max-width: 520px) {
+  .legal-guide-head, .legal-guide-tabs { padding-inline: .85rem; }
+  .legal-guide-titles p { display: none; }
+}
+
+.legal-guide-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1.1rem 1.25rem 1.5rem; overscroll-behavior: contain; font-size: .9rem; line-height: 1.6;
+  background: var(--admin-surface-deep); background: color-mix(in srgb, var(--admin-surface-deep) 55%, var(--admin-surface));
+  scrollbar-width: thin; scrollbar-color: #cfa89d transparent;
+}
+@container guide (max-width: 520px) { .legal-guide-scroll { padding: .9rem .8rem 1.2rem; } }
+.legal-guide-panel { display: grid; gap: 1rem; min-width: 0; }
+.legal-guide-dialog strong { color: #4a2b25; font-weight: 700; }
+.legal-guide-dialog .legal-guide-lead { margin: 0; color: var(--admin-ink); font-size: .95rem; line-height: 1.7; }
+.legal-guide-dialog .legal-guide-caption { margin: 0; color: var(--admin-ink); font-size: .88rem; }
+
+/* Thẻ nội dung */
+.legal-guide-card {
+  display: grid; gap: .85rem; min-width: 0; padding: 1.05rem 1.15rem; border: 1px solid var(--admin-line); border-radius: 16px;
+  background: var(--admin-surface); box-shadow: 0 6px 18px rgba(110, 56, 43, .06); scroll-margin-top: .5rem;
+}
+.legal-guide-card.is-sub { align-content: start; padding: .9rem 1rem; border-radius: 14px; background: var(--admin-surface-raised); box-shadow: none; }
+.legal-guide-card.is-spotlight { animation: legal-guide-glow 2.2s ease-out; }
+@keyframes legal-guide-glow {
+  0%, 55% { box-shadow: 0 0 0 4px rgba(166, 64, 49, .32), 0 6px 18px rgba(110, 56, 43, .06); }
+  100% { box-shadow: 0 0 0 4px rgba(166, 64, 49, 0), 0 6px 18px rgba(110, 56, 43, .06); }
+}
+@media (prefers-reduced-motion: reduce) { .legal-guide-card.is-spotlight { animation: none; box-shadow: 0 0 0 3px rgba(166, 64, 49, .35); } }
+.legal-guide-card-head { display: flex; align-items: center; gap: .75rem; }
+.legal-guide-card-head > div { min-width: 0; }
+.legal-guide-dialog .legal-guide-card h3 { margin: 0; font-size: 1.04rem; line-height: 1.3; }
+.legal-guide-card.is-sub h3 { font-size: .98rem; }
+.legal-guide-sub { display: block; margin-top: .1rem; color: var(--admin-muted); font-size: .82rem; line-height: 1.45; }
+.legal-guide-dialog .legal-guide-ico {
+  display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; background: #f3dcd4; color: var(--admin-red);
+  font-size: 22px; box-shadow: inset 0 0 0 1px #e4c9c0;
+}
+.legal-guide-card.is-sub .legal-guide-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 20px; }
+.legal-guide-dialog .legal-guide-subhead { margin: .2rem 0 0; color: var(--admin-red-dark); font-size: .8rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.legal-guide-eyebrow {
+  justify-self: start; padding: .15rem .7rem; border-radius: 999px; background: #f3dcd4; color: var(--admin-red-dark); font-size: .78rem; font-weight: 750; line-height: 1.5;
+}
+.legal-guide-dialog .legal-guide-card.is-sub > p { margin: 0; color: var(--admin-ink); }
+.legal-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: .9rem; align-items: start; min-width: 0; }
+
+/* Vị trí của thao tác trên màn hình */
+.legal-guide-dialog .legal-guide-where {
+  display: flex; align-items: center; gap: .4rem; margin: 0; padding: .4rem .7rem; border-radius: 10px; background: #f8e9e3; color: var(--admin-red-dark);
+  font-size: .8rem; font-weight: 650; line-height: 1.4;
+}
+.legal-guide-where .material-symbols-outlined { flex: 0 0 auto; font-size: 18px; }
+
+/* Các bước đánh số tròn, nối nhau bằng đường kẻ mảnh */
+.legal-guide-steps { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; counter-reset: guide-step; }
+.legal-guide-steps > li { position: relative; min-width: 0; padding-left: 2.5rem; color: var(--admin-ink); font-size: .88rem; line-height: 1.75; counter-increment: guide-step; overflow-wrap: anywhere; }
+.legal-guide-steps > li::before {
+  content: counter(guide-step); position: absolute; top: .1rem; left: 0; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--admin-red); color: #fff7f1; font-size: .8rem; font-weight: 700; line-height: 1; box-shadow: 0 3px 8px rgba(129, 47, 36, .22);
+}
+.legal-guide-steps > li:not(:last-child)::after { content: ""; position: absolute; top: 2rem; bottom: -.7rem; left: 13px; width: 2px; background: var(--admin-line-strong); opacity: .7; }
+
+/* Chip mô phỏng nút / tab / lựa chọn có thật trên giao diện */
+.legal-guide-btn-ref {
+  display: inline-block; margin: 0 .1rem; padding: .02rem .55rem; border: 1px solid var(--admin-line-strong); border-bottom-width: 2px; border-radius: 8px;
+  background: var(--admin-surface-raised); color: var(--admin-red-dark); font: inherit; font-size: .82rem; font-weight: 700; line-height: 1.6; white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(110, 56, 43, .08); overflow-wrap: normal;
+}
+.legal-guide-btn-ref.is-primary { border-color: var(--admin-red-dark); background: linear-gradient(180deg, #b24a39 0%, var(--admin-red) 100%); color: #fff7f1; }
+.legal-guide-btn-ref.is-tab { border-bottom-width: 1px; border-color: var(--admin-line-strong); background: var(--admin-surface-deep); color: var(--admin-ink); }
+.legal-guide-btn-ref.is-option { border-style: dashed; border-bottom-width: 1px; border-color: #d3a99d; background: #f8e9e3; white-space: normal; }
+
+/* Hộp Mẹo / Lưu ý / Thông tin */
+.legal-guide-note { display: flex; align-items: flex-start; gap: .6rem; min-width: 0; padding: .7rem .85rem; border: 1px solid; border-radius: 12px; font-size: .86rem; line-height: 1.65; }
+.legal-guide-note > .material-symbols-outlined { flex: 0 0 auto; margin-top: .12rem; font-size: 20px; }
+.legal-guide-dialog .legal-guide-note > p { min-width: 0; margin: 0; color: inherit; overflow-wrap: anywhere; }
+.legal-guide-dialog .legal-guide-note strong { color: inherit; }
+.legal-guide-note.is-tip { border-color: #ecd5a8; background: #fbf1df; color: #6b450a; }
+.legal-guide-note.is-warn { border-color: #ebc3ba; background: #f9e6e1; color: #6e2218; }
+.legal-guide-note.is-info { border-color: #cddde8; background: #eaf0f4; color: #244c68; }
+.legal-guide-note.is-tip > .material-symbols-outlined { color: #b07a1c; }
+.legal-guide-note.is-warn > .material-symbols-outlined { color: var(--admin-red); }
+.legal-guide-note.is-info > .material-symbols-outlined { color: #2f5d7c; }
+
+/* Sơ đồ mũi tên: Nguồn → Quan hệ → Đích */
+.legal-guide-flow { display: flex; align-items: stretch; gap: 0; padding: .9rem; border: 1px dashed var(--admin-line-strong); border-radius: 14px; background: var(--admin-surface-raised); }
+.legal-guide-node { display: grid; flex: 1 1 0; align-content: center; gap: .15rem; min-width: 0; padding: .7rem .9rem; border: 1px solid var(--admin-line-strong); border-radius: 12px; background: var(--admin-surface); text-align: center; }
+.legal-guide-node.is-source { border-color: #d9a396; background: #f8e9e3; }
+.legal-guide-node.is-target { border-color: #cfc3bb; background: #f3ece7; }
+.legal-guide-node > strong { color: #4a2b25; font-size: .98rem; line-height: 1.35; }
+.legal-guide-node > span:not(.legal-guide-node-tag) { color: var(--admin-muted); font-size: .78rem; line-height: 1.4; }
+.legal-guide-node-tag { justify-self: center; padding: .05rem .55rem; border-radius: 999px; background: var(--admin-red); color: #fff7f1; font-size: .7rem; font-weight: 750; letter-spacing: .03em; text-transform: uppercase; }
+.legal-guide-node.is-target .legal-guide-node-tag { background: #8e6b63; }
+.legal-guide-arrow { position: relative; display: flex; flex: 0 0 150px; align-items: center; justify-content: center; min-width: 110px; }
+.legal-guide-arrow::before { content: ""; position: absolute; top: 50%; right: 8px; left: 0; height: 2px; background: var(--admin-red); transform: translateY(-1px); }
+.legal-guide-arrow::after {
+  content: ""; position: absolute; top: 50%; right: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 10px solid var(--admin-red); transform: translateY(-50%);
+}
+.legal-guide-arrow > span {
+  position: relative; z-index: 1; padding: .15rem .75rem; border: 1px solid var(--admin-red-dark); border-radius: 999px; background: var(--admin-red); color: #fff7f1;
+  font-size: .8rem; font-weight: 700; line-height: 1.5; text-align: center; box-shadow: 0 3px 8px rgba(129, 47, 36, .2);
+}
+@container guide (max-width: 640px) {
+  .legal-guide-flow { flex-direction: column; }
+  .legal-guide-arrow { flex-basis: 64px; min-height: 64px; }
+  .legal-guide-arrow::before { top: 0; right: auto; bottom: 8px; left: 50%; width: 2px; height: auto; transform: translateX(-1px); }
+  .legal-guide-arrow::after { top: auto; right: auto; bottom: 0; left: 50%; border-top: 10px solid var(--admin-red); border-right: 6px solid transparent; border-bottom: 0; border-left: 6px solid transparent; transform: translateX(-50%); }
+}
+
+/* Danh sách "tên mục — giải thích" */
+.legal-guide-defs { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.legal-guide-defs > li {
+  display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: .15rem .85rem; align-items: start; padding: .55rem .75rem; border: 1px solid var(--admin-line);
+  border-radius: 11px; background: var(--admin-surface-raised); font-size: .86rem; line-height: 1.6; overflow-wrap: anywhere;
+}
+.legal-guide-term { color: var(--admin-red-dark); font-weight: 700; }
+@container guide (max-width: 600px) { .legal-guide-defs > li { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bảng chú giải nhãn (dùng đúng .legal-badge của hệ thống) */
+.legal-guide-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: .6rem; }
+.legal-guide-legend.is-compact { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+.legal-guide-legend-item {
+  display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: .35rem .4rem; min-width: 0; padding: .65rem .8rem; border: 1px solid var(--admin-line);
+  border-radius: 12px; background: var(--admin-surface-raised); font-size: .84rem; line-height: 1.55;
+}
+.legal-guide-legend-item > span:not(.legal-badge) { flex: 1 0 100%; color: var(--admin-ink); }
+.legal-guide-dialog .legal-guide-legend-item > strong { flex: 1 0 100%; color: var(--admin-red-dark); }
+.legal-guide-dialog .legal-badge { vertical-align: baseline; }

@@ -1,7 +1,7 @@
 // Chuông thông báo trên header: user-header (người dân, luật sư) và admin-topbar (quản trị viên).
 // Theo thiết kế PHẦN 10.3: GET /api/notifications (before, limit), /unread-count, PATCH /{id}/read, POST /read-all,
 // DELETE /{id}, SSE /stream; mất realtime thì hỏi lại số chưa đọc mỗi 60 giây.
-import { apiRequest, withQuery, fetchReportSummary } from '/support-api.js';
+import { apiRequest, withQuery, fetchReportSummary, seedReportSummaryCache, setPendingReportSummary } from '/support-api.js';
 import { fetchCurrentUser } from '/auth-api.js';
 import { openAuthenticatedEventSource } from '/auth-stream.js';
 
@@ -291,11 +291,16 @@ function mount(root, role, source) {
           : items.filter((n) => !n.is_read).length;
         loading = false;
         loadError = '';
+        if (page?.report_summary && typeof page.report_summary === 'object') {
+          seedReportSummaryCache(page.report_summary);
+          applyReportBadge(page.report_summary);
+        }
         render();
         if (announce && fresh.length) {
           live.textContent = `Có ${fresh.length} thông báo mới`;
           alertCritical(fresh);
         }
+        return page;
       } catch (err) {
         loading = false;
         loadError = 'Không tải được thông báo.';
@@ -419,17 +424,20 @@ function mount(root, role, source) {
   }, { once: true });
   window.addEventListener('ai-legal:notifications-refresh', () => { void refreshSafely(); });
   render();
-  void refreshSafely({ announce: false });
+  const initialRefresh = refreshSafely({ announce: false });
+  if (role === 'admin') {
+    setPendingReportSummary(initialRefresh.then((page) => page?.report_summary || null));
+  }
   if (openOnMount) {
     setOpen(true);
   }
+  return initialRefresh;
 }
 
 // Badge "Báo cáo & Hỗ trợ" trên sidebar admin = số báo cáo chờ + đang xem xét (thiết kế mục A2).
-async function updateReportBadge(options) {
+function applyReportBadge(summary) {
   const badges = document.querySelectorAll('[data-report-badge]');
   if (!badges.length) return;
-  const summary = await fetchReportSummary(options).catch(() => null);
   const open = (summary?.pending || 0) + (summary?.in_review || 0);
   badges.forEach((node) => {
     node.textContent = open > 99 ? '99+' : String(open);
@@ -438,15 +446,25 @@ async function updateReportBadge(options) {
   });
 }
 
+async function updateReportBadge(options) {
+  const badges = document.querySelectorAll('[data-report-badge]');
+  if (!badges.length) return;
+  const summary = await fetchReportSummary(options).catch(() => null);
+  applyReportBadge(summary);
+}
+
 async function init() {
   const roots = document.querySelectorAll('[data-notification-bell]');
   if (!roots.length) return;
   const user = await fetchCurrentUser().catch(() => null);
   if (!user) return; // trang công khai, chưa đăng nhập: không có chuông
   const source = createSource();
-  roots.forEach((root) => mount(root, root.dataset.role || user.role, source));
+  const initialLoads = Array.from(roots, (root) => mount(root, root.dataset.role || user.role, source));
   if (user.role === 'admin') {
-    void updateReportBadge();
+    Promise.allSettled(initialLoads).then((results) => {
+      const hadSummary = results.some((r) => r.status === 'fulfilled' && r.value?.report_summary);
+      if (!hadSummary) void updateReportBadge();
+    });
     const badgeTimer = setInterval(() => {
       if (!document.hidden) void updateReportBadge();
     }, POLL_MS);

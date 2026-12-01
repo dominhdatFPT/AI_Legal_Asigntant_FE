@@ -139,3 +139,4 @@ body.location-dashboard{height:100dvh;overflow:hidden;display:flex;flex-directio
 @media(min-width:1000px){.results-top{grid-row:1;grid-column:1}.results-body{grid-row:2;grid-column:1}.results-fade{display:block;position:relative;grid-row:2;grid-column:1;align-self:end;margin-right:12px;z-index:3;border-radius:0 0 8px 8px}}
 /* Nút "Báo sai thông tin" nằm cuối hàng nút từ lúc vẽ trang (trước đây quy tắc ở report-ui.css chỉ nạp khi bấm nên nút nhảy). */
 .office-actions .office-report{margin-left:auto;color:#6c5b54}
+.office-actions .office-map-link{margin-left:auto}

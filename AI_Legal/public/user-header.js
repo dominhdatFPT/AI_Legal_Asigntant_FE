@@ -193,16 +193,17 @@ if (header) {
       : 'ho-so-dat-dai';
     navLinks.innerHTML = [
       ['tong-quan', '/dashboard', 'Tổng quan'],
-      ['ho-so-dat-dai', '/landforms', 'Hồ sơ đất đai'],
-      ['ho-so-ho-kinh-doanh', '/businessforms', 'Hồ sơ hộ kinh doanh'],
-      ['quan-ly-nguoi-dung', '/user-management', 'Quản lý người dùng']
+      ['ho-so-dat-dai', '/land-form-templates', 'Hồ sơ đất đai'],
+      ['ho-so-ho-kinh-doanh', '/business-form-templates', 'Hồ sơ hộ kinh doanh'],
+      ['quan-ly-nguoi-dung', '/user-management', 'Quản lý người dùng'],
+      ['quan-ly-van-ban-luat', '/admin-legal-documents', 'Quản lý văn bản luật']
     ].map(([p, href, label]) => (
       `<a class="unav-link${p === activePath ? ' is-active' : ''}"${p === activePath ? ' aria-current="page"' : ''} data-path="${p}" href="${href}">${label}</a>`
     )).join('');
   };
 
   const fromParam = new URLSearchParams(location.search).get('from');
-  if (fromParam === 'landforms' || fromParam === 'land-forms' || fromParam === 'businessforms' || fromParam === 'business-form-templates') {
+  if (fromParam === 'land-form-templates' || fromParam === 'landforms' || fromParam === 'land-forms' || fromParam === 'businessforms' || fromParam === 'business-form-templates') {
     applyAdminNav();
   }
 

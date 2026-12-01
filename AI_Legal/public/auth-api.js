@@ -160,6 +160,9 @@ export const ensureSession = async (options) => {
     clearSession();
     window.dispatchEvent(new CustomEvent('ai-legal:session-ended'));
   }
+  if (session.state === 'ready' && session.user && String(session.user.id) === session.user_id) {
+    cacheUser(session.user);
+  }
   return session;
 };
 
@@ -670,7 +673,35 @@ export const confirmLogout = (user) => {
 export const roleLabel = (role) =>
   ({ admin: 'Quản trị viên', lawyer: 'Luật sư', citizen: 'Công dân' })[role] || 'Người dùng';
 
-export const displayName = (user) => user?.full_name || user?.username || user?.email || 'Người dùng';
+export const formatUpperFullName = (value) =>
+  String(value ?? '').normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleUpperCase('vi-VN');
+
+export const bindUppercaseNameInput = (input) => {
+  if (!input || input.dataset?.uppercaseBound) return;
+  if (input.dataset) input.dataset.uppercaseBound = 'true';
+  const toLiveUpper = () => {
+    const next = input.value.normalize('NFC').toLocaleUpperCase('vi-VN');
+    if (next === input.value) return;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    input.value = next;
+    if (typeof start === 'number' && typeof end === 'number') {
+      try { input.setSelectionRange(start, end); } catch {}
+    }
+  };
+  input.addEventListener('input', (event) => {
+    if (event.isComposing) return;
+    toLiveUpper();
+  });
+  input.addEventListener('compositionend', toLiveUpper);
+  input.addEventListener('blur', () => {
+    const cleaned = formatUpperFullName(input.value);
+    if (cleaned !== input.value) input.value = cleaned;
+  });
+};
+
+export const displayName = (user) =>
+  formatUpperFullName(user?.full_name) || user?.username || user?.email || 'Người dùng';
 
 // Gắn trang: ẩn nội dung tới khi xác thực xong, điền thông tin user, gắn nút đăng xuất.
 //   <element data-user-field="name|email|role">   → thay bằng dữ liệu thật

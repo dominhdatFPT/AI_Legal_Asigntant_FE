@@ -97,6 +97,7 @@ async function openChannel(channel, onEvent, onOpen) {
       entry.ws = ws;
       ws.onopen = () => {
         entry.delay = 1000;
+        entry.refreshed = false;
         Promise.resolve().then(() => onOpen?.()).catch(() => {});
       };
       ws.onmessage = (event) => {
@@ -544,12 +545,6 @@ function renderMessages() {
     if (m._pending) {
       body.append(el('span', 'cb-msg-status', 'Đang gửi…'));
     }
-    if (!mine && m.id) {
-      const report = el('button', 'chat-msg-report', 'Báo cáo tin nhắn');
-      report.type = 'button';
-      report.addEventListener('click', () => reportMessage(m));
-      body.append(report);
-    }
     row.append(body);
     history.append(row);
   });
@@ -792,14 +787,6 @@ function reportConsultation() {
     heading: `Báo cáo ${otherPartyLabel(c).toLowerCase()}`,
     subtitle: `Cuộc tư vấn: "${shortText(c.question, 80)}". Quản trị viên sẽ xem xét, bạn nhận thông báo khi có kết quả.`,
     onSent: () => { state.reported.add(c.id); renderHeader(); }
-  });
-}
-
-function reportMessage(message) {
-  openTicket({
-    category: 'CONSULTATION', target_type: 'consultation_message', target_id: message.id,
-    heading: 'Báo cáo tin nhắn',
-    subtitle: `Tin nhắn: "${shortText(message.content, 80)}"`
   });
 }
 

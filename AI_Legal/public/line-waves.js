@@ -416,18 +416,28 @@ export function mountLineWaves(container, options = {}) {
 }
 
 // Footer chung: nền sáng dùng mực đỏ đô (lightMode); trang nền ảnh (footer kính mờ, chữ trắng) dùng sợi đỏ sáng hơn.
+// Trì hoãn dựng WebGL2 tới lúc trình duyệt rảnh để không chặn LCP/TBT; bỏ qua trên máy yếu, saveData hoặc reduced-motion.
 const footer = document.querySelector('footer.ufoot');
-if (footer) {
-  const layer = document.createElement('div');
-  layer.className = 'ufoot-waves';
-  layer.setAttribute('aria-hidden', 'true');
-  footer.prepend(layer);
-  const onPhoto = document.body.matches('.user-photo-theme, .app-page');
-  const common = {
-    speed: 0.22, lineCount: 36, lineWidth: 1.1, glow: 0.5, brightness: 1.1, highlight: 1, highlightWidth: 1.7,
-    warpIntensity: 1.1, warpScale: 1.3, rotation: -14, edgeFade: 0.25, mouseInfluence: 1.8, clickRipple: false
+const canRunWaves = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  && !navigator.connection?.saveData
+  && !(typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2);
+if (footer && canRunWaves && !footer.querySelector('.ufoot-waves')) {
+  const bootWaves = () => {
+    if (!footer.isConnected || footer.querySelector('.ufoot-waves')) return;
+    const layer = document.createElement('div');
+    layer.className = 'ufoot-waves';
+    layer.setAttribute('aria-hidden', 'true');
+    footer.prepend(layer);
+    const onPhoto = document.body.matches('.user-photo-theme, .app-page');
+    const common = {
+      speed: 0.22, lineCount: 36, lineWidth: 1.1, glow: 0.5, brightness: 1.1, highlight: 1, highlightWidth: 1.7,
+      warpIntensity: 1.1, warpScale: 1.3, rotation: -14, edgeFade: 0.25, mouseInfluence: 1.8, clickRipple: false
+    };
+    mountLineWaves(layer, onPhoto
+      ? { ...common, color1: '#e0525a', color2: '#b91c1c', color3: '#f08a8f', opacity: 0.75 }
+      : { ...common, color1: '#93000b', color2: '#b91c1c', color3: '#4a0a10', lightMode: true, opacity: 0.55 });
   };
-  mountLineWaves(layer, onPhoto
-    ? { ...common, color1: '#e0525a', color2: '#b91c1c', color3: '#f08a8f', opacity: 0.75 }
-    : { ...common, color1: '#93000b', color2: '#b91c1c', color3: '#4a0a10', lightMode: true, opacity: 0.55 });
+  const schedule = () => ('requestIdleCallback' in window ? requestIdleCallback(bootWaves, { timeout: 2500 }) : setTimeout(bootWaves, 600));
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
 }

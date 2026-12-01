@@ -11,7 +11,7 @@ const getCachedRole = () => {
 };
 
 const isAdminViewerSource = (from) =>
-  from === 'landforms' || from === 'land-forms' || from === 'businessforms' || from === 'business-form-templates';
+  from === 'land-form-templates' || from === 'landforms' || from === 'land-forms' || from === 'businessforms' || from === 'business-form-templates';
 
 const TEMPLATE_NAME_FALLBACK_CODES = [
   { pattern: /01\/gtgt|thue gia tri gia tang/i, code: 'DN-012' },
@@ -68,8 +68,8 @@ const setupBackLink = (domain = '', forceAdmin = false) => {
 
   if (isAdmin) {
     backLink.href = (from === 'businessforms' || from === 'business-form-templates' || domain === 'business')
-      ? '/businessforms'
-      : '/landforms';
+      ? '/business-form-templates'
+      : '/land-form-templates';
   } else {
     const fromPage = urlParams.get('from_page');
     const fromDomain = urlParams.get('domain');

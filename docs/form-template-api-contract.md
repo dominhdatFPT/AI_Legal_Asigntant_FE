@@ -8,7 +8,7 @@ Khi BE xong: đặt `USE_MOCK = false` trong `AI_Legal/public/form-template-serv
 | Thư viện thẻ có sẵn + kiểm tra theo kiểu | `AI_Legal/public/form-blocks.js` (dùng quy tắc của `field-rules.js`) |
 | Gọi API (mock / thật) | `AI_Legal/public/form-template-service.js` |
 | Hiển thị form, tự điền, bản in | `AI_Legal/public/form-renderer.js` |
-| Admin: danh sách + khung "Thêm mẫu đơn" trên `/land-forms` (đất đai) và `/business-form-templates` (hộ kinh doanh, doanh nghiệp) | `AI_Legal/public/form-templates-admin.js` |
+| Admin: danh sách + khung "Thêm mẫu đơn" trên `/land-form-templates` (đất đai) và `/business-form-templates` (hộ kinh doanh, doanh nghiệp) | `AI_Legal/public/form-templates-admin.js` |
 
 ## 1. Quy ước chung
 

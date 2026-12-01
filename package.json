@@ -7,8 +7,9 @@
   "scripts": {
     "start": "node AI_Legal/src/index.js",
     "dev": "node --watch AI_Legal/src/index.js",
-    "test": "node --check AI_Legal/src/index.js && node --test tests/auth-session.test.cjs tests/ai-field-check.test.mjs tests/proxy-security.test.cjs tests/submission-recipient.test.mjs tests/notification-loading.test.cjs tests/agent-chat-sse.test.mjs tests/agent-chat-session.test.mjs tests/lazy-load-performance.test.cjs",
+    "test": "node --check AI_Legal/src/index.js && node --check AI_Legal/public/legal-corpus-api.js && node --check AI_Legal/public/legal-diff-view.js && node --check AI_Legal/public/admin-legal-documents.js && node --check AI_Legal/public/legal-markdown.js && node --test tests/auth-session.test.cjs tests/ai-field-check.test.mjs tests/proxy-security.test.cjs tests/submission-recipient.test.mjs tests/notification-loading.test.cjs tests/agent-chat-sse.test.mjs tests/agent-chat-session.test.mjs tests/lazy-load-performance.test.cjs tests/legal-corpus-api.test.mjs tests/legal-markdown-snapshot.test.mjs",
     "smoke": "node -e \"const app=require('./AI_Legal/src/index.js'); console.log(typeof app);\"",
+    "build:bundles": "node AI_Legal/src/bundle-builder.cjs",
     "css:build": "tailwindcss -i ./AI_Legal/src/tailwind.css -o ./AI_Legal/public/tailwind.css",
     "css:watch": "npm run css:build -- --watch",
     "css:build:user": "tailwindcss -c tailwind.user.config.js -i ./AI_Legal/src/tailwind.css -o ./AI_Legal/public/tailwind-user.css --minify",
@@ -18,6 +19,7 @@
     "express": "^5.1.0"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "tailwindcss": "^3.4.17"
   }
 }

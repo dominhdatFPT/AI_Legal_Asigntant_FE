@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý văn bản luật - AI Legal Assistant</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;icon_names=add_circle,badge,block,chevron_left,chevron_right,close,description,domain,edit,event_upcoming,expand_more,flag,grid_view,group,help,history,info,landscape,layers,link,logout,menu_book,notifications_active,person,receipt_long,restore,rule,storefront,swap_horiz,tips_and_updates,tune,upload_file,warning&amp;display=block">
+  <link rel="stylesheet" href="/tailwind-admin.css">
+  <link rel="stylesheet" href="/admin-dashboard.css">
+  <link rel="stylesheet" href="/admin-legal-documents.css">
+</head>
+<body class="admin-dashboard">
+  <!-- admin-sidebar -->
+  <div class="admin-layout">
+    <!-- admin-topbar -->
+    <main class="admin-main">
+      <div class="admin-content legal-corpus">
+        <header class="legal-heading">
+          <div>
+            <h1>Quản lý văn bản luật</h1>
+            <p>Tải văn bản mới, kiểm tra nội dung và duyệt đưa vào kho tra cứu.</p>
+          </div>
+          <div class="legal-heading-actions">
+            <button type="button" class="legal-guide-trigger" id="legal-guide-open" aria-haspopup="dialog" aria-controls="legal-guide"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Hướng dẫn sử dụng</button>
+            <button type="button" class="legal-primary" id="legal-open"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span>Tải tệp văn bản</button>
+          </div>
+        </header>
+        <section class="legal-panel" aria-label="Kho văn bản luật">
+          <div class="legal-controls">
+            <div class="legal-tabs" role="group" aria-label="Chế độ xem">
+              <button type="button" id="legal-documents" aria-pressed="true">Văn bản</button>
+              <button type="button" id="legal-logs" aria-pressed="false">Nhật ký nạp</button>
+              <button type="button" id="legal-relations-tab" aria-pressed="false">Quan hệ &amp; Lịch hiệu lực</button>
+            </div>
+            <div class="legal-filters" role="group" aria-label="Bộ lọc văn bản">
+              <label id="legal-filter-status">Trạng thái
+                <select id="legal-status"><option value="">Tất cả</option><option value="active">Đang tra cứu</option><option value="draft">Bản nháp</option><option value="superseded">Đã thay thế</option></select>
+              </label>
+              <label id="legal-filter-legal-status">Hiệu lực
+                <select id="legal-legal-status">
+                  <option value="">Tất cả</option>
+                  <option value="unverified">Chưa xác minh</option>
+                  <option value="effective">Đang có hiệu lực</option>
+                  <option value="pending_effect">Chưa có hiệu lực</option>
+                  <option value="partially_expired">Hết hiệu lực một phần</option>
+                  <option value="expired">Hết hiệu lực</option>
+                  <option value="repealed">Bị bãi bỏ</option>
+                  <option value="draft">Bản nháp</option>
+                </select>
+              </label>
+              <label id="legal-filter-type">Loại
+                <select id="legal-type"><option value="">Tất cả</option></select>
+              </label>
+              <label id="legal-filter-ingest">Trạng thái nạp
+                <select id="legal-ingest"><option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="processing">Đang xử lý</option><option value="done">Đã xử lý</option><option value="failed">Xử lý lỗi</option></select>
+              </label>
+            </div>
+          </div>
+          <p id="legal-page-status" role="status" aria-live="polite"></p>
+          <p id="legal-list-status" role="status"></p>
+          <div id="legal-main-table-wrap" class="legal-table-wrap"><table><thead id="legal-head"></thead><tbody id="legal-list"></tbody></table></div>
+          <div class="legal-pager" id="legal-pager"></div>
+          <section id="legal-relations-panel" class="legal-subpanels" hidden aria-label="Quan hệ văn bản, Lịch hiệu lực và Văn bản hợp nhất">
+            <p id="legal-relation-status" role="status"></p>
+            <div class="legal-subpanel">
+              <div class="legal-subpanel-head">
+                <h3>Quan hệ văn bản (Thay thế / Sửa đổi / Bãi bỏ / Hướng dẫn)</h3>
+                <button type="button" class="legal-guide-link" data-guide-tab="relations" data-guide-focus="relation"><span class="material-symbols-outlined" aria-hidden="true">help</span>Xem hướng dẫn</button>
+              </div>
+              <form id="legal-relation-form" class="legal-fields">
+                <label class="legal-field legal-span-8">Văn bản nguồn<select id="legal-rel-source" required></select></label>
+                <label class="legal-field legal-span-4">Loại quan hệ
+                  <select id="legal-rel-type">
+                    <option value="amends">Sửa đổi, bổ sung</option>
+                    <option value="replaces">Thay thế</option>
+                    <option value="repeals">Bãi bỏ</option>
+                    <option value="guides">Hướng dẫn thi hành</option>
+                    <option value="consolidates">Hợp nhất</option>
+                  </select>
+                </label>
+                <div class="legal-field legal-wide" role="group" aria-labelledby="legal-rel-targets-label">
+                  <span id="legal-rel-targets-label">Văn bản đích (tích chọn một hoặc nhiều)</span>
+                  <div id="legal-rel-targets" class="legal-picker">
+                    <div class="legal-picker-bar">
+                      <input id="legal-rel-targets-search" type="search" placeholder="Lọc theo số hiệu hoặc tên văn bản…" aria-label="Lọc văn bản đích">
+                      <span id="legal-rel-targets-count" role="status">Đã chọn 0</span>
+                      <button type="button" id="legal-rel-targets-clear">Bỏ chọn tất cả</button>
+                    </div>
+                    <div id="legal-rel-targets-list" class="legal-picker-list"></div>
+                  </div>
+                </div>
+                <label class="legal-field legal-span-4">Ngày hiệu lực<input id="legal-rel-effective" type="date"></label>
+                <label class="legal-field legal-span-8">Ghi chú<input id="legal-rel-note" maxlength="500"></label>
+                <div class="legal-form-actions legal-wide">
+                  <label class="legal-check"><input id="legal-rel-publish" type="checkbox"> Công bố ngay (cập nhật ngày hết hiệu lực)</label>
+                  <button type="submit" class="legal-primary">Tạo quan hệ</button>
+                </div>
+              </form>
+              <div class="legal-table-wrap"><table>
+                <thead><tr><th>Văn bản nguồn</th><th>Quan hệ</th><th>Văn bản đích</th><th>Hiệu lực</th><th>Trạng thái</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+                <tbody id="legal-relations-list"></tbody>
+              </table></div>
+            </div>
+            <div class="legal-subpanel">
+              <div class="legal-subpanel-head">
+                <h3>Lịch kích hoạt hiệu lực theo ngày (Scheduled Activations)</h3>
+                <button type="button" class="legal-guide-link" data-guide-tab="relations" data-guide-focus="schedule"><span class="material-symbols-outlined" aria-hidden="true">help</span>Xem hướng dẫn</button>
+              </div>
+              <form id="legal-schedule-form" class="legal-fields">
+                <label class="legal-field">Văn bản<select id="legal-sched-doc" required></select></label>
+                <label class="legal-field">Phiên bản<select id="legal-sched-rev" required></select></label>
+                <label class="legal-field">Ngày kích hoạt<input id="legal-sched-date" type="date" required></label>
+                <button type="submit" class="legal-primary">Đặt lịch kích hoạt</button>
+              </form>
+              <div class="legal-table-wrap"><table>
+                <thead><tr><th>Văn bản</th><th>Ngày kích hoạt</th><th>Trạng thái</th><th>Chi tiết / Xung đột</th><th>Thao tác</th></tr></thead>
+                <tbody id="legal-schedules-list"></tbody>
+              </table></div>
+            </div>
+            <div class="legal-subpanel">
+              <div class="legal-subpanel-head">
+                <h3>Văn bản hợp nhất (VBHN)</h3>
+                <button type="button" class="legal-guide-link" data-guide-tab="relations" data-guide-focus="vbhn"><span class="material-symbols-outlined" aria-hidden="true">help</span>Xem hướng dẫn</button>
+              </div>
+              <div class="legal-table-wrap"><table>
+                <thead><tr><th>Văn bản hợp nhất</th><th>Số VBHN</th><th>Nguồn hợp nhất</th><th>Ngày hợp nhất</th><th>Văn bản gốc</th></tr></thead>
+                <tbody id="legal-consolidations-list"></tbody>
+              </table></div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="legal-dialog" class="legal-dialog" aria-labelledby="legal-dialog-title">
+    <div class="legal-dialog-body">
+      <div class="legal-heading"><h2 id="legal-dialog-title">Tải tệp văn bản</h2><button id="legal-close" type="button">Đóng</button></div>
+      <form id="legal-upload">
+        <label>Tệp nguồn <input id="legal-file" name="file" type="file" accept=".txt,.docx" required></label>
+        <p>TXT hoặc Word .docx, tối đa 9 MiB.</p>
+        <button type="submit" class="legal-primary">Đọc tệp</button>
+      </form>
+      <section id="legal-review" hidden>
+        <p id="legal-extraction" role="status"></p>
+        <ul id="legal-warnings" class="legal-warnings"></ul>
+        <details><summary>Cấu trúc Điều, Khoản và Điểm</summary><ol id="legal-outline" class="legal-outline"></ol></details>
+        <label class="legal-field">Nội dung trích xuất
+          <textarea id="legal-content" rows="10" maxlength="3000000" spellcheck="false"></textarea>
+        </label>
+        <form id="legal-metadata">
+          <label class="legal-field">Thao tác
+            <select id="legal-mode">
+              <option value="create">Thêm văn bản mới</option>
+              <option value="revise">Cập nhật văn bản đang tra cứu</option>
+              <option value="replace_doc">Thay thế văn bản khác</option>
+              <option value="amend_doc">Sửa đổi / Bổ sung văn bản (hỗ trợ nhiều văn bản)</option>
+              <option value="consolidate">Văn bản hợp nhất (VBHN)</option>
+            </select>
+          </label>
+          <label class="legal-field" id="legal-target-field" hidden>Văn bản cần cập nhật
+            <select id="legal-target"></select>
+          </label>
+          <label class="legal-field" id="legal-related-targets-field" hidden>Văn bản bị thay thế / sửa đổi / hợp nhất (giữ Ctrl/Cmd chọn nhiều)
+            <select id="legal-related-targets" multiple size="4"></select>
+          </label>
+          <div id="legal-vbhn-fields" class="legal-fields" hidden>
+            <label class="legal-field">Nguồn hợp nhất
+              <select id="legal-vbhn-kind">
+                <option value="official_vbhn">VBHN chính thức</option>
+                <option value="system_merged">Hợp nhất hệ thống</option>
+              </select>
+            </label>
+            <label class="legal-field">Số VBHN<input id="legal-vbhn-number" maxlength="100" placeholder="VD: 12/VBHN-VPQH"></label>
+            <label class="legal-field">Ngày hợp nhất<input id="legal-vbhn-date" type="date"></label>
+          </div>
+          <div id="legal-create-fields" class="legal-fields">
+            <label class="legal-field">Tên văn bản<input id="legal-title" maxlength="500" required></label>
+            <label class="legal-field">Loại văn bản<select id="legal-doc-type"></select></label>
+            <label class="legal-field">Số hiệu<input id="legal-number" maxlength="100"></label>
+            <label class="legal-field">Cơ quan ban hành<input id="legal-issuer" maxlength="255"></label>
+            <label class="legal-field">Ngày ban hành<input id="legal-issued" type="date"></label>
+            <label class="legal-field">Ngày hiệu lực<input id="legal-effective" type="date"></label>
+            <label class="legal-field">Ngày hết hiệu lực<input id="legal-valid-to" type="date"></label>
+            <label class="legal-field">Nhóm luật (law_family)<input id="legal-law-family" maxlength="64" placeholder="VD: bo_luat_dan_su"></label>
+          </div>
+          <p id="legal-effective-warning" class="legal-warnings" role="status"></p>
+          <button type="submit" id="legal-preview-button">Xem trước</button>
+        </form>
+      </section>
+      <section id="legal-plan" hidden aria-label="Kết quả xem trước">
+        <h3>Kết quả xem trước</h3>
+        <p id="legal-plan-counts"></p>
+        <ul id="legal-plan-warnings" class="legal-warnings"></ul>
+        <details id="legal-plan-examples"><summary>Xem các đoạn mẫu</summary><div id="legal-samples"></div></details>
+        <section id="legal-diff" class="legal-diff" aria-label="So sánh bản đang dùng và bản tải lên" hidden>
+          <h3>So sánh với bản đang tra cứu</h3>
+          <p id="legal-legal-bar" class="legal-bar legal-bar-legal" role="status"></p>
+          <p id="legal-vector-bar" class="legal-bar legal-bar-vector" role="status"></p>
+          <div id="legal-diff-filters" class="legal-toolbar" role="group" aria-label="Lọc thay đổi"></div>
+          <ol id="legal-diff-list" class="legal-diff-list"></ol>
+          <p id="legal-diff-empty"></p>
+          <div id="legal-diff-pager" class="legal-pager"></div>
+          <p id="legal-diff-blocking" class="legal-warnings" role="alert"></p>
+        </section>
+        <button id="legal-submit" type="button" class="legal-primary"></button>
+      </section>
+      <p id="legal-action-status" role="status"></p>
+    </div>
+  </dialog>
+  <dialog id="legal-history" class="legal-dialog" aria-labelledby="legal-history-title">
+    <div class="legal-dialog-body">
+      <div class="legal-heading"><h2 id="legal-history-title">Lịch sử phiên bản</h2><button id="legal-history-close" type="button">Đóng</button></div>
+      <p>Khôi phục dùng lại vector đã lưu nên không tốn lượt embedding.</p>
+      <div class="legal-table-wrap"><table>
+        <thead><tr><th>Phiên bản</th><th>Trạng thái</th><th>Hiệu lực</th><th>Ngày công bố</th><th>Người duyệt</th><th>Số đoạn</th><th>Thao tác</th></tr></thead>
+        <tbody id="legal-history-list"></tbody>
+      </table></div>
+      <p id="legal-history-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog id="legal-view" class="legal-dialog" aria-labelledby="legal-view-title">
+    <div class="legal-dialog-body">
+      <div class="legal-heading"><h2 id="legal-view-title">Xem văn bản</h2><button id="legal-view-close" type="button">Đóng</button></div>
+      <p id="legal-view-summary"></p>
+      <p id="legal-view-status" role="status"></p>
+      <div id="legal-view-chunks" class="legal-chunks"></div>
+    </div>
+  </dialog>
+
+  <dialog id="legal-meta" class="legal-dialog" aria-labelledby="legal-meta-heading">
+    <div class="legal-dialog-body">
+      <div class="legal-heading"><h2 id="legal-meta-heading">Sửa thông tin văn bản</h2><button id="legal-meta-close" type="button">Đóng</button></div>
+      <form id="legal-meta-form" class="legal-fields">
+        <label class="legal-field">Tên văn bản<input id="legal-meta-title" maxlength="500" required></label>
+        <label class="legal-field">Tên ngắn (dùng cho embedding)<input id="legal-meta-short" maxlength="200"></label>
+        <label class="legal-field">Loại văn bản<select id="legal-meta-type"></select></label>
+        <label class="legal-field">Cơ quan ban hành<input id="legal-meta-issuer" maxlength="255"></label>
+        <label class="legal-field">Ngày hiệu lực<input id="legal-meta-effective" type="date"></label>
+        <label class="legal-field">Ngày hết hiệu lực<input id="legal-meta-valid-to" type="date"></label>
+        <label class="legal-field">Nhóm luật (law_family)<input id="legal-meta-law-family" maxlength="64"></label>
+        <label class="legal-field">Tình trạng hiệu lực
+          <select id="legal-meta-legal-status">
+            <option value="unverified">Chưa xác minh</option>
+            <option value="effective">Đang có hiệu lực</option>
+            <option value="pending_effect">Chưa có hiệu lực</option>
+            <option value="partially_expired">Hết hiệu lực một phần</option>
+            <option value="expired">Hết hiệu lực</option>
+            <option value="repealed">Bị bãi bỏ</option>
+            <option value="draft">Bản nháp</option>
+          </select>
+        </label>
+        <button type="submit" class="legal-primary">Lưu thông tin</button>
+      </form>
+      <p>Đổi tên văn bản không cần tạo lại embedding.</p>
+      <p id="legal-meta-status" role="status"></p>
+    </div>
+  </dialog>
+  <dialog id="legal-guide" class="legal-dialog legal-guide-dialog" aria-labelledby="legal-guide-title" aria-describedby="legal-guide-desc">
+    <div class="legal-guide-shell">
+      <div class="legal-guide-head">
+        <span class="legal-guide-badge material-symbols-outlined" aria-hidden="true">menu_book</span>
+        <div class="legal-guide-titles">
+          <h2 id="legal-guide-title">Hướng dẫn sử dụng</h2>
+          <p id="legal-guide-desc">Làm theo từng bước, dành cho cán bộ vận hành — không cần kiến thức kỹ thuật.</p>
+        </div>
+        <button type="button" id="legal-guide-close" class="legal-guide-close" aria-label="Đóng hướng dẫn"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      </div>
+      <div class="legal-guide-tabs" role="tablist" aria-label="Các mục hướng dẫn">
+        <button type="button" role="tab" class="legal-guide-tab" id="legal-guide-tab-create-edit" data-guide-panel="create-edit" aria-selected="true" aria-controls="legal-guide-panel-create-edit"><span class="material-symbols-outlined" aria-hidden="true">add_circle</span>Thêm &amp; Sửa luật</button>
+        <button type="button" role="tab" class="legal-guide-tab" id="legal-guide-tab-replace-delete" data-guide-panel="replace-delete" aria-selected="false" aria-controls="legal-guide-panel-replace-delete" tabindex="-1"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>Thay thế, Bãi bỏ &amp; Khôi phục</button>
+        <button type="button" role="tab" class="legal-guide-tab" id="legal-guide-tab-relations" data-guide-panel="relations" aria-selected="false" aria-controls="legal-guide-panel-relations" tabindex="-1"><span class="material-symbols-outlined" aria-hidden="true">link</span>Quan hệ, Lịch &amp; VBHN</button>
+        <button type="button" role="tab" class="legal-guide-tab" id="legal-guide-tab-status-logs" data-guide-panel="status-logs" aria-selected="false" aria-controls="legal-guide-panel-status-logs" tabindex="-1"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Bộ lọc, Nhãn &amp; Nhật ký</button>
+      </div>
+
+      <div class="legal-guide-scroll">
+
+        <!-- ═══ Mục 1: Thêm & Sửa luật ═══ -->
+        <div class="legal-guide-panel" role="tabpanel" id="legal-guide-panel-create-edit" aria-labelledby="legal-guide-tab-create-edit" data-guide-content="create-edit">
+          <p class="legal-guide-lead">Mọi việc nạp văn bản đều bắt đầu từ nút <kbd class="legal-guide-btn-ref is-primary">Tải tệp văn bản</kbd> ở góc trên bên phải trang. Dưới đây là cách <strong>thêm</strong> văn bản mới và cách <strong>sửa</strong> văn bản đã có.</p>
+
+          <article class="legal-guide-card" data-guide-anchor="create">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">add_circle</span>
+              <div><h3>Thêm văn bản luật mới</h3><span class="legal-guide-sub">Dùng khi văn bản chưa có trong kho tra cứu.</span></div>
+            </div>
+            <ol class="legal-guide-steps">
+              <li>Bấm <kbd class="legal-guide-btn-ref is-primary">Tải tệp văn bản</kbd>. Một khung làm việc sẽ mở ra.</li>
+              <li>Ở ô <strong>Tệp nguồn</strong>, chọn tệp TXT hoặc Word (.docx), tối đa 9 MiB, rồi bấm <kbd class="legal-guide-btn-ref">Đọc tệp</kbd>.</li>
+              <li>Khung chuyển sang <strong>Kiểm tra văn bản đã tải</strong>. Đọc lướt ô <strong>Nội dung trích xuất</strong>: thấy chỗ nào sai hoặc thiếu thì sửa ngay tại đó. Muốn xem hệ thống nhận ra những Điều, Khoản nào, mở dòng <strong>Cấu trúc Điều, Khoản và Điểm</strong>.</li>
+              <li>Ở ô <strong>Thao tác</strong>, chọn <kbd class="legal-guide-btn-ref is-option">Thêm văn bản mới</kbd>, rồi điền <strong>Tên văn bản</strong> (bắt buộc), <strong>Loại văn bản</strong>, <strong>Số hiệu</strong>, <strong>Cơ quan ban hành</strong>, <strong>Ngày ban hành</strong>, <strong>Ngày hiệu lực</strong>.</li>
+              <li>Bấm <kbd class="legal-guide-btn-ref">Xem trước</kbd> để xem trước kết quả, rồi bấm <kbd class="legal-guide-btn-ref">Lưu bản nháp</kbd>.</li>
+              <li>Văn bản xuất hiện ở tab <kbd class="legal-guide-btn-ref is-tab">Văn bản</kbd> với nhãn <span class="legal-badge legal-badge-draft">Bản nháp</span>. Bấm <kbd class="legal-guide-btn-ref">Duyệt</kbd> ở cột <strong>Thao tác</strong> của dòng đó để đưa văn bản vào kho tra cứu của trợ lý AI.</li>
+            </ol>
+            <div class="legal-guide-note is-tip"><span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span><p><strong>Mẹo:</strong> nếu số hiệu đã có trong kho, hệ thống sẽ báo trùng và không cho lưu thêm bản mới. Khi đó hãy dùng cách <em>cập nhật văn bản đã có</em> ở mục “Sửa văn bản luật” bên dưới.</p></div>
+            <div class="legal-guide-note is-info"><span class="material-symbols-outlined" aria-hidden="true">info</span><p>Nếu <strong>Ngày hiệu lực</strong> còn ở tương lai, sau khi duyệt văn bản sẽ mang nhãn <span class="legal-badge legal-badge-pending_effect">Chưa có hiệu lực</span> cho tới đúng ngày đó.</p></div>
+          </article>
+
+          <article class="legal-guide-card">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">rule</span>
+              <div><h3>Năm lựa chọn ở ô “Thao tác”</h3><span class="legal-guide-sub">Xuất hiện sau khi bấm <em>Đọc tệp</em>. Chọn theo việc bạn định làm.</span></div>
+            </div>
+            <ul class="legal-guide-defs">
+              <li><span class="legal-guide-term">Thêm văn bản mới</span><span>Văn bản chưa có trong kho.</span></li>
+              <li><span class="legal-guide-term">Cập nhật văn bản đang tra cứu</span><span>Văn bản đã có, nay có nội dung mới cần nạp lại.</span></li>
+              <li><span class="legal-guide-term">Thay thế văn bản khác</span><span>Văn bản mới thay hẳn một hoặc nhiều văn bản cũ.</span></li>
+              <li><span class="legal-guide-term">Sửa đổi / Bổ sung văn bản (hỗ trợ nhiều văn bản)</span><span>Văn bản mới chỉ sửa hoặc bổ sung một phần của một hay nhiều văn bản cũ.</span></li>
+              <li><span class="legal-guide-term">Văn bản hợp nhất (VBHN)</span><span>Gộp văn bản gốc và các lần sửa đổi thành một bản duy nhất.</span></li>
+            </ul>
+          </article>
+
+          <article class="legal-guide-card" data-guide-anchor="edit">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">edit</span>
+              <div><h3>Sửa văn bản luật</h3><span class="legal-guide-sub">Có hai kiểu “sửa” khác nhau — chọn đúng kiểu để khỏi làm lại.</span></div>
+            </div>
+            <div class="legal-guide-grid">
+              <div class="legal-guide-card is-sub">
+                <div class="legal-guide-card-head">
+                  <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">edit</span>
+                  <div><h3>Sửa thông tin chung</h3><span class="legal-guide-sub">Đổi tên, loại, cơ quan ban hành… Không đụng tới nội dung các Điều.</span></div>
+                </div>
+                <p class="legal-guide-where"><span class="material-symbols-outlined" aria-hidden="true">info</span>Nằm ở: tab Văn bản → dòng văn bản → cột Thao tác</p>
+                <ol class="legal-guide-steps">
+                  <li>Ở tab <kbd class="legal-guide-btn-ref is-tab">Văn bản</kbd>, tìm đúng dòng văn bản (có thể dùng 4 ô bộ lọc phía trên).</li>
+                  <li>Bấm <kbd class="legal-guide-btn-ref">Sửa thông tin</kbd> ở cột <strong>Thao tác</strong>.</li>
+                  <li>Sửa ô cần đổi: <strong>Tên văn bản</strong>, <strong>Tên ngắn</strong>, <strong>Loại văn bản</strong>, <strong>Cơ quan ban hành</strong>, <strong>Ngày hiệu lực</strong>, <strong>Tình trạng hiệu lực</strong>.</li>
+                  <li>Bấm <kbd class="legal-guide-btn-ref">Lưu thông tin</kbd>. Nội dung các Điều vẫn giữ nguyên.</li>
+                </ol>
+                <div class="legal-guide-note is-warn"><span class="material-symbols-outlined" aria-hidden="true">warning</span><p><strong>Lưu ý:</strong> không nhập ngày hết hiệu lực là hôm nay hoặc đã qua trong khung này. Hệ thống yêu cầu có căn cứ rõ ràng — hãy lập quan hệ <em>Thay thế</em> hoặc <em>Bãi bỏ</em> ở tab <button type="button" class="legal-guide-link" data-guide-tab="relations" data-guide-focus="relation">Quan hệ &amp; Lịch hiệu lực</button>.</p></div>
+              </div>
+
+              <div class="legal-guide-card is-sub">
+                <div class="legal-guide-card-head">
+                  <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">upload_file</span>
+                  <div><h3>Cập nhật / Sửa đổi nội dung các Điều khoản</h3><span class="legal-guide-sub">Dùng khi nội dung văn bản đã đổi và bạn có tệp bản mới.</span></div>
+                </div>
+                <p class="legal-guide-where"><span class="material-symbols-outlined" aria-hidden="true">info</span>Nằm ở: nút Tải tệp văn bản (góc trên bên phải)</p>
+                <ol class="legal-guide-steps">
+                  <li>Bấm <kbd class="legal-guide-btn-ref is-primary">Tải tệp văn bản</kbd>, chọn tệp bản mới, bấm <kbd class="legal-guide-btn-ref">Đọc tệp</kbd>.</li>
+                  <li>Ở ô <strong>Thao tác</strong>, chọn <kbd class="legal-guide-btn-ref is-option">Cập nhật văn bản đang tra cứu</kbd> (nếu số hiệu trùng, hệ thống tự chọn sẵn).</li>
+                  <li>Ở ô <strong>Văn bản cần cập nhật</strong>, chọn đúng văn bản cũ rồi bấm <kbd class="legal-guide-btn-ref">Xem trước</kbd>.</li>
+                  <li>Mục <strong>So sánh với bản đang tra cứu</strong> đặt bản đang dùng cạnh bản mới. Lọc từng nhóm thay đổi: <kbd class="legal-guide-btn-ref is-option">Sửa</kbd> <kbd class="legal-guide-btn-ref is-option">Thêm</kbd> <kbd class="legal-guide-btn-ref is-option">Thiếu</kbd> <kbd class="legal-guide-btn-ref is-option">Đổi số</kbd> <kbd class="legal-guide-btn-ref is-option">Giữ nguyên</kbd>.</li>
+                  <li>Với mỗi Điều/Khoản <strong>Thiếu</strong> (có ở bản cũ nhưng không thấy trong tệp mới), chọn: <kbd class="legal-guide-btn-ref is-option">Bãi bỏ</kbd> nếu đã bị bỏ thật; <kbd class="legal-guide-btn-ref is-option">Lỗi trích xuất — giữ bản cũ</kbd> nếu tệp đọc sót; <kbd class="legal-guide-btn-ref is-option">Hủy nhập</kbd> để dừng cả đợt.</li>
+                  <li>Bấm <kbd class="legal-guide-btn-ref">Công bố bản cập nhật</kbd>. Nút chỉ bấm được khi mọi mục Thiếu đã có quyết định.</li>
+                </ol>
+                <div class="legal-guide-note is-tip"><span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span><p><strong>Lỡ cập nhật nhầm?</strong> Vào <em>Lịch sử phiên bản → Khôi phục</em> để quay về bản trước — xem <button type="button" class="legal-guide-link" data-guide-tab="replace-delete" data-guide-focus="restore">hướng dẫn Khôi phục</button>.</p></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- ═══ Mục 2: Thay thế, Bãi bỏ & Khôi phục ═══ -->
+        <div class="legal-guide-panel" role="tabpanel" id="legal-guide-panel-replace-delete" aria-labelledby="legal-guide-tab-replace-delete" data-guide-content="replace-delete" hidden>
+          <p class="legal-guide-lead">Khi một văn bản được thay thế, bị bãi bỏ, hoặc bạn lỡ cập nhật nhầm — đây là những thao tác cần dùng.</p>
+
+          <article class="legal-guide-card" data-guide-anchor="replace">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+              <div><h3>Thay thế văn bản luật</h3><span class="legal-guide-sub">Có hai cách — chọn cách phù hợp với tình huống của bạn.</span></div>
+            </div>
+            <div class="legal-guide-grid">
+              <div class="legal-guide-card is-sub">
+                <span class="legal-guide-eyebrow">Cách 1 · Khi đang tải tệp văn bản mới</span>
+                <ol class="legal-guide-steps">
+                  <li>Bấm <kbd class="legal-guide-btn-ref is-primary">Tải tệp văn bản</kbd>, chọn tệp, bấm <kbd class="legal-guide-btn-ref">Đọc tệp</kbd>.</li>
+                  <li>Ở ô <strong>Thao tác</strong>, chọn <kbd class="legal-guide-btn-ref is-option">Thay thế văn bản khác</kbd>.</li>
+                  <li>Ở ô <strong>Văn bản bị thay thế / sửa đổi / hợp nhất</strong>, chọn văn bản cũ (giữ Ctrl/Cmd để chọn nhiều văn bản). Điền thông tin của văn bản mới.</li>
+                  <li>Bấm <kbd class="legal-guide-btn-ref">Xem trước</kbd>, rồi <kbd class="legal-guide-btn-ref">Lưu bản nháp</kbd>, rồi <kbd class="legal-guide-btn-ref">Duyệt</kbd> văn bản mới.</li>
+                  <li>Sang tab <kbd class="legal-guide-btn-ref is-tab">Quan hệ &amp; Lịch hiệu lực</kbd>, tìm dòng quan hệ <em>Thay thế</em> vừa được tạo sẵn (đang ở trạng thái <span class="legal-badge legal-tone-muted">Nháp</span>) và bấm <kbd class="legal-guide-btn-ref">Công bố</kbd>.</li>
+                </ol>
+                <div class="legal-guide-note is-info"><span class="material-symbols-outlined" aria-hidden="true">info</span><p>Quan hệ chỉ được lưu nháp. Văn bản cũ chỉ được ghi nhận hết hiệu lực <strong>sau khi bạn bấm Công bố</strong>.</p></div>
+              </div>
+              <div class="legal-guide-card is-sub">
+                <span class="legal-guide-eyebrow">Cách 2 · Nối quan hệ giữa 2 văn bản đã có trong kho</span>
+                <ol class="legal-guide-steps">
+                  <li>Mở tab <kbd class="legal-guide-btn-ref is-tab">Quan hệ &amp; Lịch hiệu lực</kbd>, mục <strong>Quan hệ văn bản</strong>.</li>
+                  <li>Ở ô <strong>Văn bản nguồn</strong>, chọn văn bản <em>mới</em>. Ở ô <strong>Loại quan hệ</strong>, chọn <kbd class="legal-guide-btn-ref is-option">Thay thế</kbd>.</li>
+                  <li>Ở <strong>Văn bản đích</strong>, tích chọn văn bản <em>cũ</em> bị thay thế (gõ số hiệu hoặc tên vào ô lọc để tìm nhanh).</li>
+                  <li>Điền <strong>Ngày hiệu lực</strong> và <strong>Ghi chú</strong> nếu cần.</li>
+                  <li>Tích hoặc để trống ô <strong>Công bố ngay</strong> (xem <button type="button" class="legal-guide-link" data-guide-tab="relations" data-guide-focus="relation">giải thích</button>), rồi bấm <kbd class="legal-guide-btn-ref">Tạo quan hệ</kbd>.</li>
+                </ol>
+              </div>
+            </div>
+          </article>
+
+          <article class="legal-guide-card" data-guide-anchor="delete">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">block</span>
+              <div><h3>Xóa / Bãi bỏ văn bản luật</h3><span class="legal-guide-sub">Vì sao không có nút “Xóa văn bản”, và cách ngừng áp dụng một văn bản.</span></div>
+            </div>
+            <div class="legal-guide-note is-info"><span class="material-symbols-outlined" aria-hidden="true">info</span><p><strong>Văn bản đang áp dụng không bị xóa mất.</strong> Hệ thống giữ lại để còn căn cứ tra cứu lịch sử (ví dụ: “năm 2020 quy định thế nào?”). Muốn một văn bản ngừng áp dụng, bạn ghi nhận bằng quan hệ <strong>Bãi bỏ</strong>.</p></div>
+            <ol class="legal-guide-steps">
+              <li>Mở tab <kbd class="legal-guide-btn-ref is-tab">Quan hệ &amp; Lịch hiệu lực</kbd>, mục <strong>Quan hệ văn bản</strong>.</li>
+              <li><strong>Văn bản nguồn</strong>: chọn văn bản đã ban hành quyết định bãi bỏ. <strong>Loại quan hệ</strong>: chọn <kbd class="legal-guide-btn-ref is-option">Bãi bỏ</kbd>.</li>
+              <li><strong>Văn bản đích</strong>: tích chọn văn bản bị bãi bỏ. <strong>Ngày hiệu lực</strong>: ngày việc bãi bỏ bắt đầu có giá trị.</li>
+              <li>Tích <strong>Công bố ngay</strong> nếu đã chắc chắn, rồi bấm <kbd class="legal-guide-btn-ref">Tạo quan hệ</kbd>. Hệ thống sẽ cập nhật ngày hết hiệu lực của văn bản bị bãi bỏ.</li>
+            </ol>
+            <div class="legal-guide-grid">
+              <div class="legal-guide-note is-tip"><span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span><p><strong>Xóa nháp:</strong> nút <kbd class="legal-guide-btn-ref">Xóa nháp</kbd> chỉ có ở quan hệ đang ở trạng thái <span class="legal-badge legal-tone-muted">Nháp</span> — dùng khi tạo nhầm và chưa công bố.</p></div>
+              <div class="legal-guide-note is-warn"><span class="material-symbols-outlined" aria-hidden="true">warning</span><p><strong>Đã công bố mà nhầm?</strong> Quan hệ <span class="legal-badge legal-tone-ok">Đã công bố</span> không xóa được. Bấm <kbd class="legal-guide-btn-ref">Đính chính</kbd> và nhập lý do; hệ thống hỏi thu hồi hẳn (OK) hay giữ lại kèm lý do (Cancel).</p></div>
+            </div>
+          </article>
+
+          <article class="legal-guide-card" data-guide-anchor="restore">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">history</span>
+              <div><h3>Khôi phục phiên bản cũ</h3><span class="legal-guide-sub">Cứu vãn khi lỡ cập nhật nhầm nội dung các Điều khoản.</span></div>
+            </div>
+            <ol class="legal-guide-steps">
+              <li>Ở tab <kbd class="legal-guide-btn-ref is-tab">Văn bản</kbd>, bấm <kbd class="legal-guide-btn-ref">Lịch sử phiên bản</kbd> ở dòng văn bản bị nhầm.</li>
+              <li>Bảng liệt kê các phiên bản (#1, #2…) kèm trạng thái, ngày công bố và người duyệt. Phiên bản hiện tại mang nhãn <span class="legal-badge legal-tone-ok">Đang dùng</span>.</li>
+              <li>Tìm phiên bản muốn quay về, bấm <kbd class="legal-guide-btn-ref">Khôi phục</kbd> ở cuối dòng và xác nhận.</li>
+              <li>Chờ hệ thống báo <strong>Đã khôi phục xong</strong>. Văn bản trở về nội dung của phiên bản đã chọn.</li>
+            </ol>
+            <div class="legal-guide-note is-tip"><span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span><p>Khôi phục dùng lại dữ liệu đã lưu nên nhanh và không tốn thêm chi phí xử lý. Phiên bản đang dùng không có nút <em>Khôi phục</em>.</p></div>
+          </article>
+        </div>
+
+        <!-- ═══ Mục 3: Quan hệ, Lịch & VBHN ═══ -->
+        <div class="legal-guide-panel" role="tabpanel" id="legal-guide-panel-relations" aria-labelledby="legal-guide-tab-relations" data-guide-content="relations" hidden>
+          <p class="legal-guide-lead">Tab <kbd class="legal-guide-btn-ref is-tab">Quan hệ &amp; Lịch hiệu lực</kbd> có 3 khu vực: <strong>Quan hệ văn bản</strong>, <strong>Lịch kích hoạt hiệu lực theo ngày</strong> và <strong>Văn bản hợp nhất (VBHN)</strong>.</p>
+
+          <article class="legal-guide-card" data-guide-anchor="relation">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">link</span>
+              <div><h3>Quan hệ văn bản</h3><span class="legal-guide-sub">Ghi lại: văn bản MỚI tác động thế nào lên văn bản CŨ.</span></div>
+            </div>
+            <div class="legal-guide-flow" role="img" aria-label="Luật Đất đai 2024 thay thế Luật Đất đai 2013">
+              <div class="legal-guide-node is-source"><span class="legal-guide-node-tag">Văn bản nguồn</span><strong>Luật Đất đai 2024</strong><span>Văn bản mới ban hành, tạo ra tác động</span></div>
+              <div class="legal-guide-arrow"><span>Thay thế</span></div>
+              <div class="legal-guide-node is-target"><span class="legal-guide-node-tag">Văn bản đích</span><strong>Luật Đất đai 2013</strong><span>Văn bản cũ chịu tác động</span></div>
+            </div>
+            <p class="legal-guide-caption">Đọc theo chiều mũi tên thành một câu: “<strong>Luật Đất đai 2024</strong> <em>thay thế</em> <strong>Luật Đất đai 2013</strong>”.</p>
+            <ul class="legal-guide-defs">
+              <li><span class="legal-guide-term">Văn bản nguồn</span><span>Chọn <strong>một</strong> văn bản mới ban hành — bên tạo ra tác động.</span></li>
+              <li><span class="legal-guide-term">Loại quan hệ</span><span>Tác động đó là gì (5 loại ở bảng dưới).</span></li>
+              <li><span class="legal-guide-term">Văn bản đích</span><span>Chọn <strong>một hoặc nhiều</strong> văn bản cũ chịu tác động. Gõ số hiệu hoặc tên vào ô lọc để tìm nhanh, tích từng văn bản; dòng <em>Đã chọn</em> cho biết số lượng, bấm <kbd class="legal-guide-btn-ref">Bỏ chọn tất cả</kbd> để chọn lại từ đầu.</span></li>
+              <li><span class="legal-guide-term">Ngày hiệu lực · Ghi chú</span><span>Ngày tác động bắt đầu có giá trị, và lý do hoặc căn cứ để người sau dễ hiểu.</span></li>
+            </ul>
+
+            <h4 class="legal-guide-subhead">5 loại quan hệ</h4>
+            <ul class="legal-guide-defs">
+              <li><span class="legal-guide-term">Sửa đổi, bổ sung</span><span>Văn bản mới chỉnh một số Điều của văn bản cũ; phần còn lại của văn bản cũ vẫn dùng.</span></li>
+              <li><span class="legal-guide-term">Thay thế</span><span>Văn bản mới thay hẳn văn bản cũ; văn bản cũ hết hiệu lực.</span></li>
+              <li><span class="legal-guide-term">Bãi bỏ</span><span>Văn bản cũ bị ngừng áp dụng, không cần có văn bản nào thay vào.</span></li>
+              <li><span class="legal-guide-term">Hướng dẫn thi hành</span><span>Văn bản mới giải thích cách thực hiện văn bản cũ (ví dụ: Nghị định hướng dẫn Luật). Văn bản cũ vẫn có hiệu lực.</span></li>
+              <li><span class="legal-guide-term">Hợp nhất</span><span>Gộp văn bản gốc cùng các lần sửa đổi thành một bản — xem khu <em>Văn bản hợp nhất</em> bên dưới.</span></li>
+            </ul>
+
+            <h4 class="legal-guide-subhead">Ô “Công bố ngay (cập nhật ngày hết hiệu lực)”</h4>
+            <div class="legal-guide-grid">
+              <div class="legal-guide-card is-sub">
+                <span class="legal-guide-eyebrow">☑ Có tích</span>
+                <p>Quan hệ <strong>áp dụng luôn</strong>: hệ thống cập nhật ngày hết hiệu lực của văn bản đích ngay khi bấm <kbd class="legal-guide-btn-ref">Tạo quan hệ</kbd>. Chỉ dùng khi đã chắc chắn.</p>
+              </div>
+              <div class="legal-guide-card is-sub">
+                <span class="legal-guide-eyebrow">☐ Để trống</span>
+                <p>Quan hệ được <strong>lưu nháp</strong> để rà soát trước. Sau đó bấm <kbd class="legal-guide-btn-ref">Công bố</kbd> để áp dụng, hoặc <kbd class="legal-guide-btn-ref">Xóa nháp</kbd> nếu không dùng.</p>
+              </div>
+            </div>
+            <div class="legal-guide-note is-warn"><span class="material-symbols-outlined" aria-hidden="true">warning</span><p><strong>Đã công bố mà nhầm?</strong> Bấm <kbd class="legal-guide-btn-ref">Đính chính</kbd> ở dòng quan hệ và nhập lý do. Nhãn trong cột <strong>Trạng thái</strong> đi theo thứ tự: <span class="legal-badge legal-tone-muted">Nháp</span> → <span class="legal-badge legal-tone-ok">Đã công bố</span> → <span class="legal-badge legal-tone-warn">Đã đính chính</span>.</p></div>
+          </article>
+
+          <article class="legal-guide-card" data-guide-anchor="schedule">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">event_upcoming</span>
+              <div><h3>Lịch kích hoạt hiệu lực theo ngày</h3><span class="legal-guide-sub">Hẹn trước ngày áp dụng — hệ thống tự mở đúng ngày, không cần canh bấm tay.</span></div>
+            </div>
+            <p class="legal-guide-caption">Dùng khi văn bản (hoặc phiên bản mới) <strong>đã duyệt nhưng chưa tới ngày áp dụng</strong>. Ví dụ: luật ban hành từ tháng 4, có hiệu lực từ 01/07.</p>
+            <ol class="legal-guide-steps">
+              <li>Ở ô <strong>Văn bản</strong>, chọn văn bản cần hẹn ngày.</li>
+              <li>Ở ô <strong>Phiên bản</strong>, chọn phiên bản sẽ được áp dụng (danh sách hiện ra sau khi bạn chọn văn bản).</li>
+              <li>Ở ô <strong>Ngày kích hoạt</strong>, chọn ngày bắt đầu áp dụng.</li>
+              <li>Bấm <kbd class="legal-guide-btn-ref">Đặt lịch kích hoạt</kbd>. Đến đúng ngày, hệ thống tự động mở áp dụng.</li>
+            </ol>
+            <div class="legal-guide-legend is-compact">
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-tone-warn">Chờ kích hoạt</span><span>Đã đặt lịch, chưa tới ngày.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-tone-ok">Đã kích hoạt</span><span>Đã tự động áp dụng đúng ngày hẹn.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-tone-danger">Xung đột lịch</span><span>Không tự áp dụng được; lý do ghi ở cột <strong>Chi tiết / Xung đột</strong>.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-tone-muted">Đã hủy</span> <span class="legal-badge legal-tone-muted">Đã thu hồi</span><span>Lịch không còn hiệu lực.</span></div>
+            </div>
+            <div class="legal-guide-note is-tip"><span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span><p><strong>Đổi kế hoạch?</strong> Bấm <kbd class="legal-guide-btn-ref">Hủy lịch</kbd> ở dòng lịch đang <em>Chờ kích hoạt</em> hoặc <em>Xung đột lịch</em>, rồi đặt lịch mới nếu cần.</p></div>
+          </article>
+
+          <article class="legal-guide-card" data-guide-anchor="vbhn">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">layers</span>
+              <div><h3>Văn bản hợp nhất (VBHN)</h3><span class="legal-guide-sub">Một bản duy nhất, gom quy định gốc và mọi lần sửa đổi.</span></div>
+            </div>
+            <div class="legal-guide-flow" role="img" aria-label="Văn bản gốc và các văn bản sửa đổi được hợp nhất thành một VBHN">
+              <div class="legal-guide-node is-source"><span class="legal-guide-node-tag">Văn bản gốc</span><strong>Luật gốc</strong><span>+ Luật sửa đổi lần 1, lần 2…</span></div>
+              <div class="legal-guide-arrow"><span>Hợp nhất</span></div>
+              <div class="legal-guide-node is-target"><span class="legal-guide-node-tag">Văn bản hợp nhất</span><strong>VBHN</strong><span>Một bản đọc liền mạch</span></div>
+            </div>
+            <ul class="legal-guide-defs">
+              <li><span class="legal-guide-term">VBHN chính thức</span><span>Do <strong>cơ quan nhà nước ban hành</strong>, có số riêng (ví dụ: 12/VBHN-VPQH).</span></li>
+              <li><span class="legal-guide-term">Hợp nhất hệ thống</span><span>Do <strong>hệ thống gộp sẵn</strong> để tiện tra cứu — không phải bản do cơ quan nhà nước ban hành.</span></li>
+            </ul>
+            <ol class="legal-guide-steps">
+              <li>Bấm <kbd class="legal-guide-btn-ref is-primary">Tải tệp văn bản</kbd>, chọn tệp, bấm <kbd class="legal-guide-btn-ref">Đọc tệp</kbd>.</li>
+              <li>Ở ô <strong>Thao tác</strong>, chọn <kbd class="legal-guide-btn-ref is-option">Văn bản hợp nhất (VBHN)</kbd>, rồi chọn các văn bản gốc và văn bản sửa đổi ở ô <strong>Văn bản bị thay thế / sửa đổi / hợp nhất</strong>.</li>
+              <li>Chọn <strong>Nguồn hợp nhất</strong>, điền <strong>Số VBHN</strong> và <strong>Ngày hợp nhất</strong>, điền thông tin văn bản.</li>
+              <li>Bấm <kbd class="legal-guide-btn-ref">Xem trước</kbd>, rồi <kbd class="legal-guide-btn-ref">Lưu bản nháp</kbd> và <kbd class="legal-guide-btn-ref">Duyệt</kbd>. Kết quả hiện ở bảng <strong>Văn bản hợp nhất (VBHN)</strong> với các cột: Văn bản hợp nhất, Số VBHN, Nguồn hợp nhất, Ngày hợp nhất, Văn bản gốc.</li>
+            </ol>
+          </article>
+        </div>
+
+        <!-- ═══ Mục 4: Bộ lọc, Nhãn & Nhật ký ═══ -->
+        <div class="legal-guide-panel" role="tabpanel" id="legal-guide-panel-status-logs" aria-labelledby="legal-guide-tab-status-logs" data-guide-content="status-logs" hidden>
+          <p class="legal-guide-lead">Trang có 3 tab: <kbd class="legal-guide-btn-ref is-tab">Văn bản</kbd> (danh sách và thao tác), <kbd class="legal-guide-btn-ref is-tab">Nhật ký nạp</kbd> (sổ ghi nhận) và <kbd class="legal-guide-btn-ref is-tab">Quan hệ &amp; Lịch hiệu lực</kbd>.</p>
+
+          <article class="legal-guide-card" data-guide-anchor="filters">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">tune</span>
+              <div><h3>Tab Văn bản và 4 ô bộ lọc</h3><span class="legal-guide-sub">Thu hẹp danh sách để tìm nhanh đúng văn bản. Chọn <em>Tất cả</em> để bỏ lọc.</span></div>
+            </div>
+            <div class="legal-guide-legend">
+              <div class="legal-guide-legend-item"><strong>Trạng thái</strong><span>Văn bản đang ở đâu trong kho: <em>Đang tra cứu</em> (đã duyệt, trợ lý AI đang dùng), <em>Bản nháp</em> (mới lưu, chưa duyệt), <em>Đã thay thế</em> (đã có văn bản mới thay, giữ lại để tra cứu lịch sử).</span></div>
+              <div class="legal-guide-legend-item"><strong>Hiệu lực</strong><span>Tình trạng có hiệu lực theo pháp luật: <em>Chưa xác minh, Đang có hiệu lực, Chưa có hiệu lực, Hết hiệu lực một phần, Hết hiệu lực, Bị bãi bỏ, Bản nháp</em>.</span></div>
+              <div class="legal-guide-legend-item"><strong>Loại</strong><span>Loại văn bản: <em>Luật, Nghị định, Thông tư, Quyết định, Khác</em>.</span></div>
+              <div class="legal-guide-legend-item"><strong>Trạng thái nạp</strong><span>Văn bản đã được đưa vào kho đến đâu: <em>Chờ duyệt, Đang xử lý, Đã xử lý, Xử lý lỗi</em>.</span></div>
+            </div>
+            <div class="legal-guide-note is-info"><span class="material-symbols-outlined" aria-hidden="true">info</span><p>Cột <strong>Số đoạn</strong> trong bảng cho biết văn bản đã được chia thành bao nhiêu phần nhỏ để trợ lý AI tra cứu. Cột <strong>Hiệu lực từ</strong> hiện ngày bắt đầu có hiệu lực, kèm dòng <em>Đến:</em> nếu đã có ngày hết hiệu lực.</p></div>
+          </article>
+
+          <article class="legal-guide-card" data-guide-anchor="badges">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">rule</span>
+              <div><h3>Bảng màu nhãn trạng thái</h3><span class="legal-guide-sub">Mỗi dòng văn bản có thể mang một hoặc hai nhãn — xem màu để biết ngay tình trạng.</span></div>
+            </div>
+            <div class="legal-guide-legend">
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-badge-effective">Đang có hiệu lực</span><span>Đang được áp dụng.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-badge-pending_effect">Chưa có hiệu lực</span><span>Đã ban hành nhưng chưa tới ngày áp dụng.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-badge-partially_expired">Hết hiệu lực một phần</span><span>Một số Điều đã bị sửa đổi hoặc bãi bỏ.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-badge-unverified">Chưa xác minh</span><span>Chưa ai đối chiếu tình trạng hiệu lực. Nhãn viền nét đứt.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-badge-expired">Hết hiệu lực</span> <span class="legal-badge legal-badge-repealed">Bị bãi bỏ</span><span>Không còn áp dụng — hết hạn hoặc bị văn bản khác bãi bỏ.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-badge-draft">Bản nháp</span><span>Mới lưu, chờ duyệt.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-tone-info">Đang xử lý</span> <span class="legal-badge legal-tone-danger">Xử lý lỗi</span><span>Hệ thống đang đưa văn bản vào kho, hoặc gặp lỗi. Với dòng lỗi, bấm <kbd class="legal-guide-btn-ref">Xem trạng thái</kbd> hoặc <kbd class="legal-guide-btn-ref">Duyệt lại</kbd>.</span></div>
+              <div class="legal-guide-legend-item"><span class="legal-badge legal-tone-ok">Đang tra cứu</span> <span class="legal-badge legal-tone-muted">Đã thay thế</span><span>Nhãn xanh: trợ lý AI đang dùng. Nhãn xám: đã có văn bản mới thay, chỉ giữ để tra cứu lịch sử.</span></div>
+            </div>
+          </article>
+
+          <article class="legal-guide-card" data-guide-anchor="logs">
+            <div class="legal-guide-card-head">
+              <span class="legal-guide-ico material-symbols-outlined" aria-hidden="true">receipt_long</span>
+              <div><h3>Tab Nhật ký nạp</h3><span class="legal-guide-sub">Cuốn sổ ghi nhận ai làm gì, lúc nào, kết quả ra sao.</span></div>
+            </div>
+            <ul class="legal-guide-defs">
+              <li><span class="legal-guide-term">Thời gian</span><span>Thời điểm thao tác được thực hiện.</span></li>
+              <li><span class="legal-guide-term">Thao tác</span><span>Việc đã làm, ví dụ: <em>Tạo bản nháp, Duyệt thành công, Duyệt lỗi, Cập nhật thành công, Khôi phục phiên bản, Sửa thông tin, Tạo quan hệ văn bản, Đặt lịch kích hoạt</em>.</span></li>
+              <li><span class="legal-guide-term">Văn bản · Người thực hiện</span><span>Văn bản nào, ai làm. Việc máy tự làm được ghi là <em>Hệ thống (tự động)</em>.</span></li>
+              <li><span class="legal-guide-term">Kết quả</span><span>Ghi chú kết quả. Khi thấy <em>Duyệt lỗi</em> hoặc <em>Cập nhật lỗi</em>, đọc cột này để biết nguyên nhân.</span></li>
+            </ul>
+            <div class="legal-guide-note is-tip"><span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span><p>Nhật ký chỉ để xem và đối chiếu khi cần giải trình, <strong>không sửa hay xóa được</strong>.</p></div>
+          </article>
+        </div>
+
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="/admin-legal-documents.js"></script>
+</body>
+</html>

@@ -36,9 +36,9 @@ test('paid search occurs only on submit and always sends current numeric codes',
   assert.match(api, /authRequest\('\/api\/locations\/offices\/search'/);
 });
 
-test('provider text is rendered as text, distances and links are explicitly labeled', () => {
+test('provider text is rendered as text, cards show no distance and links are explicitly labeled', () => {
   assert.match(script, /node\.textContent = text/);
-  assert.match(script, /'Khoảng cách'/);
+  assert.doesNotMatch(script, /'Khoảng cách'/);
   assert.doesNotMatch(script + page, /Khoảng cách đường thẳng/);
   assert.match(script, /link\.rel = 'noopener noreferrer'/);
   assert.match(script, /url\.hostname === 'www\.google\.com'/);
@@ -141,7 +141,7 @@ test('official directory coordinate counts are not shown above results', () => {
   assert.doesNotMatch(ui.status.textContent, /72/);
 });
 
-test('office cards show distance, real photo attribution and safe phone contact', () => {
+test('office cards hide distance, show real photo attribution and safe phone contact', () => {
   const ui = render({ origin: { resolved_address: 'Đà Nẵng' }, items: [{ name: 'Trung tâm Hòa Khánh',
     address: '168 Nguyễn Sinh Sắc', distance_meters: 1663, contact_phone: '02363730807',
     contact_source_url: 'https://hoakhanh.danang.gov.vn/',
@@ -150,7 +150,7 @@ test('office cards show distance, real photo attribution and safe phone contact'
   const nodes = descendants(ui.results);
   assert.ok(nodes.some(x => x.tagName === 'img' && x.src === '/images/offices/hoa-khanh.jpg'));
   assert.ok(nodes.some(x => x.tagName === 'a' && x.href === 'tel:02363730807'));
-  assert.match(ui.results.textContent, /Khoảng cách1,7km/);
+  assert.doesNotMatch(ui.results.textContent, /Khoảng cách|km/);
   assert.match(ui.results.textContent, /Giờ làm việcChưa có giờ làm việc được xác minh/);
   const image = nodes.find(x => x.tagName === 'img');
   image.listeners.error();
@@ -211,18 +211,17 @@ test('missing or unsafe photo, phone and hours never become fabricated details',
   assert.match(ui.results.textContent, /Chưa có giờ làm việc được xác minh/);
 });
 
-test('unreviewed offices route by exact address and offer a web search fallback', () => {
+test('unreviewed offices open Maps by exact address, without route or web search buttons', () => {
   const ui = render({ origin: { resolved_address: '120 Nguyễn Thị Minh Khai' }, is_partial: false,
     warnings: [], items: [{ name: 'Trung tâm hành chính công Quận 1',
       address: '120 Nguyễn Thị Minh Khai, Cầu Ông Lãnh, Hồ Chí Minh', latitude: 10.77,
       longitude: 106.69, distance_meters: 800,
       directions_url: 'https://www.google.com/maps/dir/?api=1&origin=120+Nguyen+Thi+Minh+Khai&destination=old' }] });
   const links = descendants(ui.results).filter(x => x.tagName === 'a');
-  const route = links.find(x => x.textContent.includes('Chỉ đường'));
-  const web = links.find(x => x.textContent.includes('Tìm trên web'));
-  assert.equal(new URL(route.href).searchParams.get('destination'),
-    '120 Nguyễn Thị Minh Khai, Cầu Ông Lãnh, Hồ Chí Minh');
-  assert.equal(new URL(web.href).searchParams.get('q'), 'Trung tâm hành chính công Quận 1, 120 Nguyễn Thị Minh Khai, Cầu Ông Lãnh, Hồ Chí Minh');
+  const map = links.find(x => x.textContent.includes('Xem Google Maps'));
+  assert.equal(new URL(map.href).searchParams.get('query'), '120 Nguyễn Thị Minh Khai, Cầu Ông Lãnh, Hồ Chí Minh');
+  assert.ok(!links.some(x => x.textContent.includes('Chỉ đường') || x.textContent.includes('Tìm trên web')));
+  assert.ok(!descendants(ui.results).some(x => x.textContent === 'Báo sai thông tin'));
 });
 
 test('only hours with an accepted source are displayed and cards stay limited to five', () => {
@@ -269,9 +268,9 @@ test('Google Places identity is used without requiring an official website or op
     directions_url: 'https://www.google.com/maps/dir/?api=1&destination=old'
   }], warnings: [], is_partial: false });
   const links = descendants(ui.results).filter(x => x.tagName === 'a');
-  const route = new URL(links.find(x => x.textContent.includes('Chỉ đường')).href);
-  assert.equal(route.searchParams.get('destination_place_id'), 'ChIJp79jqT0vdTER_Bxv4VTO6lY');
-  assert.equal(route.searchParams.get('destination'), 'UBND Phường Bến Thành, 92 Nguyễn Trãi');
+  const map = new URL(links.find(x => x.textContent.includes('Xem Google Maps')).href);
+  assert.equal(map.searchParams.get('query_place_id'), 'ChIJp79jqT0vdTER_Bxv4VTO6lY');
+  assert.equal(map.searchParams.get('query'), 'UBND Phường Bến Thành, 92 Nguyễn Trãi');
   assert.ok(!links.some(x => x.textContent.includes('Tìm trên web')));
 });
 
@@ -323,8 +322,8 @@ test('enrichment updates Google identity and hours inside facts/actions without 
   assert.match(card.textContent, /Thứ Hai: 07:30–11:30/);
   const info = card.querySelector('.office-info');
   assert.equal(info.children.at(-1).className, 'office-actions');
-  const route = descendants(card).find(x => x.tagName === 'a' && x.textContent.includes('Chỉ đường'));
-  assert.equal(new URL(route.href).searchParams.get('destination_place_id'), patch.google_place_id);
+  const map = descendants(card).find(x => x.tagName === 'a' && x.textContent.includes('Xem Google Maps'));
+  assert.equal(new URL(map.href).searchParams.get('query_place_id'), patch.google_place_id);
   assert.ok(!descendants(card).some(x => x.textContent === 'Tìm trên web'));
 });
 

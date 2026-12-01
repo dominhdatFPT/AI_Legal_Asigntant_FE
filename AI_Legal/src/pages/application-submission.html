@@ -230,7 +230,7 @@
       <a href="/user-dashboard" class="flex items-center gap-3 hover:opacity-90 transition" title="Quay lại trang Tổng quan hồ sơ">
 
         <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center border border-white/20 shadow-sm">
-          <img alt="" class="w-full h-full object-cover rounded-lg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnlkQoeQ9cz3O0zHezfnJW4i8PbOqNuqCM_y55TX3U1BXwu363H9aKum-CzoC6jH3E8KgRmTnjg6ahp1_0U4Uu7KlgoL-NddAXz2D2XhnbRhUHSynxMXspIRWCp6gO9GfE0mPu7xSV2yXkstnSI-UqyLL9cUZYchWEE_xXHwAcKYC8mOAVROpEiOiEoUh4IIBkqehqRVdGI1SJcTeCy9fwRTkBk3nvQPwTzqMV5ckvIWSpXGRWVNBSEZ2AgnWqrWF4-gE">
+          <img alt="" class="w-full h-full object-cover rounded-lg" src="/images/national-service-logo.webp">
         </div>
 
         <div>
@@ -395,53 +395,7 @@
 
 
 
-        <!-- STEPPER PROCESS BAR -->
 
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm sm:p-4">
-
-          <div class="mb-3 flex items-center justify-between gap-3">
-
-            <p id="form-progress-label" aria-live="polite" class="text-xs font-semibold text-on-surface">Hoàn thành thông tin hồ sơ: 0%</p>
-
-            <span class="text-[10px] text-secondary">Chọn một bước để xem lại hoặc chỉnh sửa.</span>
-
-          </div>
-
-          <div class="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Tiến độ điền thông tin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-
-            <div id="form-progress-bar" class="h-full w-0 rounded-full bg-emerald-600 transition-[width] duration-200 motion-reduce:transition-none"></div>
-
-          </div>
-
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
-
-            <button type="button" data-form-step="1" onclick="goToFormStep(1)" aria-controls="form-step-personal" class="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 text-left transition hover:border-red-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200">
-
-              <span data-step-number class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-xs font-bold text-slate-700">1</span>
-
-              <span class="min-w-0"><span class="block truncate text-xs font-bold text-on-surface">Thông tin cá nhân</span><span id="step-status-1" class="block truncate text-[10px] text-secondary">0/8 mục</span></span>
-
-            </button>
-
-            <button type="button" data-form-step="2" onclick="goToFormStep(2)" aria-controls="form-step-details" class="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 text-left transition hover:border-red-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200">
-
-              <span data-step-number class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-xs font-bold text-slate-700">2</span>
-
-              <span class="min-w-0"><span class="block truncate text-xs font-bold text-on-surface">Thông tin thủ tục</span><span id="step-status-2" class="block truncate text-[10px] text-secondary">0/8 mục</span></span>
-
-            </button>
-
-            <button type="button" data-form-step="3" onclick="goToFormStep(3)" aria-controls="form-step-review" class="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 text-left transition hover:border-red-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200">
-
-              <span data-step-number class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-xs font-bold text-slate-700">3</span>
-
-              <span class="min-w-0"><span class="block truncate text-xs font-bold text-on-surface">Kiểm tra hồ sơ</span><span id="step-status-3" class="block truncate text-[10px] text-secondary">Sẵn sàng kiểm tra</span></span>
-
-            </button>
-
-          </div>
-
-        </div>
 
 
 
@@ -564,7 +518,6 @@
 
     <div class="flex items-center gap-2">
 
-      <span data-cccd-badge="form-step-personal" class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full whitespace-nowrap"><span class="material-symbols-outlined text-xs filled">info</span> Từ hồ sơ CCCD</span>
       <!-- Chỉ xóa các ô của bước 1; ô khóa theo hồ sơ CCCD giữ nguyên -->
       <button id="btn-clear-personal-data" onclick="clearPersonalFields()" type="button" class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-on-surface hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">
         <span class="material-symbols-outlined text-lg text-red-700" aria-hidden="true">backspace</span>
@@ -684,96 +637,7 @@
 
 
 
-          <!-- STEP 3: TRA CỨU & XEM LẠI HỒ SƠ -->
 
-          <section id="form-step-review" class="rounded-2xl border border-red-200 bg-white p-6 shadow-sm space-y-4 scroll-mt-6">
-
-            <div class="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
-
-              <div class="flex items-center gap-3">
-
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-primary">
-
-                  <span class="material-symbols-outlined filled">auto_awesome</span>
-
-                </span>
-
-                <div>
-
-                  <h3 class="text-base font-bold text-on-surface">3. Kiểm tra hồ sơ trước khi tạo</h3>
-
-                  <p class="mt-0.5 text-xs text-secondary">Bạn có thể hỏi trợ lý để tìm thủ tục. Hãy điền và kiểm tra thông tin ở các bước phía trên.</p>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            <div class="rounded-xl border border-red-100 bg-red-50/60 p-4 text-sm leading-relaxed text-slate-700">
-
-              Bạn không cần tải giấy tờ lên. Hãy điền thông tin vào biểu mẫu; phần tóm tắt bên cạnh sẽ tự cập nhật để bạn kiểm tra nhé.
-
-            </div>
-
-
-
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-
-              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-
-                <span class="material-symbols-outlined mb-2 text-xl text-primary">edit_note</span>
-
-                <h4 class="text-sm font-bold text-on-surface">Tra cứu thủ tục</h4>
-
-                <p class="mt-1 text-xs leading-relaxed text-secondary">Hỏi trợ lý theo tên hoặc nhu cầu để tìm thủ tục phù hợp.</p>
-
-              </div>
-
-              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-
-                <span class="material-symbols-outlined mb-2 text-xl text-primary">fact_check</span>
-
-                <h4 class="text-sm font-bold text-on-surface">Điền thông tin</h4>
-
-                <p class="mt-1 text-xs leading-relaxed text-secondary">Điền thông tin vào biểu mẫu. Bạn có thể quay lại chỉnh sửa bất cứ lúc nào.</p>
-
-              </div>
-
-              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-
-                <span class="material-symbols-outlined mb-2 text-xl text-primary">description</span>
-
-                <h4 class="text-sm font-bold text-on-surface">Xem tóm tắt</h4>
-
-                <p class="mt-1 text-xs leading-relaxed text-secondary">Thông tin đã nhập được cập nhật ở phần tóm tắt bên cạnh.</p>
-
-              </div>
-
-            </div>
-
-
-
-            <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-
-              <div class="flex items-start gap-2.5 text-xs text-secondary">
-
-                <span class="material-symbols-outlined text-lg text-primary">info</span>
-
-                <p>Trợ lý giúp bạn tìm thủ tục. Hãy nhập thông tin hồ sơ ở các bước phía trên nhé.</p>
-
-              </div>
-              <button type="button" onclick="document.getElementById('admin-ai-chat-toggle')?.click()" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-on-surface border border-slate-200 px-4 py-2.5 text-xs font-bold transition">
-                <span class="material-symbols-outlined text-base text-secondary">chat</span>
-                Tra cứu thủ tục
-
-              </button>
-
-            </div>
-
-          </section>
 
           <!-- COMMITMENT & SUBMIT BUTTON -->
 
@@ -795,48 +659,20 @@
 
   <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
 
-    <div class="flex items-center gap-2 w-full sm:w-auto">
-
-      <button type="button" onclick="alert('Tính năng lưu bản nháp đang được hoàn thiện. Bạn có thể tiếp tục điền biểu mẫu nhé.')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-xs transition flex items-center justify-center gap-1.5">
-
-        <span class="material-symbols-outlined text-base text-secondary">save</span>
-
-        <span class="">Lưu bản nháp</span>
-
-      </button>
-
-      <button type="button" onclick="exportPublishedForm(true)" data-spark class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-xs transition flex items-center justify-center gap-1.5">
-
-        <span class="material-symbols-outlined text-base text-secondary">visibility</span>
-
-        <span class="">Xem trước PDF</span>
-
-      </button>
-
-      <button type="button" onclick="exportPublishedForm(false)" data-spark class="px-4 py-2.5 rounded-xl border border-slate-300 text-on-surface font-semibold text-xs">Tải file Word</button>
-
-    </div>
-
-
-
     <p id="submit-error" role="alert" class="hidden text-sm font-semibold text-red-700"></p>
-    <button type="button" class="rui-link text-red-700" data-report="quick" data-report-follow data-report-feature="PROCEDURE_SUBMIT" data-report-action="submit_application" data-report-reason="QE_SAVE_FAILED">Báo lỗi</button>
 
-    <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+    <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto" style="margin-left:auto">
       <a href="/location-search" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-sm transition flex items-center justify-center gap-2">
         <span class="material-symbols-outlined text-lg text-secondary">location_on</span>
         <span class="">Tìm nơi nộp gần nhất</span>
       </a>
-      <button type="button" id="btn-ai-check" onclick="handleAiCheck()" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
-        <span class="material-symbols-outlined text-lg text-secondary">auto_awesome</span>
-        <span id="btn-ai-check-label">Kiểm tra bằng AI</span>
-      </button>
-      <button type="submit" id="btn-submit-form" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 active:scale-95">
-        <span class="">Tạo hồ sơ</span>
+      <button type="submit" id="btn-submit-form" onclick="clearFieldErrors()" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed">
+        <span id="btn-submit-label">Tạo hồ sơ</span>
         <span class="material-symbols-outlined text-lg">send</span>
       </button>
     </div>
   </div>
+  <p class="text-xs text-secondary">Nội dung biểu mẫu và hồ sơ của bạn được gửi tới dịch vụ AI để kiểm tra khi bạn bấm "Tạo hồ sơ".</p>
   <p id="ai-check-status" role="status" aria-live="polite" class="hidden text-xs text-secondary"></p>
 
 </div>
@@ -869,17 +705,6 @@
 
 
 
-  <!-- HOTLINE & SUPPORT CARD -->
-  <div class="bg-gradient-to-br from-surface-container-high to-surface-container p-space-lg rounded-xl flex items-center gap-space-md shadow-sm">
-    <div class="w-12 h-12 rounded-full bg-red-700 text-on-primary flex items-center justify-center shrink-0">
-      <span class="material-symbols-outlined text-headline-sm">headset_mic</span>
-    </div>
-    <div class="flex flex-col">
-      <span class="font-title-sm text-title-sm text-[#1e1b19] font-bold">Chưa rõ cần chuẩn bị gì?</span>
-      <span class="font-body-sm text-body-sm text-[#5b403d]">Bấm nút trợ lý AI để hỏi về thủ tục và giấy tờ cần chuẩn bị.</span>
-    </div>
-
-  </div>
 
 </div>
 
@@ -978,6 +803,7 @@
 
     let currentFormSchema = null; // form schema của thủ tục đang mở (GET /api/procedures/form-schema/{code})
     let aiRun = 0;
+    let lastAiChecked = ''; // giá trị các ô ở lượt đã báo cho người dùng: bấm lại mà không đổi gì thì tạo hồ sơ luôn
 
     let activePublishedTemplate = null;
 
@@ -985,7 +811,7 @@
 
     const publishedRenderer = import('/form-renderer.js');
 
-    const aiCheckApi = import('/ai-field-check.js'); // nút "Kiểm tra bằng AI": lọc PII + dòng đề xuất dưới ô
+    const aiCheckApi = import('/ai-field-check.js'); // kiểm tra AI khi tạo hồ sơ: dòng đề xuất dưới ô
 
     aiCheckApi.catch(() => {}); // lỗi nạp module chỉ làm mất tính năng AI, không được chặn việc tạo hồ sơ
 
@@ -1313,79 +1139,50 @@
     // Chỉ thủ tục có khối "applicant" mới tự điền; DN-001/DN-006 (bên ủy quyền, bên cho thuê) người dùng tự nhập.
 
     async function fillFromCitizenProfile() {
-
-      if (!document.getElementById('field-applicant_name')) return;
-
+      // Người làm đơn là bên ở khối đầu của mẫu (applicant, authorizer, lessor...); tên ô bắt đầu bằng khóa của khối đó.
+      const prefix = currentFormSchema?.sections[0]?.key;
+      if (!document.getElementById(`field-${prefix}_name`)) return;
       const { fetchMyCitizenProfile, fetchCurrentUser } = await applicationApi;
-
       const [profile, user] = await Promise.all([
-
         fetchMyCitizenProfile().catch(() => null),
-
         fetchCurrentUser().catch(() => null)
-
       ]);
-
       if (!profile) return;
-
       const joinAddress = (address) => (address ? [address.detail, address.ward, address.province].filter(Boolean).join(', ') : '');
-
       const permanentAddress = joinAddress(profile.permanent_address);
-
-      const values = {
-
-        applicant_name: profile.full_name,
-
-        applicant_gender: profile.gender,
-
-        applicant_dob: profile.date_of_birth,
-
-        applicant_id_type: 'CCCD',
-
-        applicant_id_number: profile.id_number,
-
-        applicant_id_issue_date: profile.issue_date,
-
-        applicant_id_issue_place: profile.issue_place,
-
-        applicant_phone: profile.phone,
-
-        applicant_email: profile.email || user?.email,
-
-        applicant_permanent_address: permanentAddress,
-
-        applicant_current_address: profile.current_same_as_permanent ? permanentAddress : joinAddress(profile.current_address)
-
+      const fullName = profile.full_name ? profile.full_name.normalize('NFC').toLocaleUpperCase('vi-VN') : profile.full_name;
+      const person = {
+        name: fullName,
+        gender: profile.gender,
+        dob: profile.date_of_birth,
+        id_type: 'CCCD',
+        id_number: profile.id_number,
+        id_issue_date: profile.issue_date,
+        id_issue_place: profile.issue_place,
+        phone: profile.phone,
+        email: profile.email || user?.email,
+        permanent_address: permanentAddress,
+        current_address: profile.current_same_as_permanent ? permanentAddress : joinAddress(profile.current_address)
       };
-
+      const values = Object.fromEntries(Object.entries(person).map(([key, value]) => [`${prefix}_${key}`, value]));
+      values.declarer_signature_name = fullName;
       Object.entries(values).forEach(([name, value]) => {
-
         const field = document.getElementById(`field-${name}`);
-
-        if (field) {
-
-          field.value = value || '';
-
-          field.readOnly = true;
-
-          if (field.tagName === 'SELECT') field.disabled = true;
-
-          field.dataset.profileLocked = 'true';
-
-          field.title = 'Thông tin từ tài khoản đã đăng ký; cập nhật trong Tài khoản.';
-
-        }
-
+        if (!field) return;
+        // Chỉ ô applicant_ được backend đối chiếu với hồ sơ nên khóa; ô khác điền sẵn nhưng cho sửa (người dùng có thể là bên kia).
+        const locked = name.startsWith('applicant_');
+        if (!locked && !value) return;
+        field.value = value || '';
+        if (!locked) return;
+        field.readOnly = true;
+        if (field.tagName === 'SELECT') field.disabled = true;
+        field.dataset.profileLocked = 'true';
+        field.title = 'Thông tin từ tài khoản đã đăng ký; cập nhật trong Tài khoản.';
       });
-
       updateApplicationSummary();
-
       updateApplicationProgress();
-
       document.getElementById('autofill-alert')?.classList.remove('hidden');
-
     }
-
 
 
     function clearPersonalFields() {
@@ -1503,7 +1300,6 @@
 
       control.required = field.required;
 
-      if (field.placeholder) control.placeholder = field.placeholder;
 
 
 
@@ -1529,7 +1325,8 @@
 
         control.className = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100';
 
-        if (field.default_value != null) control.value = String(field.default_value);
+        // Ô gõ chữ để trống: giá trị mặc định (số tầng, giấy tờ kèm theo...) là nội dung người dân chưa khai. Chỉ ô chọn giữ mặc định.
+        if (field.default_value != null && control.tagName === 'SELECT') control.value = String(field.default_value);
 
         label.className = 'mb-1.5 block text-xs font-semibold text-slate-900';
 
@@ -1553,7 +1350,7 @@
 
         control.setAttribute('aria-describedby', help.id);
 
-        control.title = field.description; // mô tả phụ ẩn bớt cho gọn, rê chuột vẫn xem được
+        control.title = field.description; // chữ mô tả không hiện trên trang (chỉ cho trình đọc màn hình), rê chuột vẫn xem được
 
         wrapper.append(help);
 
@@ -1605,6 +1402,20 @@
 
 #form-step-review .step-progress-track{display:none}
 
+/* Đầu thẻ bước: mọi bước cùng một khuôn (icon, tiêu đề, mô tả, đường kẻ dưới) dù HTML gốc mỗi bước viết khác nhau */
+.form-collapse[data-step]>.form-collapse-head{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #ece4df}
+.form-collapse[data-step]>.form-collapse-head>:has(h3){flex:1 1 auto;min-width:0}
+.form-collapse[data-step]>.form-collapse-head>div:has(> span .material-symbols-outlined.filled){display:flex;align-items:center;gap:12px}
+.form-collapse[data-step]>.form-collapse-head span:has(> .material-symbols-outlined.filled){flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#fdf2f2;border:1px solid #f3d3d3;color:#93000b}
+.form-collapse[data-step]>.form-collapse-head h3{margin:0;font-size:16px;line-height:1.35;font-weight:700;color:#1e1b19;text-wrap:balance}
+.form-collapse[data-step]>.form-collapse-head p{margin:2px 0 0;font-size:12px;line-height:1.5;color:#6b5a55}
+/* Ô chọn thủ tục ẩn (class "hidden") vẫn bị space-y tính là phần tử đầu, khiến bước 1 bị đẩy xuống 24px
+   so với khung Tóm tắt bên phải. Bỏ khoảng đó để hai cột bắt đầu cùng một hàng. */
+#submission-form>#form-step-procedure.hidden+*{margin-top:0!important}
+/* Nút xóa ở đầu thân bước 1, căn phải, nhẹ hơn nút chính */
+.form-clear-row{display:flex;justify-content:flex-end}
+.form-clear-row #btn-clear-personal-data{min-height:40px;padding:8px 14px;font-size:13px}
+
 /* Vạch trạng thái 4px ở mép trái thẻ: xám chưa điền · vàng nghệ đang dở · xanh đủ · đỏ còn lỗi */
 
 .form-collapse[data-step]{--step-color:#cbd5e1;position:relative;border-left:4px solid var(--step-color)!important}
@@ -1626,9 +1437,6 @@
 
 .form-collapse.has-error [data-collapse-title]::after{content:" · Còn thiếu thông tin";color:#b91c1c;font-size:.8em;font-weight:600}
 
-.form-collapse-bar{display:flex;justify-content:flex-end;margin-bottom:-8px}
-.form-collapse-all{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border:1px solid #e2e8f0;border-radius:12px;background:#faf6f2;color:#1e1b19;font-size:12px;font-weight:600;cursor:pointer}
-.form-collapse-all:hover{background:#f4f6f8}
 @media screen{.form-collapse.is-collapsed>.form-collapse-body{display:none}}
 
 .form-collapse:not(.is-collapsed)>.form-collapse-body{animation:form-collapse-in .16s ease}
@@ -1672,12 +1480,13 @@ div:has(> [data-form-step]){display:none}
 /* Ô dài (địa chỉ, ghi chú…) chiếm cả hàng; mô tả phụ của ô chỉ hiện khi đang nhập ô đó (vẫn có tooltip khi rê chuột) */
 
 .schema-group-grid>div:has(textarea),#citizen-fields-container>div:has(textarea){grid-column:1/-1}
+/* Ô văn bản dài cao theo nội dung thay vì có thanh cuộn. shortcut: trình duyệt chưa hỗ trợ field-sizing dùng ô cuộn mặc định; cần thì thêm JS đo scrollHeight. */
+@supports (field-sizing:content){#submission-form textarea{field-sizing:content;width:100%;height:auto;min-height:5.5rem;overflow:hidden;resize:none}}
 
 .form-collapse p[id^="field-"][id$="-help"]{display:none;margin-top:4px}
 
-.form-collapse div:focus-within>p[id^="field-"][id$="-help"]{display:block}
 
-.form-collapse textarea{height:64px;min-height:44px;resize:vertical}`;
+`;
 
     if (!document.getElementById('form-collapse-style')) {
 
@@ -1695,11 +1504,21 @@ div:has(> [data-form-step]){display:none}
 
     // Dòng đề xuất của AI do JS tạo sau khi recolorApplicationMarkup đã chạy, nên dùng mã màu cố định thay vì token theme.
     const AI_CHECK_CSS = `
-.ai-suggest{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:6px;padding:4px 8px;border-radius:8px;background:#fffbeb;color:#92400e;font-size:11px;line-height:1.4}
-.ai-suggest__icon{font-size:14px;line-height:1}
-.ai-suggest__text{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
-.ai-suggest__btn{min-height:24px;padding:0 4px;border:0;background:none;color:#92400e;font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer}
-.ai-suggest__btn:focus-visible{outline:2px solid #92400e;outline-offset:2px;border-radius:4px}`;
+.ai-suggest{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:8px;padding:12px;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:10px;background:#fffbeb;color:#1f2937;font-size:13px;line-height:1.55;text-align:left}
+.ai-suggest__icon{font-size:20px;line-height:1;color:#b45309}
+.ai-suggest__text{display:flex;flex-direction:column;gap:6px;flex:1 1 calc(100% - 28px);min-width:0;overflow-wrap:anywhere}
+.ai-suggest__title{color:#92400e;font-weight:700}
+.ai-suggest__value{align-self:flex-start;padding:4px 10px;border:1px solid #86efac;border-radius:8px;background:#f0fdf4;color:#14532d;font-weight:700}
+.ai-suggest__evidence{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid #fde68a;border-radius:8px;background:#fff;color:#374151;font-size:12.5px}
+.ai-suggest__quote{font-style:italic}
+.ai-suggest__cite{color:#6b7280;font-size:11.5px;font-weight:600}
+.ai-suggest__btn{min-height:32px;padding:0 14px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:#374151;font-size:12px;font-weight:700;cursor:pointer}
+.ai-suggest__btn:hover{background:#f3f4f6}
+.ai-suggest__text+.ai-suggest__btn{margin-left:28px}
+.ai-suggest__btn--apply{border-color:#92400e;background:#92400e;color:#fff}
+.ai-suggest__btn--apply:hover{background:#78350f}
+.ai-suggest__btn:focus-visible{outline:2px solid #92400e;outline-offset:2px}
+[aria-describedby$="-ai"]{border-color:#d97706!important}`;
     if (!document.getElementById('ai-check-style')) {
       const style = document.createElement('style');
       style.id = 'ai-check-style';
@@ -1954,6 +1773,17 @@ div:has(> [data-form-step]){display:none}
       side.append(toggle);
 
       head.append(side);
+      // Bước 1: "Xóa thông tin đã nhập" là thao tác trên nội dung nên chuyển xuống đầu phần thân (căn phải).
+      // Nhờ vậy đầu thẻ mọi bước cùng một khuôn: icon + tiêu đề bên trái, trạng thái + nút thu gọn bên phải, một hàng.
+      const clearButton = head.querySelector('#btn-clear-personal-data');
+      if (clearButton) {
+        const holder = clearButton.parentElement;
+        const row = document.createElement('div');
+        row.className = 'form-clear-row';
+        row.append(clearButton);
+        body.prepend(row);
+        if (!holder.querySelector('*')) holder.remove();
+      }
 
       // Bấm vào bất kỳ chỗ nào trên đầu thẻ (trừ nút/link khác) cũng đóng/mở
 
@@ -1983,35 +1813,6 @@ div:has(> [data-form-step]){display:none}
 
       });
 
-      const first = document.getElementById(STEP_CARD_IDS[0]);
-
-      if (first && !document.getElementById('form-collapse-all')) {
-
-        const bar = document.createElement('div');
-
-        bar.className = 'form-collapse-bar';
-
-        const all = document.createElement('button');
-
-        all.type = 'button';
-
-        all.id = 'form-collapse-all';
-
-        all.className = 'form-collapse-all';
-
-        all.addEventListener('click', () => {
-
-          const open = all.dataset.expand === 'true';
-
-          stepCards().forEach((card) => setSectionOpen(card, open));
-
-        });
-
-        bar.append(all);
-
-        first.before(bar);
-
-      }
 
     }
 
@@ -2033,7 +1834,8 @@ div:has(> [data-form-step]){display:none}
 
       currentFormSchema = schema;
       aiRun += 1;
-      setAiCheckBusy(document.getElementById('btn-ai-check'), false);
+      setAiCheckBusy(document.getElementById('btn-submit-form'), false);
+      lastAiChecked = '';
       setAiStatus(''); // đề xuất cũ nằm trong DOM bị thay bên dưới nên tự mất theo
 
       document.getElementById('btn-submit-form').disabled = false;
@@ -2055,7 +1857,7 @@ div:has(> [data-form-step]){display:none}
 
       document.getElementById('verified-id-card')?.classList.toggle('hidden', !isApplicant);
 
-      document.getElementById('btn-autofill-citizen-data')?.classList.toggle('hidden', !isApplicant);
+      document.getElementById('btn-autofill-citizen-data')?.classList.toggle('hidden', !fieldsOf(first).some((field) => field.name === `${first.key}_name`));
 
       document.getElementById('autofill-alert')?.classList.add('hidden');
 
@@ -2209,10 +2011,10 @@ div:has(> [data-form-step]){display:none}
 
     // Nộp hồ sơ thật: POST /api/procedures/applications (chủ hồ sơ lấy từ token).
 
-    // ---------- Kiểm tra bằng AI ----------
+    // ---------- Kiểm tra bằng AI (chạy khi bấm "Tạo hồ sơ") ----------
     // Hàm khai báo ở cấp cao nhất của script thường nên tự thành global (nút dùng onclick); script này chỉ chạy MỘT lần trong dashboard
     // còn markup được vẽ lại mỗi lần mở, vì vậy không giữ tham chiếu DOM ở cấp module.
-    const AI_SOFT_ERROR = 'Chưa kiểm tra được bằng AI lúc này. Bạn vẫn có thể tạo hồ sơ.';
+    const AI_SOFT_ERROR = 'Chưa kiểm tra được bằng AI lúc này.';
 
     function setAiStatus(message, tone = 'neutral') {
       const status = document.getElementById('ai-check-status');
@@ -2229,7 +2031,7 @@ div:has(> [data-form-step]){display:none}
       button.disabled = busy;
       if (busy) button.setAttribute('aria-busy', 'true');
       else button.removeAttribute('aria-busy');
-      button.querySelector('#btn-ai-check-label').textContent = busy ? 'Đang kiểm tra…' : 'Kiểm tra bằng AI';
+      button.querySelector('#btn-submit-label').textContent = busy ? 'Đang kiểm tra…' : 'Tạo hồ sơ';
     }
 
     function revealAiControl(control) {
@@ -2239,53 +2041,75 @@ div:has(> [data-form-step]){display:none}
       control.focus({ preventScroll: true });
     }
 
-    async function handleAiCheck() {
-      const button = document.getElementById('btn-ai-check');
-      if (!button || button.disabled) return;
-      if (!currentFormSchema) { setAiStatus('Hãy chọn thủ tục để mở mẫu đơn trước khi kiểm tra.', 'warn'); return; }
+    // Lỗi gắn từ lượt trước (setCustomValidity) làm trình duyệt chặn submit, AI không bao giờ chạy lại; lỗi còn đúng sẽ được báo lại sau AI.
+    function clearFieldErrors() {
+      for (const control of document.getElementById('submission-form')?.elements || []) control.setCustomValidity?.('');
+    }
+
+    // Chạy khi bấm "Tạo hồ sơ". true = tạo tiếp ngay; false = dừng để người dân xem cảnh báo. AI chỉ cảnh báo, bấm lại là tạo được.
+    async function runAiCheck() {
+      const button = document.getElementById('btn-submit-form');
+      if (!button || button.disabled) return false;
+      const api = await aiCheckApi.catch(() => null);
+      if (!api || !currentFormSchema) return true; // lỗi nạp module không được chặn việc tạo hồ sơ
+      const form = document.getElementById('submission-form');
+      const pending = api.pendingSuggestions(form);
+      if (pending.length) { openAiPendingModal(pending.length); return false; }
+      const { fields, controls, snapshot, partial, omitted } = api.collectCheckFields(currentFormSchema, form);
+      const fingerprint = JSON.stringify(fields.map(({ key, value }) => [key, value]));
+      if (!fields.length || fingerprint === lastAiChecked) return true;
       const run = ++aiRun;
       const isCurrentRun = () => run === aiRun && button.isConnected;
       setAiCheckBusy(button, true);
       setAiStatus('');
+      const stop = (message) => {
+        lastAiChecked = fingerprint;
+        setAiStatus(`${message} Bấm "Tạo hồ sơ" lần nữa để tiếp tục.`, 'warn');
+        return false;
+      };
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 30000);
+      const timer = setTimeout(() => controller.abort(), 60000);
       try {
-        const [api, rules, { authRequest }] = await Promise.all([aiCheckApi, fieldRulesApi, applicationApi]);
-        if (!isCurrentRun()) return;
-        const form = document.getElementById('submission-form');
+        const [{ authRequest, fetchMyCitizenProfile }, { profileValues }] = await Promise.all([applicationApi, publishedRenderer]);
+        if (!isCurrentRun()) return false;
         api.clearSuggestions(form);
-        const { fields, controls, snapshot, partial } = api.collectCheckFields(currentFormSchema, form, rules.ruleFor);
-        if (!fields.length) { setAiStatus('Không có ô nào cần AI kiểm tra (thông tin cá nhân không được gửi đi).'); return; }
+        const citizen = await fetchMyCitizenProfile().catch(() => null); // không lấy được hồ sơ thì vẫn kiểm tra
+        if (!isCurrentRun()) return false;
+        const profile = api.profilePayload(citizen && profileValues(citizen));
         const content = activePublishedTemplate?.content;
         const response = await authRequest('/api/agent/form-check', {
           method: 'POST', quiet: true, signal: controller.signal,
           body: {
             procedure_code: String((activePublishedTemplate ? content?.procedure_code : currentFormSchema.procedure_code) || '').slice(0, 40),
             form_name: String((activePublishedTemplate ? activePublishedTemplate.name : currentFormSchema.procedure_name) || '').slice(0, 300),
-            fields
+            fields,
+            ...(profile && { profile })
           }
         });
-        if (!isCurrentRun()) return;
+        if (!isCurrentRun()) return false;
         const result = await response.json().catch(() => null);
-        if (!isCurrentRun()) return;
+        if (!isCurrentRun()) return false;
         if (response.status === 429 && result?.error?.code === 'FORM_CHECK_LIMIT_EXCEEDED') {
-          setAiStatus('Bạn đã dùng hết lượt kiểm tra AI hôm nay. Bạn vẫn có thể tạo hồ sơ.', 'warn');
-          return;
+          return stop('Bạn đã dùng hết lượt kiểm tra AI hôm nay.');
         }
-        if (!response.ok || !Array.isArray(result?.data?.results)) { setAiStatus(AI_SOFT_ERROR, 'warn'); return; }
+        if (response.status === 422 && result?.error?.code === 'QUESTION_EXCEEDS_BUDGET') {
+          return stop(result.error.message); // người dân cần biết vì sao chưa kiểm tra được
+        }
+        if (!response.ok || !Array.isArray(result?.data?.results)) return stop(AI_SOFT_ERROR);
         const suggestions = result.data.results;
         const shown = api.showSuggestions(suggestions, controls, undefined, snapshot, partial);
         const { message, tone } = api.summarizeCheckStatus({
-          fields, controls, snapshot, suggestions, shown,
+          fields, controls, snapshot, suggestions, shown, omitted,
           uncheckedKeys: result.data.unchecked_keys,
           checkedKeys: result.data.checked_keys
         });
+        lastAiChecked = fingerprint;
+        if (shown) { setAiStatus(message, tone); openAiPendingModal(shown); return false; }
+        if (tone !== 'ok') return stop(message);
         setAiStatus(message, tone);
-        if (!shown) return;
-        const first = api.pendingSuggestions(form)[0];
-        if (first) revealAiControl(first.aiControl);
+        return true;
       } catch {
-        if (isCurrentRun()) setAiStatus(AI_SOFT_ERROR, 'warn');
+        return isCurrentRun() ? stop(AI_SOFT_ERROR) : false;
       } finally {
         clearTimeout(timer);
         if (isCurrentRun()) setAiCheckBusy(button, false);
@@ -2339,11 +2163,7 @@ div:has(> [data-form-step]){display:none}
     });
 
     async function handleSubmitProcedure({ skipAiConfirm = false } = {}) {
-      if (!skipAiConfirm) {
-        const api = await aiCheckApi.catch(() => null);
-        const pending = api ? api.pendingSuggestions(document.getElementById('submission-form')) : [];
-        if (pending.length) { openAiPendingModal(pending.length); return; }
-      }
+      if (!skipAiConfirm && !(await runAiCheck())) return;
 
       if (activePublishedTemplate) {
 
@@ -2453,7 +2273,6 @@ div:has(> [data-form-step]){display:none}
 
         updateApplicationProgress();
 
-        document.getElementById('step-status-3').textContent = 'Đã tạo hồ sơ';
 
         document.getElementById('success-modal').classList.remove('hidden');
 
@@ -2858,23 +2677,16 @@ div:has(> [data-form-step]){display:none}
 
 
 
-      document.getElementById('step-status-1').textContent = `${personal.done}/${personal.total} mục`;
 
-      document.getElementById('step-status-2').textContent = `${procedure.done}/${procedure.total} mục`;
 
-      document.getElementById('step-status-3').textContent = completedGroups === 2 ? 'Sẵn sàng xem lại' : 'Còn thiếu thông tin';
 
       updateSectionCounters(); // tự điền CCCD/AI cũng đi qua đây
 
-      document.getElementById('form-progress-label').textContent = `Hoàn thành thông tin hồ sơ: ${progress}%`;
 
 
 
-      const progressBar = document.getElementById('form-progress-bar');
 
-      progressBar.style.width = `${progress}%`;
 
-      progressBar.parentElement.setAttribute('aria-valuenow', String(progress));
 
 
 

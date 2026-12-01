@@ -599,8 +599,10 @@
         </div>
         <script type="module">
             import {
+                bindUppercaseNameInput,
                 fetchMyCitizenProfile,
                 fetchAdministrativeUnits,
+                formatUpperFullName,
                 protectPage,
                 readIdentityCardOcr,
                 saveIdentityProfileFromOcr,
@@ -613,6 +615,7 @@
             const currentFields = document.getElementById('current-address-fields');
             const cameForApplication = new URLSearchParams(location.search).has('required');
             const field = (id) => document.getElementById(id);
+            bindUppercaseNameInput(field('full-name'));
             const text = (id) => field(id).value.trim();
             const selectedText = (id) => field(id).selectedOptions[0]?.dataset.name || '';
 
@@ -906,7 +909,7 @@
                     ward: registrationParts.slice(0, -1).join(', '),
                     province: registrationParts.at(-1)
                 } : (!fields.permanent_address ? additional.residence_address_components : null);
-                if (fields.full_name) field('full-name').value = fields.full_name.normalize('NFC');
+                if (fields.full_name) field('full-name').value = fields.full_name.normalize('NFC').toLocaleUpperCase('vi-VN');
                 if (fields.identity_number) field('cccd-number').value = fields.identity_number;
                 if (fields.date_of_birth) field('dob').value = fromIsoDate(fields.date_of_birth);
                 if (fields.issue_date) field('issue-date').value = fromIsoDate(fields.issue_date);
@@ -972,11 +975,11 @@
             const fillForm = async (profile, user) => {
                 field('email-address').value = user.email || '';
                 if (!profile) {
-                    field('full-name').value = user.full_name || '';
+                    field('full-name').value = formatUpperFullName(user.full_name);
                     field('phone-number').value = user.phone || '';
                     return;
                 }
-                field('full-name').value = profile.full_name;
+                field('full-name').value = formatUpperFullName(profile.full_name);
                 field('cccd-number').value = profile.id_number;
                 field('dob').value = fromIsoDate(profile.date_of_birth);
                 form.querySelectorAll('input[name="gender"]').forEach((radio) => {
@@ -1060,7 +1063,7 @@
                 return {
                     data: {
                         id_number: text('cccd-number'),
-                        full_name: text('full-name'),
+                        full_name: formatUpperFullName(text('full-name')),
                         date_of_birth: dateOfBirth,
                         gender,
                         nationality: text('nationality'),

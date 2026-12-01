@@ -29,14 +29,36 @@ const emailInput = document.getElementById('email');
 const termsInput = document.getElementById('terms');
 const privacyInput = document.getElementById('privacy-consent');
 
-// Phiên bản điều khoản/chính sách người dùng đã đồng ý. Đổi nội dung trang /dieu-khoan thì tăng số này.
+// Phiên bản điều khoản/chính sách người dùng đã đồng ý. Đổi nội dung trang /terms thì tăng số này.
 const CONSENT_VERSION = '2026-10-19';
 
-// Gộp khoảng trắng thừa; tên phải có chữ cái và không chứa số.
+// Gộp khoảng trắng thừa và chuyển chữ hoa; tên phải có chữ cái và không chứa số.
 const normalizeFullName = (value) => {
-  const name = value.replace(/\s+/g, ' ').trim();
+  const name = value.normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleUpperCase('vi-VN');
   return name.length >= 2 && /\p{L}/u.test(name) && !/\d/.test(name) ? name : null;
 };
+
+if (fullNameInput) {
+  const toLiveUpper = () => {
+    const next = fullNameInput.value.normalize('NFC').toLocaleUpperCase('vi-VN');
+    if (next === fullNameInput.value) return;
+    const start = fullNameInput.selectionStart;
+    const end = fullNameInput.selectionEnd;
+    fullNameInput.value = next;
+    if (typeof start === 'number' && typeof end === 'number') {
+      try { fullNameInput.setSelectionRange(start, end); } catch {}
+    }
+  };
+  fullNameInput.addEventListener('input', (event) => {
+    if (event.isComposing) return;
+    toLiveUpper();
+  });
+  fullNameInput.addEventListener('compositionend', toLiveUpper);
+  fullNameInput.addEventListener('blur', () => {
+    const cleaned = fullNameInput.value.normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleUpperCase('vi-VN');
+    if (cleaned !== fullNameInput.value) fullNameInput.value = cleaned;
+  });
+}
 
 const showError = (text, input) => {
   message.textContent = text;

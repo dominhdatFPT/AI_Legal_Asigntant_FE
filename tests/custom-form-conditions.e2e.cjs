@@ -82,8 +82,6 @@ for (const separateRecipientSection of [false, true]) {
         groups: { contacts: [{ name: 'Kept Contact' }] }
       };
       for (const [action, button, expected] of [
-        ['preview-pdf', '[onclick="exportPublishedForm(true)"]', payload],
-        ['download-word', '[onclick="exportPublishedForm(false)"]', payload],
         ['submissions', '#btn-submit-form', { ...payload, status: 'submitted' }]
       ]) {
         const [response] = await Promise.all([

@@ -136,6 +136,6 @@ html[data-can-report="true"] [data-report][hidden]{display:none!important}
 .ufoot-waves{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .ufoot-waves .line-waves__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 /* Ghost Fibers (public/ghost-fibers.js): sợi sáng mảnh trôi chậm trong dải đỏ đầu navbar, nằm sau logo và nút */
-.unav-top{position:relative;overflow:hidden;isolation:isolate}
+.unav-top{position:relative;z-index:2;isolation:isolate}
 .unav-top .unav-inner{position:relative;z-index:1}
-.unav-fibers{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;opacity:1}
+.unav-fibers{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen;opacity:1}

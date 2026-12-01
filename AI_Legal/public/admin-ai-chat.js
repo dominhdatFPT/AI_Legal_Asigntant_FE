@@ -69,6 +69,19 @@ const makeButton = (className, label, iconPath) => {
 const appendBubble = (container, text, role) => {
     const turn = document.createElement('div');
     turn.className = `admin-ai-turn admin-ai-turn-${role}`;
+    if (role === 'assistant') {
+      const head = document.createElement('div');
+      head.className = 'admin-ai-turn-head';
+      const badge = document.createElement('span');
+      badge.className = 'admin-ai-turn-avatar';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.append(createIcon('M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1'));
+      const name = document.createElement('span');
+      name.className = 'admin-ai-turn-name';
+      name.textContent = 'Trợ lý pháp lý AI';
+      head.append(badge, name);
+      turn.append(head);
+    }
     const bubble = document.createElement('div');
     bubble.className = 'admin-ai-bubble';
     bubble.textContent = text;
@@ -77,22 +90,83 @@ const appendBubble = (container, text, role) => {
     return turn;
   };
 
-// "Báo lỗi" dưới câu trả lời AI (thiết kế report, bảng 5.2): chỉ người dân / luật sư, gửi ticket AI_ASSISTANT gắn mã tin nhắn.
+const copyTextToClipboard = async (text) => {
+    const value = String(text || '');
+    if (!value) return false;
+    if (navigator?.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {}
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select?.();
+      const ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+      ta.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  };
+
+// Thanh hành động dưới câu trả lời AI: Sao chép nội dung + "Báo lỗi" (người dân / luật sư, bảng 5.2).
 const addReportAction = (turn, message) => {
-    if (document.documentElement.dataset.canReport !== 'true' || !message?.id) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'admin-ai-report';
-    button.textContent = 'Báo lỗi câu trả lời';
-    button.addEventListener('click', async () => {
-      const { openTicket } = await import('/report-ui.js');
-      const text = String(message.content || '');
-      openTicket({
-        category: 'AI_ASSISTANT', target_type: 'ai_message', target_id: message.id, heading: 'Báo lỗi câu trả lời AI',
-        subtitle: `"${text.length > 100 ? `${text.slice(0, 100)}…` : text}"`
-      });
+    turn.querySelector('.admin-ai-actions')?.remove();
+    const actions = document.createElement('div');
+    actions.className = 'admin-ai-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'admin-ai-action-btn admin-ai-copy';
+    copyBtn.append(
+      createIcon('M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1')
+    );
+    const copyLabel = document.createElement('span');
+    copyLabel.textContent = 'Sao chép';
+    copyBtn.append(copyLabel);
+    let copyTimer = 0;
+    copyBtn.addEventListener('click', async () => {
+      const raw = String(message?.content || turn.querySelector('.admin-ai-bubble')?.textContent || '').trim();
+      const ok = await copyTextToClipboard(raw);
+      if (!ok) return;
+      window.clearTimeout(copyTimer);
+      copyBtn.classList.add('is-copied');
+      copyLabel.textContent = 'Đã sao chép';
+      copyTimer = window.setTimeout(() => {
+        copyBtn.classList.remove('is-copied');
+        copyLabel.textContent = 'Sao chép';
+      }, 1800);
     });
-    turn.append(button);
+    actions.append(copyBtn);
+
+    if (document.documentElement.dataset.canReport === 'true' && message?.id) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'admin-ai-action-btn admin-ai-report';
+      button.append(createIcon('M4 21V5m0 0h11l-1.5 4L15 13H4'));
+      const reportLabel = document.createElement('span');
+      reportLabel.textContent = 'Báo lỗi';
+      button.append(reportLabel);
+      button.title = 'Báo lỗi câu trả lời';
+      button.setAttribute('aria-label', 'Báo lỗi câu trả lời');
+      button.addEventListener('click', async () => {
+        const { openTicket } = await import('/report-ui.js');
+        const text = String(message.content || '');
+        openTicket({
+          category: 'AI_ASSISTANT', target_type: 'ai_message', target_id: message.id, heading: 'Báo lỗi câu trả lời AI',
+          subtitle: `"${text.length > 100 ? `${text.slice(0, 100)}…` : text}"`
+        });
+      });
+      actions.append(button);
+    }
+
+    turn.append(actions);
   };
 
 let legalMdReady = null;
@@ -152,6 +226,15 @@ function mountAdminAssistant() {
     launcherIcon.className = 'admin-ai-launcher-icon';
     launcherIcon.setAttribute('aria-hidden', 'true');
     launcherIcon.innerHTML = `
+      <span class="admin-ai-robot-fallback">
+        <svg viewBox="0 0 64 64" focusable="false">
+          <path d="M32 8v7M29 8h6" />
+          <rect x="12" y="17" width="40" height="34" rx="12" />
+          <path d="M12 31H7v9h5m40-9h5v9h-5M22 52v5m20-5v5" />
+          <circle cx="24" cy="32" r="2.5" /><circle cx="40" cy="32" r="2.5" />
+          <path d="M25 41c4 4 10 4 14 0" />
+        </svg>
+      </span>
       <svg class="admin-ai-robot-wait-mark" viewBox="0 0 16 20" focusable="false" aria-hidden="true"><path d="M8 1C6 5 2.5 8.5 2.5 12a5.5 5.5 0 0 0 11 0C13.5 8.5 10 5 8 1Z" /></svg>
       <svg class="admin-ai-robot-wave" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M8 17V8.5a1.5 1.5 0 0 1 3 0V13 6.5a1.5 1.5 0 0 1 3 0V13 8a1.5 1.5 0 0 1 3 0v6.2c0 4-2.7 6.8-6.5 6.8h-.7c-2 0-3.5-.9-4.5-2.5L4.5 15a1.5 1.5 0 0 1 2.5-1.7L8 15" /></svg>
       <span class="admin-ai-mascot-thinking" aria-hidden="true"><i></i><i></i><i></i></span>`;
@@ -330,9 +413,10 @@ function mountAdminAssistant() {
     document.body.append(root);
 
     // Robot by Abdul Latif, LottieFiles; distributed under the Lottie Simple License.
-    // Lazy-load dotlottie-wc + WASM + .lottie chỉ khi người dùng tương tác nút robot (tiết kiệm ~1.5 MB khi tải trang).
+    // Lazy-load dotlottie-wc + WASM cục bộ (~1.24 MB) chỉ khi người dùng tương tác nút robot (tiết kiệm băng thông/TBT lúc mở trang).
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let mascotSpeed = 0.48;
+    let mascotLoaded = false;
     const syncMascotMotion = () => {
       const animation = mascotPlayer?.dotLottie;
       if (!animation) return;
@@ -354,24 +438,31 @@ function mountAdminAssistant() {
       if (animation.isLoaded) launcherIcon.classList.add('is-player-ready');
       syncMascotMotion();
     };
-    import('/vendor/dotlottie/dotlottie-wc.js')
-      .then(({ setWasmUrl }) => {
-        setWasmUrl('/vendor/dotlottie/dotlottie-player.wasm');
-        return customElements.whenDefined('dotlottie-wc');
-      })
-      .then(() => {
-        mascotPlayer = document.createElement('dotlottie-wc');
-        mascotPlayer.className = 'admin-ai-robot-player';
-        mascotPlayer.setAttribute('src', '/ai-robot.lottie');
-        mascotPlayer.setAttribute('autoplay', '');
-        mascotPlayer.setAttribute('loop', '');
-        mascotPlayer.setAttribute('speed', String(mascotSpeed));
-        mascotPlayer.setAttribute('aria-hidden', 'true');
-        if (reducedMotion.matches) mascotPlayer.removeAttribute('autoplay');
-        launcherIcon.prepend(mascotPlayer);
-        watchMascotPlayer();
-      })
-      .catch((error) => console.error('[AI mascot] Unable to load the local animation:', error));
+    const loadMascotPlayer = () => {
+      if (mascotLoaded || reducedMotion.matches || navigator.connection?.saveData) return;
+      mascotLoaded = true;
+      import('/vendor/dotlottie/dotlottie-wc.js')
+        .then(({ setWasmUrl }) => {
+          setWasmUrl('/vendor/dotlottie/dotlottie-player.wasm');
+          return customElements.whenDefined('dotlottie-wc');
+        })
+        .then(() => {
+          mascotPlayer = document.createElement('dotlottie-wc');
+          mascotPlayer.className = 'admin-ai-robot-player';
+          mascotPlayer.setAttribute('src', '/ai-robot.lottie');
+          mascotPlayer.setAttribute('autoplay', '');
+          mascotPlayer.setAttribute('loop', '');
+          mascotPlayer.setAttribute('speed', String(mascotSpeed));
+          mascotPlayer.setAttribute('aria-hidden', 'true');
+          if (reducedMotion.matches) mascotPlayer.removeAttribute('autoplay');
+          launcherIcon.prepend(mascotPlayer);
+          watchMascotPlayer();
+        })
+        .catch((error) => console.error('[AI mascot] Unable to load the local animation:', error));
+    };
+    launcher.addEventListener('pointerenter', loadMascotPlayer, { once: true });
+    launcher.addEventListener('focus', loadMascotPlayer, { once: true });
+    launcher.addEventListener('click', loadMascotPlayer, { once: true });
 
     let dragState;
     let launcherDragState;

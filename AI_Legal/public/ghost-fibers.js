@@ -1080,20 +1080,29 @@ export function mountGhostFibers(host, options = {}) {
 }
 
 // Dải đỏ đầu navbar: sợi hồng nhạt trên nền đỏ đô, mờ, trôi chậm; không có xung khi bấm (để không lẫn với nút Tài khoản/Đăng xuất).
-// Chỉ chạy phần mở đầu (sợi vẽ dần) một lần mỗi phiên, sang trang khác thì hiện sẵn.
+// Trì hoãn dựng WebGL2 tới lúc trình duyệt rảnh để không chặn LCP/TBT; bỏ qua trên máy yếu, saveData hoặc reduced-motion.
 const band = document.querySelector('.unav-top');
-if (band && !band.querySelector('.unav-fibers')) {
-  const layer = document.createElement('div');
-  layer.className = 'unav-fibers';
-  layer.setAttribute('aria-hidden', 'true');
-  band.prepend(layer);
-  let firstVisit = true;
-  try { firstVisit = !sessionStorage.getItem('gf-intro'); sessionStorage.setItem('gf-intro', '1'); } catch {}
-  mountGhostFibers(layer, {
-    glowColor: '#ff9a8f', secondaryColor: '#e0525a', lineColor: '#fff1ec', gradient: 'along',
-    layers: 2, threads: 44, density: 0.7, thickness: 0.9, scale: 1, rotation: 4, perspective: 0.55,
-    waves: 0.8, twist: 0.9, speed: 0.28, flow: 0.25, rollSpeed: 0.1,
-    depthOfField: 0.6, particles: 0.15, sparkle: 0.35, glow: 0.55, brightness: 1, vignette: 0.3, grain: 0.03,
-    hoverEffect: 'focus', mouseStrength: 0.8, pulseOnClick: false, intro: firstVisit
-  });
+const canRunShader = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  && !navigator.connection?.saveData
+  && !(typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2);
+if (band && canRunShader && !band.querySelector('.unav-fibers')) {
+  const bootFibers = () => {
+    if (!band.isConnected || band.querySelector('.unav-fibers')) return;
+    const layer = document.createElement('div');
+    layer.className = 'unav-fibers';
+    layer.setAttribute('aria-hidden', 'true');
+    band.prepend(layer);
+    let firstVisit = true;
+    try { firstVisit = !sessionStorage.getItem('gf-intro'); sessionStorage.setItem('gf-intro', '1'); } catch {}
+    mountGhostFibers(layer, {
+      glowColor: '#ff9a8f', secondaryColor: '#e0525a', lineColor: '#fff1ec', gradient: 'along',
+      layers: 2, threads: 44, density: 0.7, thickness: 0.9, scale: 1, rotation: 4, perspective: 0.55,
+      waves: 0.8, twist: 0.9, speed: 0.28, flow: 0.25, rollSpeed: 0.1,
+      depthOfField: 0.6, particles: 0.15, sparkle: 0.35, glow: 0.55, brightness: 1, vignette: 0.3, grain: 0.03,
+      hoverEffect: 'focus', mouseStrength: 0.8, pulseOnClick: false, intro: firstVisit
+    });
+  };
+  const schedule = () => ('requestIdleCallback' in window ? requestIdleCallback(bootFibers, { timeout: 2500 }) : setTimeout(bootFibers, 600));
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
 }

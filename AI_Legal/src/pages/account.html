@@ -4,9 +4,9 @@
 <style>@layer base{html,body{margin:0;padding:0;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}</style><link rel="stylesheet" href="/tailwind-user.css"><style id="auth-pending">body{visibility:hidden!important}</style>
   <link rel="stylesheet" href="/user-page-theme.css">
 </head><body class="user-photo-theme bg-background font-body-md text-body-md text-on-surface antialiased"><div class="hero-carousel" role="group" aria-label="Ảnh minh họa lĩnh vực đất đai và kinh doanh">
-  <img class="hero-slide is-active" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&amp;fit=crop&amp;w=1200&amp;q=70" alt="Toàn cảnh cánh đồng và khu đất nông nghiệp" fetchpriority="high" decoding="async" data-carousel-slide>
-  <img class="hero-slide" data-src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&amp;fit=crop&amp;w=1200&amp;q=70" alt="Các tòa nhà văn phòng hiện đại, đại diện cho hoạt động kinh doanh" loading="lazy" decoding="async" data-carousel-slide>
-  <img class="hero-slide" data-src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&amp;fit=crop&amp;w=1200&amp;q=70" alt="Tài liệu và giấy tờ trên bàn làm việc" loading="lazy" decoding="async" data-carousel-slide>
+  <img class="hero-slide is-active" src="/images/themes/hero-land.webp" alt="Toàn cảnh cánh đồng và khu đất nông nghiệp" fetchpriority="high" decoding="async" data-carousel-slide>
+  <img class="hero-slide" data-src="/images/themes/hero-business.webp" alt="Các tòa nhà văn phòng hiện đại, đại diện cho hoạt động kinh doanh" loading="lazy" decoding="async" data-carousel-slide>
+  <img class="hero-slide" data-src="/images/themes/hero-legal.webp" alt="Tài liệu và giấy tờ trên bàn làm việc" loading="lazy" decoding="async" data-carousel-slide>
 </div>
 <div class="hero-carousel-shade" aria-hidden="true"></div>
 <div class="hero-carousel-controls" aria-label="Điều khiển ảnh nền">
@@ -161,7 +161,7 @@
 </main><!-- user-footer -->
 <script type="module">
   // Trang Tài khoản: hiện thông tin cá nhân (CCCD) đã lưu. Chưa khai → mời sang /detail-information.
-  import { fetchMyCitizenProfile, protectPage } from '/auth-api.js';
+  import { fetchMyCitizenProfile, formatUpperFullName, protectPage } from '/auth-api.js';
 
   const field = (id) => document.getElementById(id);
   const EMPTY = 'Chưa cập nhật';
@@ -197,7 +197,7 @@
 
   const renderProfile = (profile) => {
     const values = {
-      full_name: profile.full_name,
+      full_name: formatUpperFullName(profile.full_name),
       id_number: maskIdNumber(profile.id_number),
       date_of_birth: formatDate(profile.date_of_birth),
       gender: profile.gender,

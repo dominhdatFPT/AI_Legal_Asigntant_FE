@@ -14,7 +14,10 @@
 .ai-chat-facade__btn:focus-visible{outline:3px solid rgba(241,189,85,.85);outline-offset:3px}
 .ai-chat-facade__btn::before{position:absolute;right:calc(100% + 12px);bottom:13px;padding:8px 11px;border:1px solid rgba(147,0,11,.12);border-radius:12px 12px 3px 12px;background:#fffaf5;box-shadow:0 5px 16px rgba(40,10,10,.12);color:#6e171d;content:"Hỏi trợ lý pháp lý";font:600 12px/1.2 "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;opacity:0;transform:translate(5px,3px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
 .ai-chat-facade__btn:hover::before,.ai-chat-facade__btn:focus-visible::before{opacity:1;transform:translate(0,0)}
-.ai-chat-facade__btn dotlottie-wc{display:block;width:64px;height:64px;pointer-events:none}
+.ai-chat-facade__btn svg{width:54px;height:54px;fill:#fff4e8;stroke:#8f2932;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:opacity .18s ease}
+.ai-chat-facade__btn dotlottie-wc{position:absolute;inset:3px;display:block;width:64px;height:64px;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.ai-chat-facade__btn.is-player-ready svg{opacity:0}
+.ai-chat-facade__btn.is-player-ready dotlottie-wc{opacity:1}
 .ai-chat-facade__btn.is-loading{opacity:.75;cursor:wait}
 @media (max-width:640px){.ai-chat-facade{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.ai-chat-facade__btn,.ai-chat-facade__btn::before{transition:none}}
@@ -78,23 +81,49 @@
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Mở chatbot hỗ trợ tra cứu thủ tục');
     btn.title = 'Chatbot hỗ trợ';
-    // Robot động (dotlottie trong vendor) ngay từ lần vẽ đầu, không có ảnh tĩnh; wasm được cache nên refresh vẫn nhanh.
-    import('/vendor/dotlottie/dotlottie-wc.js')
-      .then(({ setWasmUrl }) => {
-        setWasmUrl('/vendor/dotlottie/dotlottie-player.wasm');
-        return customElements.whenDefined('dotlottie-wc');
-      })
-      .then(() => {
-        if (loaded || !btn) return;
-        const player = document.createElement('dotlottie-wc');
-        player.setAttribute('src', '/ai-robot.lottie');
-        player.setAttribute('loop', '');
-        player.setAttribute('speed', '0.48');
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) player.setAttribute('autoplay', '');
-        player.setAttribute('aria-hidden', 'true');
-        btn.append(player);
-      })
-      .catch(() => {});
+    // Giữ SVG nhẹ trên lần vẽ đầu (0 WASM / 0 TBT); chỉ nạp dotlottie cục bộ (~1.24 MB WASM) khi người dùng hover/focus.
+    btn.innerHTML = `<svg viewBox="0 0 64 64" focusable="false" aria-hidden="true">
+      <path d="M32 8v7M29 8h6" />
+      <rect x="12" y="17" width="40" height="34" rx="12" />
+      <path d="M12 31H7v9h5m40-9h5v9h-5M22 52v5m20-5v5" />
+      <circle cx="24" cy="32" r="2.5" /><circle cx="40" cy="32" r="2.5" />
+      <path d="M25 41c4 4 10 4 14 0" />
+    </svg>`;
+    let mascotLoaded = false;
+    const loadMascotPlayer = () => {
+      if (mascotLoaded || loaded || !btn) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+      mascotLoaded = true;
+      import('/vendor/dotlottie/dotlottie-wc.js')
+        .then(({ setWasmUrl }) => {
+          setWasmUrl('/vendor/dotlottie/dotlottie-player.wasm');
+          return customElements.whenDefined('dotlottie-wc');
+        })
+        .then(() => {
+          if (loaded || !btn) return;
+          const player = document.createElement('dotlottie-wc');
+          player.setAttribute('src', '/ai-robot.lottie');
+          player.setAttribute('loop', '');
+          player.setAttribute('speed', '0.48');
+          player.setAttribute('autoplay', '');
+          player.setAttribute('aria-hidden', 'true');
+          btn.append(player);
+          const watch = (attempt = 0) => {
+            const anim = player.dotLottie;
+            if (!anim) {
+              if (attempt < 40 && !loaded) window.setTimeout(() => watch(attempt + 1), 100);
+              return;
+            }
+            const ready = () => btn?.classList.add('is-player-ready');
+            if (anim.isLoaded) ready();
+            else anim.addEventListener('load', ready, { once: true });
+          };
+          watch();
+        })
+        .catch(() => {});
+    };
+    btn.addEventListener('pointerenter', loadMascotPlayer, { once: true });
+    btn.addEventListener('focus', loadMascotPlayer, { once: true });
     btn.addEventListener('click', () => { void activate(null); });
     wrap.append(btn);
     document.body.append(wrap);

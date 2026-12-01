@@ -1,6 +1,6 @@
 // Trang Thông báo hệ thống: soạn và xem thông báo đã gửi.
 // Nội dung chỉ render bằng textContent / createElement.
-import { protectPage } from '/auth-api.js';
+import { formatUpperFullName, protectPage } from '/auth-api.js';
 import { apiRequest, withQuery, createBroadcast, fetchBroadcasts } from '/support-api.js';
 import { AUDIENCE_LABELS, PRIORITY_LABELS } from '/support-catalog.js';
 
@@ -147,7 +147,7 @@ function renderRecipientChips() {
   for (const [id, user] of selectedRecipients.entries()) {
     const chip = el('div', 'ab-chip');
     const roleVi = ROLE_NAMES[user.role] || user.role || 'Người dùng';
-    const label = el('span', null, `${user.full_name || user.email} (${user.email} · ${roleVi})`);
+    const label = el('span', null, `${formatUpperFullName(user.full_name) || user.email} (${user.email} · ${roleVi})`);
     const removeBtn = el('button', 'ab-chip-remove', '✕');
     removeBtn.type = 'button';
     removeBtn.title = 'Bỏ chọn người này';
@@ -203,7 +203,7 @@ input.addEventListener('input', () => {
         const li = el('li');
         const roleVi = ROLE_NAMES[user.role] || user.role || 'Người dùng';
         const isAdded = selectedRecipients.has(user.id);
-        const button = el('button', 'as-button', `${user.full_name || user.email} · ${user.email} · ${roleVi}${isAdded ? ' (Đã chọn)' : ''}`);
+        const button = el('button', 'as-button', `${formatUpperFullName(user.full_name) || user.email} · ${user.email} · ${roleVi}${isAdded ? ' (Đã chọn)' : ''}`);
         button.type = 'button';
         if (isAdded) {
           button.disabled = true;
@@ -277,14 +277,15 @@ form.addEventListener('submit', (event) => {
       ...(ids.length === 1 ? { recipient_id: ids[0] } : {})
     };
     $('ab-dialog-title').textContent = 'Xác nhận gửi thông báo';
+    const firstRecipientLabel = formatUpperFullName(firstUser.full_name) || firstUser.email;
     $('ab-dialog-note').textContent = ids.length === 1
-      ? `Tài khoản ${firstUser.full_name || firstUser.email} (${firstUser.email}) sẽ nhận được thông báo này trong chuông thông báo.`
+      ? `Tài khoản ${firstRecipientLabel} (${firstUser.email}) sẽ nhận được thông báo này trong chuông thông báo.`
       : `${ids.length} tài khoản người nhận cụ thể đã chọn sẽ nhận được thông báo này trong chuông thông báo.`;
     $('ab-confirm').textContent = 'Gửi thông báo';
-    const labels = Array.from(selectedRecipients.values()).map((u) => u.full_name || u.email || u.id);
+    const labels = Array.from(selectedRecipients.values()).map((u) => formatUpperFullName(u.full_name) || u.email || u.id);
     $('ab-preview').replaceChildren(card({
       ...state.draft,
-      recipient_id: ids.length === 1 ? (firstUser.full_name || firstUser.email) : `${ids.length} người nhận cụ thể`,
+      recipient_id: ids.length === 1 ? firstRecipientLabel : `${ids.length} người nhận cụ thể`,
       stats: { recipient_count: ids.length, recipient_labels: labels }
     }));
   } else {

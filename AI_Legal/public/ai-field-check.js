@@ -1,84 +1,46 @@
 // =============================================================================
-// KIỂM TRA MẪU ĐƠN BẰNG AI (nút "Kiểm tra bằng AI" ở application-submission.html)
-// Lớp lọc PII thứ nhất: chỉ ô chữ KHÔNG chứa thông tin cá nhân / số hiệu mới được gửi, giá trị được che trước khi gửi.
-// Lớp thứ hai là BE (agent-service/app/services/form_check.py) dùng CÙNG bộ regex: sửa ở đây thì sửa cả bên đó.
-// Module thuần, không import module khác; ruleFor (field-rules.js) truyền vào qua tham số.
+// KIỂM TRA MẪU ĐƠN BẰNG AI (chạy khi bấm "Tạo hồ sơ" ở application-submission.html)
+// Gửi nguyên văn mọi ô đã điền và sửa được, kèm hồ sơ công dân: người dùng đã đồng ý Chính sách bảo vệ dữ liệu cá nhân nên KHÔNG lọc, không che.
+// Giới hạn số ô, độ dài và loại ô phải khớp BE (agent-service/app/schemas/form_check.py).
+// Module thuần, không import module khác.
 // =============================================================================
 
-export const MAX_FIELDS = 60;
+export const MAX_FIELDS = 120;
 
-// shortcut: \w và \d ở JS chỉ khớp ASCII trong các regex này; Python khớp cả Unicode nên BE chặn/che rộng hơn.
-const NAME_SUFFIX = /(^|[._])(name|full_name|gender|dob|birth|id_type|id_number|identity|identity_number|id_document|id_issue_date|id_issue_place|issue_place|issuer|phone|email|fax|tax_code|cccd_\w+)$/i;
-const PERSON_NAME = /(^|[._])\w*(representative|signer|receiver|owner|owners_info|people|person|staff|heirs?)$/i;
-const INSURANCE = /insurance|health_card|passport|cccd|cmnd/i;
-const LABEL_PERSONAL = /họ (và )?tên|cccd|cmnd|căn cước|định danh|hộ chiếu|số giấy tờ|điện thoại|email|thư điện tử|fax|ngày sinh|nơi cấp|mã số thuế|bảo hiểm|lương hưu|giáp ranh|^(người|thành viên|quản tài viên|nhân viên)(\s|$)/i;
-const PERSONAL_TYPES = ['cccd', 'phone', 'email', 'dob', 'issue_date'];
-const IDENTIFIER = /(^|[._])\w*(number|serial|code|register|map_sheet|parcel|year|period|share|website)$/i;
-const ONLY_DIGITS = /^[\d\s.,/-]+$/;
-
-const ADDRESS_TRIGGER = /address|location|địa chỉ|trụ sở/i;
-const ADDRESS_BLOCK_LABEL = /thường trú|tạm trú|hộ khẩu|nơi ở|chỗ ở|cư trú|liên hệ|liên lạc|bưu chính|điện tử|^địa chỉ\s*(\/|$)/i;
-const ADDRESS_BLOCK_KEY = /(permanent|current|residence|contact|applicant|owner|representative|co_user|other_party|party|member|lessee|lessor|heirs?|donor|donee|mortgagor|mortgagee|requester|person|holder|result)_?address/i;
-const ADDRESS_ALLOW_LABEL = /thửa đất|khu đất|công trình|dự án|trụ sở chính|chi nhánh|địa điểm kinh doanh|mặt bằng|nơi đặt/i;
-const ADDRESS_ALLOW_KEY = /^(land|parcel|asset|construction|building|project|headquarters|business|rental|branch|coop_unit)_(address|location)$|^(land_|use_)?location$|_reuse_location$/i;
+const CHECK_TYPES = ['text', 'textarea', 'number', 'money', 'area', 'cccd', 'phone', 'email', 'date']; // ô chọn / ô tích không gửi
+const DATE_ALIASES = ['dob', 'issue_date', 'past_date'];
 
 const lastKey = (name) => String(name || '').split('.').pop();
+const short = (text) => (text ? String(text).slice(0, 300) : null); // BE từ chối cả request nếu chuỗi mô tả quá 300 ký tự
 
-// meta: { name, label, type (field_type), word_key, autofill }. true = chứa thông tin cá nhân → KHÔNG gửi.
-export function isPersonalField(meta, control, ruleFor) {
-  const name = String(meta.name || '');
-  const K = lastKey(name);
-  const W = String(meta.word_key || '');
-  const L = String(meta.label || '');
-  if (ruleFor && ruleFor(name, meta.type) !== null) return true;
-  if ([name, K, W].some((n) => n && NAME_SUFFIX.test(n))) return true;
-  if ([K, W].some((n) => n && (PERSON_NAME.test(n) || INSURANCE.test(n)))) return true;
-  if (PERSONAL_TYPES.includes(meta.type) || String(meta.autofill || '').startsWith('profile.')) return true;
-  if (control?.dataset?.profileLocked === 'true') return true;
-  return LABEL_PERSONAL.test(L);
+// values = profileValues(hồ sơ) của form-renderer.js: { 'profile.<khóa>': giá trị }. Không có gì để gửi → null.
+export function profilePayload(values) {
+  const entries = Object.entries(values || {})
+    .map(([key, value]) => [key.replace(/^profile\./, ''), String(value ?? '').trim().slice(0, 300)])
+    .filter(([, value]) => value);
+  return entries.length ? Object.fromEntries(entries) : null;
 }
 
-// Ô địa chỉ chỉ được gửi khi là địa chỉ thửa đất / công trình / trụ sở; ô không phải địa chỉ thì trả true.
-export function isAllowedAddress(meta) {
-  const K = lastKey(meta.name);
-  const W = String(meta.word_key || '');
-  const L = String(meta.label || '');
-  if (![K, W, L].some((n) => ADDRESS_TRIGGER.test(n))) return true;
-  if (ADDRESS_BLOCK_LABEL.test(L) || [K, W].some((n) => ADDRESS_BLOCK_KEY.test(n))) return false;
-  return ADDRESS_ALLOW_LABEL.test(L) || [K, W].some((n) => ADDRESS_ALLOW_KEY.test(n));
-}
-
-// Ô số hiệu / mã (LLM không kiểm chứng được và không được sửa số) hoặc giá trị chỉ gồm số.
-export function isIdentifierField(meta, value) {
-  const K = lastKey(meta.name);
-  const W = String(meta.word_key || '');
-  return [K, W].some((n) => n && IDENTIFIER.test(n)) || ONLY_DIGITS.test(String(value ?? ''));
-}
-
-export const maskText = (value) => String(value)
-  .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[EMAIL]')
-  .replace(/(?<!\d)(?:\+84|0)[35789]\d{8}(?!\d)/g, '[SĐT]')
-  .replace(/(?<!\d)\d{9,12}(?!\d)/g, '[SỐ]');
-
-const isTextType = (type) => type === 'text' || type === 'textarea';
-
-// Gom các ô được phép gửi. schema = currentFormSchema { sections: [{key,title}], fields: [{name,label,field_type,section,word_key,autofill,ai_hint,description,placeholder}] }.
+// Gom các ô sẽ gửi. schema = currentFormSchema { sections: [{key,title}], fields: [{name,label,field_type,section,word_key,autofill,ai_hint,description,placeholder}] }.
 // Ô tĩnh tìm theo name; ô trong nhóm lặp ([data-repeat] → .ft-repeat-row) lấy meta từ data-schema của nhóm.
-export function collectCheckFields(schema, root, ruleFor) {
+export function collectCheckFields(schema, root) {
   const fields = [];
   const controls = new Map();
   const snapshot = new Map();
-  const partial = new Set(); // key của ô đã che hoặc cắt; chỉ giữ ở trình duyệt
+  const partial = new Set(); // key của ô bị cắt bớt; chỉ giữ ở trình duyệt
+  let omitted = 0; // số ô hợp lệ vượt MAX_FIELDS
   const titles = new Map((schema?.sections || []).map((s) => [s.key, s.title]));
   const byName = new Map([...root.querySelectorAll('[name]')].map((el) => [el.name, el]));
   const add = (meta, control, section) => {
-    if (fields.length >= MAX_FIELDS || !control || control.disabled || !isTextType(meta.type)) return;
+    const type = DATE_ALIASES.includes(meta.type) ? 'date' : meta.type;
+    if (!control || control.disabled || control.readOnly || !CHECK_TYPES.includes(type) || controls.has(meta.name)) return;
     const raw = String(control.value ?? '').trim();
-    if (!raw || control.readOnly || isPersonalField(meta, control, ruleFor) || !isAllowedAddress(meta) || isIdentifierField(meta, raw)) return;
-    const value = maskText(raw).slice(0, 1000);
+    if (!raw) return;
+    if (fields.length >= MAX_FIELDS) { omitted += 1; return; }
+    const value = raw.slice(0, 1000);
     fields.push({
-      key: meta.name, label: meta.label || '', type: meta.type, value, section: section || null,
-      description: meta.description || null, placeholder: control.placeholder || meta.placeholder || null, word_key: meta.word_key || null
+      key: meta.name, label: short(meta.label) || '', type, value, section: short(section),
+      description: short(meta.description), placeholder: short(control.placeholder || meta.placeholder), word_key: meta.word_key || null
     });
     controls.set(meta.name, control);
     snapshot.set(meta.name, raw);
@@ -100,12 +62,17 @@ export function collectCheckFields(schema, root, ruleFor) {
       }, control, groupSchema.title);
     }));
   });
-  return { fields, controls, snapshot, partial };
+  return { fields, controls, snapshot, partial, omitted };
 }
 
 const matchesSnapshot = (control, raw) => control?.isConnected && !control.disabled && control.value.trim() === raw;
 
-export function summarizeCheckStatus({ fields, controls, snapshot, suggestions, shown, uncheckedKeys, checkedKeys }) {
+export function summarizeCheckStatus({ omitted, ...check }) {
+  const status = checkedStatus(check);
+  return omitted ? { message: `${status.message} Còn ${omitted} ô chưa kiểm tra vì mẫu quá dài.`, tone: 'warn' } : status;
+}
+
+function checkedStatus({ fields, controls, snapshot, suggestions, shown, uncheckedKeys, checkedKeys }) {
   const hasChangedFields = fields.some(({ key }) => !matchesSnapshot(controls.get(key), snapshot.get(key)));
   const checkedSet = Array.isArray(checkedKeys) ? new Set(checkedKeys) : null;
   const hasMissingChecked = checkedSet ? fields.some(({ key }) => !checkedSet.has(key)) : false;
@@ -148,16 +115,24 @@ export function clearSuggestions(root) {
 // Các dòng đề xuất chưa Áp dụng / Bỏ qua (mỗi phần tử có .aiControl).
 export const pendingSuggestions = (root) => [...root.querySelectorAll('.ai-suggest')].filter((line) => !line.aiControl?.disabled);
 
-const button = (text, onClick) => {
+const part = (name, text = '', tag = 'span') => {
+  const el = document.createElement(tag);
+  el.className = `ai-suggest__${name}`;
+  el.textContent = text;
+  return el;
+};
+
+const button = (text, onClick, extra = '') => {
   const el = document.createElement('button');
   el.type = 'button';
-  el.className = 'ai-suggest__btn';
+  el.className = `ai-suggest__btn${extra}`;
   el.textContent = text;
   el.addEventListener('click', onClick);
   return el;
 };
 
-// results: [{ key, status: 'suggest'|'warning', suggested_value, reason }]; controls: Map<key, control>. Chỉ dùng textContent.
+// results: [{ key, status: 'suggest'|'warning', suggested_value, reason, evidence: { citation, quote } | null }]; controls: Map<key, control>.
+// Không có căn cứ thì không hiện gì về kho luật. Chỉ dùng textContent.
 // Trả số dòng đã hiện.
 export function showSuggestions(results, controls, onApply, snapshot, partial) {
   let shown = 0;
@@ -167,8 +142,9 @@ export function showSuggestions(results, controls, onApply, snapshot, partial) {
     const isCurrent = () => matchesSnapshot(control, raw);
     if (!isCurrent()) return;
     clearSuggestion(control);
-    const hasSuggestion = !partial.has(result.key) && result.status === 'suggest' && result.suggested_value;
-    const line = document.createElement('p');
+    // Ô ngày chỉ cảnh báo: gán chuỗi không đúng YYYY-MM-DD sẽ làm trống ô.
+    const hasSuggestion = control.type !== 'date' && !partial.has(result.key) && result.status === 'suggest' && result.suggested_value;
+    const line = document.createElement('div');
     line.id = adviceId(control);
     line.className = `ai-suggest ai-suggest--${hasSuggestion ? 'suggest' : 'warning'}`;
     line.aiControl = control;
@@ -176,13 +152,15 @@ export function showSuggestions(results, controls, onApply, snapshot, partial) {
     icon.className = 'material-symbols-outlined ai-suggest__icon';
     icon.setAttribute('aria-hidden', 'true');
     icon.textContent = 'lightbulb';
-    const text = document.createElement('span');
-    text.className = 'ai-suggest__text';
-    if (hasSuggestion) {
-      const strong = document.createElement('strong');
-      strong.textContent = 'Đề xuất thay đổi:';
-      text.append(strong, ` ${result.suggested_value}${result.reason ? ` · ${result.reason}` : ''}`);
-    } else text.textContent = `Cần xem lại: ${result.reason || 'nội dung ô này.'}`;
+    const text = part('text');
+    text.append(part('title', hasSuggestion ? 'Đề xuất sửa' : 'Cần xem lại', 'strong'));
+    if (result.reason || !hasSuggestion) text.append(part('reason', result.reason || 'Nội dung ô này chưa phù hợp.'));
+    if (hasSuggestion) text.append(part('value', result.suggested_value));
+    if (result.evidence) {
+      const evidence = part('evidence');
+      evidence.append(part('quote', `“${result.evidence.quote}”`), part('cite', `Căn cứ: ${result.evidence.citation}`));
+      text.append(evidence);
+    }
     line.append(icon, text);
     if (hasSuggestion && !control.readOnly) {
       line.append(button('Áp dụng', () => {
@@ -192,7 +170,7 @@ export function showSuggestions(results, controls, onApply, snapshot, partial) {
         control.dispatchEvent(new Event('input', { bubbles: true }));
         control.focus();
         onApply?.(control);
-      }));
+      }, ' ai-suggest__btn--apply'));
     }
     line.append(button('Bỏ qua', () => { clearSuggestion(control); control.focus(); }));
     wrapperOf(control).append(line);
@@ -208,12 +186,6 @@ export function showSuggestions(results, controls, onApply, snapshot, partial) {
 if (typeof document !== 'undefined') document.addEventListener('input', (event) => clearSuggestion(event.target));
 
 // Tự kiểm như field-rules.js
-const meta = (name, label, extra = {}) => ({ name, label, type: 'text', ...extra });
 console.assert(
-  isPersonalField(meta('a.identity_number', 'Số giấy tờ')) && isPersonalField(meta('personal_info_2.id_number', 'Số'))
-  && isPersonalField(meta('a.creditor_signer', 'x')) && isPersonalField(meta('a.x', 'x', { autofill: 'profile.permanent_address' }))
-  && !isPersonalField(meta('a.legal_representative_title', 'Chức danh')) && !isPersonalField(meta('a.land_type', 'Loại đất'))
-  && !isAllowedAddress(meta('a.applicant_address', 'Địa chỉ / trụ sở chính')) && isAllowedAddress(meta('a.parcel_address', 'Địa chỉ thửa đất'))
-  && isAllowedAddress(meta('a.place', 'Địa điểm lập đơn')) && isIdentifierField(meta('a.parcel_number', 'x'), 'x')
-  && !isIdentifierField(meta('a.parcel_address', 'x'), 'x') && maskText('001095012345 0912345678 a@b.vn') === '[SỐ] [SĐT] [EMAIL]',
+  profilePayload({ 'profile.full_name': 'An', 'profile.email': '' }).full_name === 'An' && profilePayload({}) === null,
   'ai-field-check');

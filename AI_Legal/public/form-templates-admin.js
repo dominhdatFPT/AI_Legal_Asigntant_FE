@@ -1,5 +1,5 @@
 // =============================================================================
-// "THÊM MẪU ĐƠN" DÙNG CHUNG CHO TRANG HỒ SƠ ĐẤT ĐAI (/landforms) VÀ HỘ KINH DOANH (/business-form-templates).
+// "THÊM MẪU ĐƠN" DÙNG CHUNG CHO TRANG HỒ SƠ ĐẤT ĐAI (/land-form-templates) VÀ HỘ KINH DOANH (/business-form-templates).
 // Trang chỉ cần: nút #add-template-card, vùng #ft-app (danh sách mẫu của trang) và
 //   <script type="module" src="/form-templates-admin.js" data-domains="dat_dai|ho_kinh_doanh,doanh_nghiep"></script>
 // Danh sách mẫu (lọc theo lĩnh vực của trang) nằm trong trang; khung dựng mẫu + Tổng hợp mở thành lớp phủ toàn màn hình.
@@ -13,7 +13,9 @@ import { citizenFormContent } from '/submission-recipient.mjs';
 import { escapeHtml, fetchProcedureNames, formatDate } from '/auth-api.js';
 
 const listRoot = document.getElementById('ft-app');
-const PAGE_DOMAINS = (document.querySelector('script[src="/form-templates-admin.js"]')?.dataset.domains || 'dat_dai').split(',');
+const PAGE_DOMAINS = (document.querySelector('script[data-domains]')?.dataset.domains
+  || document.querySelector('script[src="/form-templates-admin.js"]')?.dataset.domains
+  || 'dat_dai').split(',');
 const pageDomains = Object.fromEntries(Object.entries(DOMAINS).filter(([key]) => PAGE_DOMAINS.includes(key)));
 // Khung dựng mẫu: lớp phủ toàn màn hình trên trang hiện tại (không đổi route).
 document.body.insertAdjacentHTML('beforeend', '<div class="ftb-overlay" role="dialog" aria-modal="true" aria-label="Thêm mẫu đơn" hidden></div>');
@@ -104,7 +106,7 @@ function rowActions(row) {
 }
 
 function renderList() {
-  if (!listRoot) return; // Trang không có vùng #ft-app (vd. /form-templates/editor) thì không có danh sách để vẽ.
+  if (!listRoot) return; // Trang không có vùng #ft-app (vd. /form-template-editor) thì không có danh sách để vẽ.
   listRoot.innerHTML = `<section class="ftl" aria-labelledby="ftl-title">
     <div class="ftl__head"><div><h2 id="ftl-title">Mẫu đơn dựng từ thư viện thẻ · ${Object.values(pageDomains).join(', ')}</h2>
       <p class="ft-muted">Mẫu đã xuất bản hiện cho công dân ở trang "Làm đơn theo mẫu".${USE_MOCK ? ' <strong>Đang dùng dữ liệu thử (mock)</strong>, tải lại trang là mất.' : ''}</p></div>
@@ -293,7 +295,7 @@ function closeEditor(popHistory = true) {
   app.innerHTML = '';
   document.documentElement.style.overflow = '';
   if (!listRoot) {
-    window.location.href = '/landforms';
+    window.location.href = '/land-form-templates';
     return;
   }
   loadRows();

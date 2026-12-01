@@ -15,7 +15,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/tailwind-admin.css">
-  <link rel="stylesheet" href="/admin-ai-chat.css">
   <link rel="stylesheet" href="/admin-dashboard.css">
   <link rel="stylesheet" href="/form-templates.css">
 
@@ -434,7 +433,7 @@
 
       async function showView(row) {
         if (row.dataset.referenceId) {
-          window.location.href = `/document-viewer?template=${encodeURIComponent(row.dataset.referenceId)}&from=businessforms`;
+          window.location.href = `/document-viewer?template=${encodeURIComponent(row.dataset.referenceId)}&from=business-form-templates`;
           return;
         }
         const cells = row.querySelectorAll('td');
@@ -902,6 +901,6 @@
     await protectPage(['admin']);
   </script>
 <script type="module" src="/form-templates-admin.js" data-domains="ho_kinh_doanh,doanh_nghiep"></script>
-<script type="module" src="/admin-ai-chat.js"></script>
+<script type="module" src="/ai-chat-launcher.js"></script>
 </body>
 </html>

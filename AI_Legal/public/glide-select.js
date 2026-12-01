@@ -100,6 +100,7 @@ export function mountGlideSelect(select, options = {}) {
   const buildRows = (query = '') => {
     const q = norm(query);
     visible = items.filter((it) => !(o.emptyIsPlaceholder && it.blank) && (!q || norm(it.label).includes(q)));
+    list.scrollTop = 0;
     list.replaceChildren(pill);
     rows = visible.map((it, i) => {
       const row = el('div', 'glide-select__option');
@@ -128,6 +129,7 @@ export function mountGlideSelect(select, options = {}) {
     readItems();
     for (const other of document.querySelectorAll('.glide-select[data-open]')) if (other !== root) other.dispatchEvent(new Event('glide:close'));
     menu = el('div', 'glide-select__menu');
+    menu.setAttribute('data-lenis-prevent', '');
     // Ở trang Mẫu đơn, <label> bọc cả ô chọn: chặn label "bấm hộ" nút mở, nếu không chọn xong menu lại bật ra.
     menu.addEventListener('click', (e) => e.preventDefault());
     if (useSearch()) {
@@ -167,9 +169,20 @@ export function mountGlideSelect(select, options = {}) {
     trigger.setAttribute('aria-expanded', 'true');
     const r = root.getBoundingClientRect();
     const need = menu.offsetHeight + 8;
-    const below = window.innerHeight - r.bottom, above = r.top;
+    let topLimit = 0, bottomLimit = window.innerHeight;
+    for (let parent = root.parentElement; parent; parent = parent.parentElement) {
+      if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(parent).overflowY)) {
+        const bounds = parent.getBoundingClientRect();
+        topLimit = Math.max(topLimit, bounds.top);
+        bottomLimit = Math.min(bottomLimit, bounds.bottom);
+      }
+    }
+    const below = bottomLimit - r.bottom, above = r.top - topLimit;
     side = below < need && above > below ? 'top' : 'bottom';
     menu.dataset.side = side;
+    // Keep the search field and the scrollable list inside the viewport.
+    const available = Math.max(0, (side === 'top' ? above : below) - 14);
+    menu.style.maxHeight = `${available}px`;
     const selIdx = selectedIndexIn(visible);
     if (selIdx >= 0) list.scrollTop = Math.max(0, rows[selIdx].offsetTop - list.clientHeight / 2 + rows[selIdx].offsetHeight / 2);
     menu.dataset.state = 'closed';
