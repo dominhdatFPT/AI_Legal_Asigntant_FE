@@ -189,6 +189,9 @@
 .legal-table-wrap button.legal-danger { border-color: #e0b3a8; color: #9b2c1f; }
 .legal-table-wrap button.legal-danger:hover:not(:disabled) { border-color: #9b2c1f; background: #f9e6e1; color: #7a1f14; }
 
+.legal-table-wrap button.legal-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 32px; padding: 0; }
+.legal-icon-btn .material-symbols-outlined { font-size: 18px; }
+
 /* ── Phân trang ───────────────────────────────────────────────────────────────────────────────── */
 .legal-pager { margin-top: .1rem; justify-content: flex-end; gap: .3rem; }
 .legal-pager:empty { display: none; }

@@ -136,6 +136,15 @@ function button(text, onClick, className) {
   return el;
 }
 
+// Nút thao tác dạng icon: nhãn chữ giữ ở aria-label/title để người đọc màn hình và tooltip vẫn thấy.
+function iconButton(icon, label, onClick, className) {
+  const el = button(null, onClick, `legal-icon-btn ${className || ''}`.trim());
+  el.append(node('span', icon, 'material-symbols-outlined'));
+  el.setAttribute('aria-label', label);
+  el.title = label;
+  return el;
+}
+
 // Presentation helpers: colour tone per status value and a single wrapper for row action buttons.
 const statusTone = { active: 'ok', published: 'ok', done: 'ok', ready: 'ok', draft: 'muted', superseded: 'muted',
   archived: 'muted', cancelled: 'muted', rolled_back: 'muted', pending: 'warn', amended_record: 'warn', indexing: 'info',
@@ -275,15 +284,15 @@ function documentRow(doc) {
   status.append(badges);
   if (statusNames[doc.ingest_status]) status.append(node('small', statusNames[doc.ingest_status], `legal-ingest legal-ingest-${doc.ingest_status}`));
   const controls = [];
-  if (doc.status === 'draft') controls.push(button('Xem', () => openView(doc)));
+  if (doc.status === 'draft') controls.push(iconButton('visibility', 'Xem', () => openView(doc)));
   if (doc.status === 'draft' && ['pending', 'failed'].includes(doc.ingest_status)) {
-    controls.push(button(doc.ingest_status === 'failed' ? 'Duyệt lại' : 'Duyệt', () => openApproval(doc)));
+    controls.push(iconButton('check_circle', doc.ingest_status === 'failed' ? 'Duyệt lại' : 'Duyệt', () => openApproval(doc)));
   } else if (doc.ingest_status === 'processing' || doc.ingest_status === 'failed') {
-    controls.push(button('Xem trạng thái', () => viewJob(doc.id)));
+    controls.push(iconButton('sync', 'Xem trạng thái', () => viewJob(doc.id)));
   }
-  if (doc.ingest_status !== 'processing') controls.push(button('Sửa thông tin', () => openMetadata(doc)));
-  if (doc.current_revision_id) controls.push(button('Lịch sử phiên bản', () => openHistory(doc)));
-  if (doc.ingest_status !== 'processing') controls.push(button('Xóa', () => removeDocument(doc), 'legal-danger'));
+  if (doc.ingest_status !== 'processing') controls.push(iconButton('edit', 'Sửa thông tin', () => openMetadata(doc)));
+  if (doc.current_revision_id) controls.push(iconButton('history', 'Lịch sử phiên bản', () => openHistory(doc)));
+  if (doc.ingest_status !== 'processing') controls.push(iconButton('delete', 'Xóa', () => removeDocument(doc), 'legal-danger'));
   tr.append(title, node('td', types[doc.doc_type], 'legal-col-nowrap'), node('td', doc.issuing_body || '—', 'legal-col-body'),
     validity, node('td', String(doc.chunk_count), 'legal-col-num'), status, actionsCell(...controls));
   return tr;

@@ -666,6 +666,10 @@
         <span class="material-symbols-outlined text-lg text-secondary">location_on</span>
         <span class="">Tìm nơi nộp gần nhất</span>
       </a>
+      <button type="button" id="btn-ai-check" onclick="handleAiCheck()" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-on-surface hover:bg-slate-100 font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-lg text-secondary">auto_awesome</span>
+        <span>Kiểm tra bằng AI</span>
+      </button>
       <button type="submit" id="btn-submit-form" onclick="clearFieldErrors()" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed">
         <span id="btn-submit-label">Tạo hồ sơ</span>
         <span class="material-symbols-outlined text-lg">send</span>
@@ -2113,6 +2117,18 @@ div:has(> [data-form-step]){display:none}
       } finally {
         clearTimeout(timer);
         if (isCurrentRun()) setAiCheckBusy(button, false);
+      }
+    }
+
+    // Nút "Kiểm tra bằng AI": chỉ kiểm tra và hiện gợi ý, không tạo hồ sơ.
+    async function handleAiCheck() {
+      clearFieldErrors();
+      const checkButton = document.getElementById('btn-ai-check');
+      if (checkButton) checkButton.disabled = true;
+      try {
+        if (await runAiCheck() && !document.getElementById('ai-check-status')?.textContent) setAiStatus('Không có gợi ý nào, nội dung đã ổn.', 'ok');
+      } finally {
+        if (checkButton) checkButton.disabled = false;
       }
     }
 

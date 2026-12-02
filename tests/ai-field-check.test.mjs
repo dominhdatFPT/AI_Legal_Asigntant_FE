@@ -493,10 +493,10 @@ test('bấm Tạo hồ sơ xóa lỗi cũ của ô trước khi trình duyệt k
   assert.match(html, /id="btn-submit-form" onclick="clearFieldErrors\(\)"/);
 });
 
-test('trang gọi AI ngay khi bấm Tạo hồ sơ, không còn nút riêng', () => {
+test('trang gọi AI khi bấm Tạo hồ sơ và có thêm nút Kiểm tra bằng AI riêng', () => {
   const html = readFileSync(new URL('../AI_Legal/src/pages/application-submission.html', import.meta.url), 'utf8');
   assert.ok(html.includes('if (!skipAiConfirm && !(await runAiCheck())) return;'));
-  assert.doesNotMatch(html, /btn-ai-check|handleAiCheck/);
+  assert.match(html, /id="btn-ai-check" onclick="handleAiCheck\(\)"/);
 });
 
 async function autofill(sectionKey, names, profile) {
